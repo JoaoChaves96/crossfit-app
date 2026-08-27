@@ -110,6 +110,7 @@ describe('CreateClassHandler', () => {
       jest.spyOn(gymService, 'getGymById').mockResolvedValueOnce({
         id: mockGymId,
         status: 'active',
+        timezone: 'Europe/Lisbon',
       } as any);
       jest.spyOn(classTypeService, 'getClassTypeById').mockResolvedValueOnce({
         id: mockClassTypeId,
@@ -190,9 +191,11 @@ describe('CreateClassHandler', () => {
       );
 
       jest.spyOn(gymStaffService, 'isGymOwner').mockResolvedValue(true);
-      jest
-        .spyOn(gymService, 'getGymById')
-        .mockResolvedValue({ id: mockGymId, status: 'active' } as any);
+      jest.spyOn(gymService, 'getGymById').mockResolvedValue({
+        id: mockGymId,
+        status: 'active',
+        timezone: 'Europe/Lisbon',
+      } as any);
       jest
         .spyOn(classTypeService, 'getClassTypeById')
         .mockResolvedValue({ id: mockClassTypeId, gymId: mockGymId } as any);
@@ -330,6 +333,7 @@ describe('CreateClassHandler', () => {
       jest.spyOn(gymStaffService, 'isGymOwner').mockResolvedValueOnce(true);
       jest.spyOn(gymService, 'getGymById').mockResolvedValueOnce({
         status: 'active',
+        timezone: 'Europe/Lisbon',
       } as any);
       jest.spyOn(classTypeService, 'getClassTypeById').mockResolvedValueOnce({
         gymId: mockGymId,
@@ -423,6 +427,7 @@ describe('CreateClassHandler', () => {
       jest.spyOn(gymStaffService, 'isGymOwner').mockResolvedValue(true);
       jest.spyOn(gymService, 'getGymById').mockResolvedValue({
         status: 'active',
+        timezone: 'Europe/Lisbon',
       } as any);
       jest.spyOn(classTypeService, 'getClassTypeById').mockResolvedValue({
         gymId: mockGymId,
@@ -525,6 +530,101 @@ describe('CreateClassHandler', () => {
       jest.spyOn(spaceService, 'getSpaceById').mockResolvedValue(null);
 
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('startsAt resolution', () => {
+    /**
+     * Arranges every precondition to pass, with the gym in `timezone`.
+     * Mirrors the suite's existing happy-path arrangement.
+     */
+    function arrangeAll(timezone: string): void {
+      (gymStaffService.isGymOwner as jest.Mock).mockResolvedValue(true);
+      (gymService.getGymById as jest.Mock).mockResolvedValue({
+        id: mockGymId,
+        status: 'active',
+        timezone,
+      });
+      (classTypeService.getClassTypeById as jest.Mock).mockResolvedValue({
+        id: mockClassTypeId,
+        gymId: mockGymId,
+      });
+      (gymStaffService.getGymStaffByUserAndGym as jest.Mock).mockResolvedValue({
+        role: 'coach',
+        status: 'active',
+      });
+      (spaceService.getSpaceById as jest.Mock).mockResolvedValue({
+        id: mockSpaceId,
+        gymId: mockGymId,
+        baseCapacity: 20,
+      });
+      (classRepository.save as jest.Mock).mockImplementation(
+        (entity: ClassEntity) => Promise.resolve(entity),
+      );
+    }
+
+    it('resolves startsAt in the gym timezone, not the host timezone', async () => {
+      arrangeAll('Europe/Lisbon');
+
+      await handler.execute(
+        new CreateClassCommand(
+          mockUserId,
+          mockGymId,
+          mockClassTypeId,
+          mockCoachUserId,
+          mockSpaceId,
+          '2099-07-15',
+          '09:30',
+          20,
+          60,
+        ),
+      );
+
+      const saved = (classRepository.save as jest.Mock).mock
+        .calls[0][0] as ClassEntity;
+      // Lisbon is UTC+1 in July. The host zone is America/New_York, so a
+      // server-local reading would give 13:30Z and a UTC reading 09:30Z.
+      expect(saved.startsAt.toISOString()).toBe('2099-07-15T08:30:00.000Z');
+    });
+
+    it('rejects a wall clock inside the spring-forward gap with a 400', async () => {
+      arrangeAll('Europe/Lisbon');
+
+      await expect(
+        handler.execute(
+          new CreateClassCommand(
+            mockUserId,
+            mockGymId,
+            mockClassTypeId,
+            mockCoachUserId,
+            mockSpaceId,
+            '2099-03-29',
+            '01:30',
+            20,
+            60,
+          ),
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects a gym whose stored timezone is not a real IANA zone', async () => {
+      arrangeAll('Europe/Lisboa');
+
+      await expect(
+        handler.execute(
+          new CreateClassCommand(
+            mockUserId,
+            mockGymId,
+            mockClassTypeId,
+            mockCoachUserId,
+            mockSpaceId,
+            '2099-07-15',
+            '09:30',
+            20,
+            60,
+          ),
+        ),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });

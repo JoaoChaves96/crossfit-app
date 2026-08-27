@@ -13,6 +13,7 @@ import {
   toCalendarDay,
   toPersistedCalendarDay,
 } from '../../../domain/shared/calendar-day';
+import { resolveZonedStart } from '../../../domain/shared/zoned-time';
 import { v4 as uuid } from 'uuid';
 
 /**
@@ -91,13 +92,23 @@ export class CreateClassHandler implements ICommandHandler<CreateClassCommand> {
       throw invalidState('Space does not belong to this gym');
     }
 
-    // Precondition 6: Verify scheduled_date + scheduled_time is in the future
-    const scheduledDateTime = this.parseScheduledDateTime(
-      command.scheduledDate,
-      command.scheduledTime,
-    );
+    // Precondition 6: the class must start in the future. The instant is
+    // resolved in the GYM's zone — the wall clock the owner typed means what it
+    // means there, not on whatever machine happens to be running this process.
     const now = new Date();
-    if (scheduledDateTime <= now) {
+    let startsAt: Date;
+    try {
+      startsAt = resolveZonedStart(
+        command.scheduledDate,
+        command.scheduledTime,
+        gym.timezone,
+      );
+    } catch (error) {
+      throw invalidState(
+        error instanceof Error ? error.message : 'Invalid scheduled date/time',
+      );
+    }
+    if (startsAt <= now) {
       throw invalidState('Scheduled date/time must be in the future');
     }
 
@@ -117,6 +128,7 @@ export class CreateClassHandler implements ICommandHandler<CreateClassCommand> {
     classEntity.spaceId = command.spaceId;
     classEntity.scheduledDate = toPersistedCalendarDay(command.scheduledDate);
     classEntity.scheduledTime = command.scheduledTime;
+    classEntity.startsAt = startsAt;
     classEntity.capacity = capacity;
     classEntity.state = 'published'; // ← Initial state decided here
     classEntity.duration = command.duration ?? 60;
@@ -129,18 +141,6 @@ export class CreateClassHandler implements ICommandHandler<CreateClassCommand> {
 
     // Map to response DTO
     return this.mapToResponseDto(savedClass);
-  }
-
-  /**
-   * Combine a bare 'YYYY-MM-DD' calendar day with an HH:mm time into the instant
-   * that class starts, on the SERVER-LOCAL calendar. An ISO datetime with no
-   * trailing `Z` is parsed as local time, which is what the day and the wall-clock
-   * time both mean. Going via `new Date(day)` instead would land on UTC midnight
-   * and put the whole check on the previous day west of UTC.
-   */
-  private parseScheduledDateTime(day: string, time: string): Date {
-    const timeStr = time.length === 5 ? `${time}:00` : time;
-    return new Date(`${day}T${timeStr}`);
   }
 
   private mapToResponseDto(classEntity: ClassEntity): CreateClassResponseDto {
