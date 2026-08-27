@@ -14,6 +14,7 @@ import { ClassTypeService } from '../../../domain/class-type/class-type.service'
 import { notFound, forbidden, invalidState } from '../../../http/exceptions';
 import { expandOccurrences } from '../recurrence/expand-occurrences';
 import { toPersistedCalendarDay } from '../../../domain/shared/calendar-day';
+import { resolveZonedStart } from '../../../domain/shared/zoned-time';
 
 /**
  * CreateRecurringClassesHandler: generates a series of classes from a weekly
@@ -96,9 +97,10 @@ export class CreateRecurringClassesHandler
     if (capacity <= 0) throw invalidState('Capacity must be greater than 0');
     const duration = dto.duration ?? 60;
 
-    // Expand + filter. expandOccurrences steps day-by-day in UTC and returns
-    // YYYY-MM-DD strings, so compare occurrence instants in UTC too to keep the
-    // past-skip deterministic regardless of the host machine's timezone.
+    // Expand the rule, then resolve each occurrence in the gym's zone. Both the
+    // past-check and the gap-check happen here, so this handler and
+    // create-class now agree on what "in the past" means — they used to
+    // disagree by the server's UTC offset.
     const allDates = expandOccurrences({
       startDate: dto.startDate,
       endDate: dto.endDate,
@@ -107,14 +109,28 @@ export class CreateRecurringClassesHandler
 
     const now = new Date();
     let skippedPast = 0;
-    const futureDates = allDates.filter((date) => {
-      const dt = new Date(`${date}T${dto.scheduledTime}:00.000Z`);
-      if (dt.getTime() <= now.getTime()) {
-        skippedPast++;
-        return false;
+    let skippedInvalidTime = 0;
+    const startsAtByDate = new Map<string, Date>();
+
+    for (const date of allDates) {
+      let startsAt: Date;
+      try {
+        startsAt = resolveZonedStart(date, dto.scheduledTime, gym.timezone);
+      } catch {
+        // One occurrence landing in a daylight-saving gap must not reject a
+        // whole series — it is reported through skippedInvalidTime, the same
+        // treatment past dates already get.
+        skippedInvalidTime++;
+        continue;
       }
-      return true;
-    });
+      if (startsAt.getTime() <= now.getTime()) {
+        skippedPast++;
+        continue;
+      }
+      startsAtByDate.set(date, startsAt);
+    }
+
+    const futureDates = [...startsAtByDate.keys()];
 
     const existing = await this.classRepository.findMatchingOccurrences({
       gymId,
@@ -135,7 +151,13 @@ export class CreateRecurringClassesHandler
     });
 
     if (finalDates.length === 0) {
-      return { seriesId: null, created: 0, skippedPast, skippedDuplicate };
+      return {
+        seriesId: null,
+        created: 0,
+        skippedPast,
+        skippedDuplicate,
+        skippedInvalidTime,
+      };
     }
 
     // Build the series + classes, then persist both in ONE transaction so a
@@ -167,6 +189,8 @@ export class CreateRecurringClassesHandler
       c.spaceId = dto.spaceId;
       c.scheduledDate = toPersistedCalendarDay(date);
       c.scheduledTime = dto.scheduledTime;
+      // Non-null by construction: only dates that resolved are in this list.
+      c.startsAt = startsAtByDate.get(date) as Date;
       c.capacity = capacity;
       c.duration = duration;
       c.state = 'published';
@@ -188,6 +212,7 @@ export class CreateRecurringClassesHandler
       created: classes.length,
       skippedPast,
       skippedDuplicate,
+      skippedInvalidTime,
     };
   }
 }

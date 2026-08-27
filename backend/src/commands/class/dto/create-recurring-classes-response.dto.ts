@@ -17,4 +17,11 @@ export class CreateRecurringClassesResponseDto {
 
   @ApiProperty({ example: 1, description: 'Occurrences skipped as exact duplicates.' })
   skippedDuplicate: number;
+
+  @ApiProperty({
+    example: 0,
+    description:
+      'Occurrences skipped because that wall-clock time does not exist in the gym timezone (the hour skipped by a daylight-saving change).',
+  })
+  skippedInvalidTime: number;
 }

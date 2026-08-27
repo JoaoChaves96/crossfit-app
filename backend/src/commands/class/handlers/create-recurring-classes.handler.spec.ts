@@ -56,7 +56,7 @@ describe('CreateRecurringClassesHandler', () => {
     jest.spyOn(gymStaffService, 'isGymOwner').mockResolvedValue(true);
     jest
       .spyOn(gymService, 'getGymById')
-      .mockResolvedValue({ status: 'active' } as any);
+      .mockResolvedValue({ status: 'active', timezone: 'Europe/Lisbon' } as any);
     jest
       .spyOn(classTypeService, 'getClassTypeById')
       .mockResolvedValue({ gymId } as any);
@@ -289,5 +289,84 @@ describe('CreateRecurringClassesHandler', () => {
     await expect(
       handler.execute(new CreateRecurringClassesCommand(userId, gymId, baseDto as any)),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  describe('startsAt resolution', () => {
+    it('resolves each occurrence startsAt in the gym timezone', async () => {
+      okPreconditions();
+      jest
+        .spyOn(gymService, 'getGymById')
+        .mockResolvedValue({ status: 'active', timezone: 'Europe/Lisbon' } as any);
+
+      // A one-week Wednesday series in July 2099 at 09:30. 2026-08-01 dow
+      // check isn't relevant here — these dates are far enough in the future
+      // to be unambiguously "future" against the frozen NOW.
+      const dto = {
+        ...baseDto,
+        weekdays: [3], // Wednesday
+        scheduledTime: '09:30',
+        startDate: '2099-07-01',
+        endDate: '2099-07-08',
+      };
+      const result = await handler.execute(
+        new CreateRecurringClassesCommand(userId, gymId, dto as any),
+      );
+
+      expect(result.created).toBeGreaterThan(0);
+      for (const saved of savedClasses()) {
+        // Lisbon is UTC+1 in July: 09:30 local is 08:30Z. Under the pinned
+        // America/New_York host a server-local reading would be 13:30Z.
+        expect(saved.startsAt.toISOString().slice(11)).toBe('08:30:00.000Z');
+      }
+    });
+
+    it('skips a DST-gap occurrence and reports it instead of failing the series', async () => {
+      okPreconditions();
+      jest
+        .spyOn(gymService, 'getGymById')
+        .mockResolvedValue({ status: 'active', timezone: 'Europe/Lisbon' } as any);
+
+      // Sundays across three weeks, spanning the Lisbon spring-forward date
+      // (2099-03-29): 03-15, 03-22, 03-29 (gap), 04-05. 01:30 does not exist
+      // in Lisbon on 03-29 — clocks jump from 01:00 straight to 02:00.
+      const dto = {
+        ...baseDto,
+        weekdays: [0], // Sunday
+        scheduledTime: '01:30',
+        startDate: '2099-03-15',
+        endDate: '2099-04-05',
+      };
+      const result = await handler.execute(
+        new CreateRecurringClassesCommand(userId, gymId, dto as any),
+      );
+
+      expect(result.skippedInvalidTime).toBe(1);
+      expect(result.created).toBe(3);
+      expect(result.seriesId).not.toBeNull();
+    });
+
+    it('uses the same past-check as single-class creation', async () => {
+      okPreconditions();
+      jest
+        .spyOn(gymService, 'getGymById')
+        .mockResolvedValue({ status: 'active', timezone: 'Europe/Lisbon' } as any);
+
+      // NOW is 2026-08-01T09:00:00Z. Lisbon is UTC+1 in August, so 09:30
+      // local on 2026-08-01 (a Saturday) is 08:30Z — 30 minutes ago.
+      const dto = {
+        ...baseDto,
+        weekdays: [6], // Saturday
+        scheduledTime: '09:30',
+        startDate: '2026-08-01',
+        endDate: '2026-08-01',
+      };
+      const result = await handler.execute(
+        new CreateRecurringClassesCommand(userId, gymId, dto as any),
+      );
+
+      expect(result.created).toBe(0);
+      expect(result.skippedPast).toBe(1);
+      expect(result.seriesId).toBeNull();
+    });
   });
 });
