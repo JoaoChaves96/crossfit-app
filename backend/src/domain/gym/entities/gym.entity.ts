@@ -27,6 +27,15 @@ export class GymEntity {
   @Column('varchar')
   location: string;
 
+  /**
+   * The gym's IANA time zone, e.g. 'Europe/Lisbon'. The zone every
+   * `scheduledDate` + `scheduledTime` a gym owner authors is interpreted in —
+   * see domain/shared/zoned-time.ts. An IANA name rather than an offset so a
+   * gym's schedule survives a DST change without every class shifting an hour.
+   */
+  @Column('varchar', { default: 'Europe/Lisbon' })
+  timezone: string;
+
   @Column('varchar', { nullable: true })
   logoUrl: string | null;
 

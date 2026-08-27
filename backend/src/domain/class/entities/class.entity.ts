@@ -44,6 +44,18 @@ export class ClassEntity {
   @Column('time')
   scheduledTime: string;
 
+  /**
+   * The instant this class begins, resolved from `scheduledDate` +
+   * `scheduledTime` in the gym's timezone at write time.
+   *
+   * The naive columns above remain the authored truth; this is derived from
+   * them and is what every scheduler compares against. NOT NULL on purpose: a
+   * write path that forgets to set it cannot insert, so the invariant is held
+   * by the database rather than by a test hoping to catch the omission.
+   */
+  @Column('timestamptz')
+  startsAt: Date;
+
   @Column('integer')
   capacity: number;
 
