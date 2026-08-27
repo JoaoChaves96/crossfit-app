@@ -206,8 +206,8 @@ describe('Results, Attendance, and Programming (e2e)', () => {
     publishedClassId = uuidv4();
     await dataSource.query(
       `INSERT INTO classes (id, "gymId", "classTypeId", "coachUserId", "spaceId",
-         "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt")
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+         "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [publishedClassId, gymId, classTypeId, coachUserId, spaceId, baseDate, baseTime, 20, 'published', true],
     );
 
@@ -215,8 +215,8 @@ describe('Results, Attendance, and Programming (e2e)', () => {
     otherCoachClassId = uuidv4();
     await dataSource.query(
       `INSERT INTO classes (id, "gymId", "classTypeId", "coachUserId", "spaceId",
-         "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt")
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+         "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [otherCoachClassId, gymId, classTypeId, otherCoachUserId, spaceId, baseDate, '18:00:00', 20, 'published', true],
     );
 
@@ -224,8 +224,8 @@ describe('Results, Attendance, and Programming (e2e)', () => {
     inProgressClassId = uuidv4();
     await dataSource.query(
       `INSERT INTO classes (id, "gymId", "classTypeId", "coachUserId", "spaceId",
-         "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt")
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+         "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [inProgressClassId, gymId, classTypeId, coachUserId, spaceId, baseDate, baseTime, 20, 'in_progress', true],
     );
 
@@ -233,8 +233,8 @@ describe('Results, Attendance, and Programming (e2e)', () => {
     completedClassId = uuidv4();
     await dataSource.query(
       `INSERT INTO classes (id, "gymId", "classTypeId", "coachUserId", "spaceId",
-         "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt")
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+         "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [completedClassId, gymId, classTypeId, coachUserId, spaceId, baseDate, baseTime, 20, 'completed', true],
     );
 

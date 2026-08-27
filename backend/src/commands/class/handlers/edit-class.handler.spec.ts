@@ -12,6 +12,7 @@ import { BookingEntity } from '../../../domain/booking/entities/booking.entity';
 import { ClassModifiedEvent } from '../../../domain/notification/events/class-modified.event';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { DateUtils } from 'typeorm/util/DateUtils';
+import { GymService } from '../../../domain/gym/gym.service';
 
 describe('EditClassHandler', () => {
   let handler: EditClassHandler;
@@ -39,6 +40,7 @@ describe('EditClassHandler', () => {
       duration: 60,
       loggable: true,
       state: 'published',
+      startsAt: new Date('2026-06-01T08:00:00.000Z'),
       createdAt: new Date(),
       lastModifiedAt: new Date(),
       deletedAt: null,
@@ -95,6 +97,14 @@ describe('EditClassHandler', () => {
           provide: SpaceService,
           useValue: {
             getSpaceById: jest.fn(),
+          },
+        },
+        {
+          provide: GymService,
+          useValue: {
+            getGymById: jest
+              .fn()
+              .mockResolvedValue({ id: mockGymId, timezone: 'Europe/Lisbon' }),
           },
         },
       ],
@@ -738,6 +748,108 @@ describe('EditClassHandler', () => {
       );
 
       expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('startsAt recomputation', () => {
+    it('recomputes startsAt when the date changes', async () => {
+      const cls = buildPublishedClass();
+      (classRepository.getClassById as jest.Mock).mockResolvedValue(cls);
+      (classRepository.save as jest.Mock).mockImplementation(
+        (entity: ClassEntity) => Promise.resolve(buildSavedResponse(entity)),
+      );
+      (bookingRepository.countBookedBookings as jest.Mock).mockResolvedValue(0);
+
+      await handler.execute(
+        new EditClassCommand(
+          mockGymId,
+          mockClassId,
+          undefined,
+          undefined,
+          undefined,
+          '2026-12-01',
+        ),
+      );
+
+      const saved = (classRepository.save as jest.Mock).mock
+        .calls[0][0] as ClassEntity;
+      // December in Lisbon is UTC+0, so the same 09:00 wall clock is 09:00Z —
+      // a different offset from the June original, which is the point.
+      expect(saved.startsAt.toISOString()).toBe('2026-12-01T09:00:00.000Z');
+    });
+
+    it('recomputes startsAt when the time changes', async () => {
+      const cls = buildPublishedClass();
+      (classRepository.getClassById as jest.Mock).mockResolvedValue(cls);
+      (classRepository.save as jest.Mock).mockImplementation(
+        (entity: ClassEntity) => Promise.resolve(buildSavedResponse(entity)),
+      );
+      (bookingRepository.countBookedBookings as jest.Mock).mockResolvedValue(0);
+
+      await handler.execute(
+        new EditClassCommand(
+          mockGymId,
+          mockClassId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          '18:15',
+        ),
+      );
+
+      const saved = (classRepository.save as jest.Mock).mock
+        .calls[0][0] as ClassEntity;
+      expect(saved.startsAt.toISOString()).toBe('2026-06-01T17:15:00.000Z');
+    });
+
+    it('leaves startsAt untouched when neither date nor time changes', async () => {
+      const cls = buildPublishedClass();
+      const original = cls.startsAt;
+      (classRepository.getClassById as jest.Mock).mockResolvedValue(cls);
+      (classRepository.save as jest.Mock).mockImplementation(
+        (entity: ClassEntity) => Promise.resolve(buildSavedResponse(entity)),
+      );
+      (bookingRepository.countBookedBookings as jest.Mock).mockResolvedValue(0);
+
+      await handler.execute(
+        new EditClassCommand(
+          mockGymId,
+          mockClassId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          25,
+        ),
+      );
+
+      const saved = (classRepository.save as jest.Mock).mock
+        .calls[0][0] as ClassEntity;
+      expect(saved.startsAt).toBe(original);
+    });
+
+    it('rejects a reschedule into a daylight-saving gap with a 400', async () => {
+      const cls = buildPublishedClass();
+      (classRepository.getClassById as jest.Mock).mockResolvedValue(cls);
+      (bookingRepository.countBookedBookings as jest.Mock).mockResolvedValue(0);
+
+      await expect(
+        handler.execute(
+          new EditClassCommand(
+            mockGymId,
+            mockClassId,
+            undefined,
+            undefined,
+            undefined,
+            '2026-03-29',
+            '01:30',
+          ),
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(classRepository.save).not.toHaveBeenCalled();
     });
   });
 });

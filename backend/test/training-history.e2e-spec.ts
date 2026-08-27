@@ -236,8 +236,8 @@ describe('GET /api/gyms/:gymId/athletes/me/history', () => {
       dataSource.query(
         `INSERT INTO classes (id, "gymId", "classTypeId", "coachUserId", "spaceId",
            "scheduledDate", "scheduledTime", capacity, state, loggable, "deletedAt",
-           "createdAt", "lastModifiedAt")
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 20, $8, true, $9, NOW(), NOW())`,
+           "startsAt", "createdAt", "lastModifiedAt")
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 20, $8, true, $9, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
         [
           id,
           targetGymId,

@@ -197,8 +197,8 @@ describe('Coach Classes (e2e)', () => {
     await dataSource.query(
       `INSERT INTO classes (
         id, "gymId", "classTypeId", "coachUserId", "spaceId",
-        "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt"
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+        "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt"
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [
         coachClassId,
         gymId,
@@ -219,8 +219,8 @@ describe('Coach Classes (e2e)', () => {
     await dataSource.query(
       `INSERT INTO classes (
         id, "gymId", "classTypeId", "coachUserId", "spaceId",
-        "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt"
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+        "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt"
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [
         secondCoachClassId,
         gymId,
@@ -241,8 +241,8 @@ describe('Coach Classes (e2e)', () => {
     await dataSource.query(
       `INSERT INTO classes (
         id, "gymId", "classTypeId", "coachUserId", "spaceId",
-        "scheduledDate", "scheduledTime", capacity, state, loggable, "createdAt", "lastModifiedAt"
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+        "scheduledDate", "scheduledTime", capacity, state, loggable, "startsAt", "createdAt", "lastModifiedAt"
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ($6::date::text || ' ' || $7::time::text)::timestamp AT TIME ZONE 'Europe/Lisbon', NOW(), NOW())`,
       [
         otherCoachClassId,
         gymId,

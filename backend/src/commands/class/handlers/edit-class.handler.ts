@@ -15,6 +15,8 @@ import {
   toCalendarDay,
   toPersistedCalendarDay,
 } from '../../../domain/shared/calendar-day';
+import { GymService } from '../../../domain/gym/gym.service';
+import { resolveZonedStart } from '../../../domain/shared/zoned-time';
 
 @CommandHandler(EditClassCommand)
 export class EditClassHandler implements ICommandHandler<EditClassCommand> {
@@ -27,6 +29,7 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
     @Inject(GymStaffService)
     private readonly gymStaffService: GymStaffService,
     @Inject(SpaceService) private readonly spaceService: SpaceService,
+    @Inject(GymService) private readonly gymService: GymService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -128,6 +131,25 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
     const relocated = cls.spaceId !== before.spaceId;
 
     if (rescheduled) {
+      // The naive columns are the authored truth, so the derived instant is
+      // recomputed from them whenever they move. NOT NULL cannot catch a stale
+      // startsAt on an UPDATE — this is the only thing that does.
+      const gym = await this.gymService.getGymById(command.gymId);
+      if (!gym) {
+        throw notFound(`Gym ${command.gymId} not found`);
+      }
+      try {
+        cls.startsAt = resolveZonedStart(
+          toCalendarDay(cls.scheduledDate),
+          cls.scheduledTime,
+          gym.timezone,
+        );
+      } catch (error) {
+        throw invalidState(
+          error instanceof Error ? error.message : 'Invalid scheduled date/time',
+        );
+      }
+
       // The old start time was already reminded about; the new one has not been.
       cls.reminderSentAt = null;
     }
