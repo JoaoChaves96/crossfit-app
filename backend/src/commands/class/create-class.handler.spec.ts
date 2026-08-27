@@ -109,6 +109,7 @@ describe('CreateClassHandler', () => {
       jest.spyOn(gymService, 'getGymById').mockResolvedValueOnce({
         id: mockGymId,
         status: 'active',
+        timezone: 'Europe/Lisbon',
       } as any);
       jest.spyOn(classTypeService, 'getClassTypeById').mockResolvedValueOnce({
         id: mockClassTypeId,
@@ -275,6 +276,7 @@ describe('CreateClassHandler', () => {
       jest.spyOn(gymStaffService, 'isGymOwner').mockResolvedValueOnce(true);
       jest.spyOn(gymService, 'getGymById').mockResolvedValueOnce({
         status: 'active',
+        timezone: 'Europe/Lisbon',
       } as any);
       jest.spyOn(classTypeService, 'getClassTypeById').mockResolvedValueOnce({
         gymId: mockGymId,
