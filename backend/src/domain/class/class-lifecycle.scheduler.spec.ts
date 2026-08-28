@@ -23,6 +23,10 @@ describe('ClassLifecycleScheduler', () => {
       // `@Column('date')` hydrates as a bare 'YYYY-MM-DD' string, never a Date.
       scheduledDate: '2026-08-12' as unknown as Date,
       scheduledTime: '10:00',
+      // The instant is resolved at write time in the gym's zone; these tests
+      // pick a gym whose offset happens to be UTC+0 so the naive columns and
+      // `startsAt` agree. The suite below covers the case where they don't.
+      startsAt: new Date(START),
       duration: 60,
       ...overrides,
     }) as ClassEntity;
@@ -108,6 +112,35 @@ describe('ClassLifecycleScheduler', () => {
       await tickAt('2026-08-12T08:00:00Z', [buildClass('published')]);
 
       expect(classRepository.saveMany).not.toHaveBeenCalled();
+    });
+  });
+
+  // These two fix the scheduler to the resolved instant. The naive columns say
+  // 09:30 while `startsAt` says 08:30Z, i.e. the gym sits at UTC+1: a UTC
+  // reading of the naive columns puts the start an hour late, and a
+  // server-local reading (the pinned host is America/New_York, UTC-4) four
+  // hours late. Either misreading leaves both classes untransitioned.
+  describe('reads the resolved start instant', () => {
+    const zoned = (state: ClassEntity['state']) =>
+      buildClass(state, {
+        scheduledDate: '2026-07-15' as unknown as Date,
+        scheduledTime: '09:30',
+        startsAt: new Date('2026-07-15T08:30:00.000Z'),
+      });
+
+    it('transitions on startsAt and ignores the naive columns entirely', async () => {
+      // 08:29Z is inside the 5-minute pre-start window, so booking closes now.
+      const saved = await tickAt('2026-07-15T08:29:00Z', [zoned('published')]);
+
+      expect(saved).toHaveLength(1);
+      expect(saved[0].state).toBe('booking_closed');
+    });
+
+    it('completes a class duration minutes after startsAt', async () => {
+      const saved = await tickAt('2026-07-15T09:31:00Z', [zoned('in_progress')]);
+
+      expect(saved).toHaveLength(1);
+      expect(saved[0].state).toBe('completed');
     });
   });
 });

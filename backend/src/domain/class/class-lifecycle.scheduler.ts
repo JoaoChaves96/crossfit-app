@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { ClassRepository } from '../../repositories/class.repository';
 import { ClassEntity } from './entities/class.entity';
-import { toCalendarDay } from '../shared/calendar-day';
 
 /**
  * How long before a class starts the booking window shuts.
@@ -36,10 +35,9 @@ export class ClassLifecycleScheduler {
     const changed: ClassEntity[] = [];
 
     for (const cls of candidates) {
-      const scheduledStart = this.buildScheduledStart(
-        cls.scheduledDate,
-        cls.scheduledTime,
-      );
+      // The instant is resolved at write time in the gym's zone
+      // (domain/shared/zoned-time.ts). This scheduler does no zone math.
+      const scheduledStart = cls.startsAt;
 
       const bookingCloseTime = new Date(
         scheduledStart.getTime() -
@@ -75,17 +73,5 @@ export class ClassLifecycleScheduler {
     this.logger.log(
       `[ClassLifecycleScheduler] tick complete — transitioned ${changed.length} class(es)`,
     );
-  }
-
-  /**
-   * Combines a date-only value with a time string (HH:MM or HH:MM:SS) into a
-   * single UTC Date. Both values are stored in UTC in the database.
-   */
-  private buildScheduledStart(scheduledDate: Date, scheduledTime: string): Date {
-    const dateStr = toCalendarDay(scheduledDate);
-
-    const timeStr = scheduledTime.length === 5 ? `${scheduledTime}:00` : scheduledTime;
-
-    return new Date(`${dateStr}T${timeStr}Z`);
   }
 }
