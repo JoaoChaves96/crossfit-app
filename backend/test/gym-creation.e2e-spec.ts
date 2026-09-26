@@ -260,6 +260,22 @@ describe('Gym Creation (e2e)', () => {
         })
         .expect(400);
     });
+
+    // A typo'd zone stored on a gym would break every later class-start
+    // resolution for it, so it has to be refused on the request that sent it.
+    it('POST /api/gyms with a non-IANA timezone → 400', async () => {
+      const response = await request(app.getHttpServer())
+        .post('/api/gyms')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          name: 'My Gym',
+          location: 'Lisbon, Portugal',
+          timezone: 'Europe/Lisboa',
+        })
+        .expect(400);
+
+      expect(JSON.stringify(response.body)).toMatch(/IANA/);
+    });
   });
 
   describe('Test 3: Max-length validation', () => {

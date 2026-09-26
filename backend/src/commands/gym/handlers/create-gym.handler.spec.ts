@@ -21,6 +21,7 @@ describe('CreateGymHandler', () => {
     'CrossFit Downtown',
     'Rua das Flores 123',
     'A premium gym.',
+    'America/New_York',
   );
 
   beforeEach(async () => {
@@ -141,5 +142,32 @@ describe('CreateGymHandler', () => {
     await handler.execute(command);
 
     expect(order).toEqual(['staff-save', 'issue-token']);
+  });
+
+  describe('timezone', () => {
+    it('stores the supplied timezone', async () => {
+      await handler.execute(command);
+
+      const saved = gymRepository.save.mock.calls[0][0] as GymEntity;
+      expect(saved.timezone).toBe('America/New_York');
+    });
+
+    // The fallback exists for seeds and direct API callers. It is asserted
+    // here rather than left to the column default: a path that relies on a
+    // DDL default is a path nothing tests.
+    it('falls back to Europe/Lisbon when no timezone is supplied', async () => {
+      await handler.execute(
+        new CreateGymCommand(
+          mockUserId,
+          'CrossFit Downtown',
+          'Rua das Flores 123',
+          'A premium gym.',
+          undefined,
+        ),
+      );
+
+      const saved = gymRepository.save.mock.calls[0][0] as GymEntity;
+      expect(saved.timezone).toBe('Europe/Lisbon');
+    });
   });
 });

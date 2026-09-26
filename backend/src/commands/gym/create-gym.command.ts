@@ -6,5 +6,6 @@ export class CreateGymCommand implements ICommand {
     readonly name: string,
     readonly location: string,
     readonly description: string | undefined,
+    readonly timezone: string | undefined,
   ) {}
 }

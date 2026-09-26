@@ -69,6 +69,7 @@ export class GymController {
       createGymDto.name,
       createGymDto.location,
       createGymDto.description,
+      createGymDto.timezone,
     );
 
     return this.commandBus.execute(command);

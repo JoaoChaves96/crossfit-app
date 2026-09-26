@@ -43,6 +43,10 @@ export class CreateGymHandler implements ICommandHandler<CreateGymCommand> {
     gym.id = uuid();
     gym.name = command.name;
     gym.location = command.location;
+    // Every class this gym schedules is resolved in this zone. Europe/Lisbon
+    // rather than UTC so a gym created without one (a seed, a direct API
+    // caller) gets a zone that is plausibly right rather than merely defined.
+    gym.timezone = command.timezone ?? 'Europe/Lisbon';
     gym.description = command.description ?? null;
     gym.logoUrl = null;
     gym.ownerUserId = command.userId;

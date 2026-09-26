@@ -1,5 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsIanaTimeZone } from '../../../http/validators/is-iana-time-zone.validator';
 
 export class CreateGymDto {
   @ApiProperty({ example: 'CrossFit Downtown', maxLength: 100 })
@@ -23,4 +24,15 @@ export class CreateGymDto {
   @IsOptional()
   @MaxLength(1000)
   description?: string;
+
+  @ApiProperty({
+    example: 'Europe/Lisbon',
+    description:
+      'IANA time zone the gym schedules in. The registration screen sends the ' +
+      "browser's detected zone; omitted defaults to Europe/Lisbon.",
+    required: false,
+  })
+  @IsOptional()
+  @IsIanaTimeZone()
+  timezone?: string;
 }
