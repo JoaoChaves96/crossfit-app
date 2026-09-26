@@ -18,6 +18,7 @@ export class GetGymProfileService {
       name: gym.name,
       description: gym.description,
       location: gym.location,
+      timezone: gym.timezone,
       status: gym.status,
       createdAt: gym.createdAt,
     };

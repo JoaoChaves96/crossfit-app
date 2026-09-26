@@ -42,7 +42,7 @@ export class GymProfileController {
   @ApiOperation({
     summary: 'Get gym profile',
     description:
-      'Returns the gym profile including name, description, location, status, and creation date. Gym owners only.',
+      'Returns the gym profile including name, description, location, timezone, status, and creation date. Gym owners only.',
   })
   @ApiParam({ name: 'gymId', description: 'Gym ID' })
   @ApiResponse({
@@ -64,7 +64,7 @@ export class GymProfileController {
   @ApiOperation({
     summary: 'Update gym profile',
     description:
-      'Updates editable gym profile fields (name, description, location). Returns the updated profile. Gym owners only.',
+      'Updates editable gym profile fields (name, description, location, timezone). Changing the timezone recomputes the start instant of the gym’s future classes. Returns the updated profile. Gym owners only.',
   })
   @ApiParam({ name: 'gymId', description: 'Gym ID' })
   @ApiBody({ type: UpdateGymProfileDto })
@@ -86,6 +86,7 @@ export class GymProfileController {
       updateGymProfileDto.name,
       updateGymProfileDto.description,
       updateGymProfileDto.location,
+      updateGymProfileDto.timezone,
     );
 
     return this.commandBus.execute(command);

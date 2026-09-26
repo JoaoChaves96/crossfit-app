@@ -1,0 +1,168 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { NotFoundException } from '@nestjs/common';
+import { IsNull, MoreThan } from 'typeorm';
+import { UpdateGymProfileHandler } from './update-gym-profile.handler';
+import { UpdateGymProfileCommand } from '../update-gym-profile.command';
+import { GymService } from '../../../domain/gym/gym.service';
+import { GymEntity } from '../../../domain/gym/entities/gym.entity';
+import { ClassEntity } from '../../../domain/class/entities/class.entity';
+
+describe('UpdateGymProfileHandler', () => {
+  let handler: UpdateGymProfileHandler;
+  let gymService: { getGymById: jest.Mock; saveGym: jest.Mock };
+  let classRepo: { find: jest.Mock; save: jest.Mock };
+
+  const mockGymId = 'gym-123';
+
+  function buildGym(timezone = 'Europe/Lisbon'): GymEntity {
+    return {
+      id: mockGymId,
+      name: 'Box',
+      description: null,
+      location: 'Lisbon',
+      logoUrl: null,
+      ownerUserId: 'owner-1',
+      status: 'active',
+      timezone,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      lastModifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+    } as GymEntity;
+  }
+
+  beforeEach(async () => {
+    gymService = {
+      getGymById: jest.fn(),
+      saveGym: jest.fn((gym: GymEntity) => Promise.resolve(gym)),
+    };
+    classRepo = { find: jest.fn().mockResolvedValue([]), save: jest.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        UpdateGymProfileHandler,
+        { provide: GymService, useValue: gymService },
+        { provide: getRepositoryToken(ClassEntity), useValue: classRepo },
+      ],
+    }).compile();
+
+    handler = module.get(UpdateGymProfileHandler);
+  });
+
+  it('returns the timezone in the profile', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym());
+
+    const result = await handler.execute(
+      new UpdateGymProfileCommand(mockGymId, 'New Name'),
+    );
+
+    expect(result.timezone).toBe('Europe/Lisbon');
+  });
+
+  it('recomputes startsAt for future classes when the timezone changes', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+    const future = {
+      id: 'class-1',
+      scheduledDate: '2026-07-15' as unknown as Date,
+      scheduledTime: '09:30',
+      startsAt: new Date('2026-07-15T08:30:00.000Z'),
+      reminderSentAt: new Date('2026-07-15T08:00:00.000Z'),
+    } as ClassEntity;
+    classRepo.find.mockResolvedValue([future]);
+
+    await handler.execute(
+      new UpdateGymProfileCommand(
+        mockGymId,
+        undefined,
+        undefined,
+        undefined,
+        'America/New_York',
+      ),
+    );
+
+    // The wall clock is unchanged — 09:30 still means 09:30, now in New York
+    // (UTC-4 in July) instead of Lisbon (UTC+1).
+    expect(future.startsAt.toISOString()).toBe('2026-07-15T13:30:00.000Z');
+    // The instant moved, so the reminder that already went out was for a start
+    // time that no longer exists.
+    expect(future.reminderSentAt).toBeNull();
+    expect(classRepo.save).toHaveBeenCalledWith([future]);
+  });
+
+  // Past classes keep their instant: their attendance and results are settled
+  // against it. The filter is the only thing enforcing that, so pin it.
+  it('only reloads the gym\'s future, non-deleted classes', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+
+    await handler.execute(
+      new UpdateGymProfileCommand(
+        mockGymId,
+        undefined,
+        undefined,
+        undefined,
+        'America/New_York',
+      ),
+    );
+
+    expect(classRepo.find).toHaveBeenCalledWith({
+      where: {
+        gymId: mockGymId,
+        startsAt: MoreThan(expect.any(Date)),
+        deletedAt: IsNull(),
+      },
+    });
+  });
+
+  it('does not touch classes when the timezone is unchanged', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+
+    await handler.execute(
+      new UpdateGymProfileCommand(
+        mockGymId,
+        undefined,
+        undefined,
+        undefined,
+        'Europe/Lisbon',
+      ),
+    );
+
+    expect(classRepo.find).not.toHaveBeenCalled();
+    expect(classRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('leaves a class whose wall clock does not exist in the new zone alone', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+    const original = new Date('2026-03-08T06:30:00.000Z');
+    const gapClass = {
+      id: 'class-gap',
+      // 02:30 does not exist in America/New_York on 2026-03-08.
+      scheduledDate: '2026-03-08' as unknown as Date,
+      scheduledTime: '02:30',
+      startsAt: original,
+      reminderSentAt: null,
+    } as ClassEntity;
+    classRepo.find.mockResolvedValue([gapClass]);
+
+    await handler.execute(
+      new UpdateGymProfileCommand(
+        mockGymId,
+        undefined,
+        undefined,
+        undefined,
+        'America/New_York',
+      ),
+    );
+
+    // The zone change still succeeds; this one class keeps its old instant
+    // rather than the request failing for every other class in the gym.
+    expect(gapClass.startsAt).toBe(original);
+    expect(gymService.saveGym).toHaveBeenCalled();
+  });
+
+  it('404s an unknown gym', async () => {
+    gymService.getGymById.mockResolvedValue(null);
+
+    await expect(
+      handler.execute(new UpdateGymProfileCommand('nope', 'X')),
+    ).rejects.toThrow(NotFoundException);
+  });
+});

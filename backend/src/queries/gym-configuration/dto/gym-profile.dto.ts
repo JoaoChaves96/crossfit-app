@@ -28,6 +28,12 @@ export class GymProfileDto {
   location: string;
 
   @ApiProperty({
+    example: 'Europe/Lisbon',
+    description: 'IANA time zone the gym schedules in',
+  })
+  timezone: string;
+
+  @ApiProperty({
     example: 'active',
     enum: ['active', 'pending_approval', 'suspended'],
     description: 'Current lifecycle status of the gym',

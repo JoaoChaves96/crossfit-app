@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, MinLength } from 'class-validator';
+import { IsIanaTimeZone } from '../../../http/validators/is-iana-time-zone.validator';
 
 export class UpdateGymProfileDto {
   @ApiPropertyOptional({
@@ -29,4 +30,15 @@ export class UpdateGymProfileDto {
   @IsString()
   @MinLength(1)
   location?: string;
+
+  @ApiPropertyOptional({
+    example: 'Europe/Lisbon',
+    description:
+      'IANA time zone the gym schedules in. Changing it recomputes the start ' +
+      'instant of the gym’s future classes; the authored wall-clock times ' +
+      'are left as they are.',
+  })
+  @IsOptional()
+  @IsIanaTimeZone()
+  timezone?: string;
 }

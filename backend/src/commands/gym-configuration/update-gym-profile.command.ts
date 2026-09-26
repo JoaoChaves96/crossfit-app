@@ -6,5 +6,6 @@ export class UpdateGymProfileCommand implements ICommand {
     readonly name?: string,
     readonly description?: string,
     readonly location?: string,
+    readonly timezone?: string,
   ) {}
 }
