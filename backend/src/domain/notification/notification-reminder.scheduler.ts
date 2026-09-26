@@ -5,7 +5,6 @@ import { Repository } from 'typeorm';
 import { ClassEntity } from '../class/entities/class.entity';
 import { BookingEntity } from '../booking/entities/booking.entity';
 import { UserEntity } from '../user/entities/user.entity';
-import { toLocalTimestamp } from '../shared/calendar-day';
 import { NotificationService } from './notification.service';
 import { PushService } from './push.service';
 
@@ -45,16 +44,13 @@ export class NotificationReminderScheduler {
       })
       .andWhere('class."deletedAt" IS NULL')
       .andWhere('class."reminderSentAt" IS NULL')
-      .andWhere(
-        `(class."scheduledDate" + class."scheduledTime"::time) BETWEEN :start AND :end`,
-        {
-          // Both bounds are wall-clock readings, because the column they are
-          // compared against is a naive timestamp with no zone. An ISO string
-          // here displaces the whole window by the server's UTC offset.
-          start: toLocalTimestamp(now),
-          end: toLocalTimestamp(reminderWindowEnd),
-        },
-      )
+      .andWhere('class."startsAt" BETWEEN :start AND :end', {
+        // Both bounds are instants compared against an instant column, so this
+        // single global query is correct for gyms in different zones. The zone
+        // was already applied at write time (domain/shared/zoned-time.ts).
+        start: now,
+        end: reminderWindowEnd,
+      })
       .getMany();
 
     let sentCount = 0;

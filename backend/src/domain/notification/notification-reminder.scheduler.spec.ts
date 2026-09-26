@@ -62,6 +62,7 @@ describe('NotificationReminderScheduler', () => {
       classType: { name: 'CrossFit' },
       scheduledTime: '07:00',
       scheduledDate: new Date('2026-05-25'),
+      startsAt: new Date('2026-05-25T06:00:00.000Z'),
       ...overrides,
     } as Partial<ClassEntity>;
   }
@@ -162,31 +163,54 @@ describe('NotificationReminderScheduler', () => {
 
       // A missed cron tick must not permanently skip a class: the window runs
       // from now to the lead time, and reminderSentAt does the de-duplication.
-      expect(params.start).toBe('2026-05-25 02:00:00');
-      expect(params.end).toBe('2026-05-25 02:30:00');
+      expect(params.start).toEqual(new Date('2026-05-25T06:00:00.000Z'));
+      expect(params.end).toEqual(new Date('2026-05-25T06:30:00.000Z'));
       jest.useRealTimers();
     });
+  });
 
-    /**
-     * `scheduledDate + scheduledTime::time` is a naive timestamp: the wall clock
-     * the owner typed, with no zone attached. Binding `now.toISOString()` against
-     * it compares that wall clock to UTC, so the window is displaced by the
-     * server's offset — 30 minutes becomes 30 minutes ± the offset. Under the
-     * pinned UTC-4 zone that shipped a scheduler which reminded athletes about
-     * classes that had already started and stayed silent for the next one.
-     */
-    it('should bound the window on the same wall clock the column stores', async () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-05-25T18:00:00.000Z'));
+  describe('window', () => {
+    it('binds a plain instant window on startsAt and builds no wall-clock string', async () => {
       stubQuery([]);
 
       await scheduler.sendReminders();
 
-      // 18:00Z is 14:00 locally, so a class the owner scheduled for 14:20 is
-      // twenty minutes away and must fall inside the bounds.
-      expect(String(params.start) <= '2026-05-25 14:20:00').toBe(true);
-      expect(String(params.end) >= '2026-05-25 14:20:00').toBe(true);
-      // ...and one at 13:20, already an hour past, must not.
-      expect(String(params.start) > '2026-05-25 13:20:00').toBe(true);
+      const windowClause = clauses.find((c) => c.includes('startsAt'));
+      expect(windowClause).toBeDefined();
+      expect(windowClause).toContain('BETWEEN');
+      // No clause may add the naive columns together any more: that expression
+      // is a wall clock with no zone, and comparing it to an instant is the bug
+      // this whole change removes.
+      expect(clauses.some((c) => c.includes('scheduledDate'))).toBe(false);
+      expect(clauses.some((c) => c.includes('scheduledTime'))).toBe(false);
+      // Real Dates, not formatted strings.
+      expect(params.start).toBeInstanceOf(Date);
+      expect(params.end).toBeInstanceOf(Date);
+      expect(
+        (params.end as Date).getTime() - (params.start as Date).getTime(),
+      ).toBe(30 * 60 * 1000);
+    });
+
+    /**
+     * The originating regression, off UTC. Under the pinned America/New_York
+     * host the old code displaced the window by the server's offset, so it
+     * selected classes that had already started and skipped the ones about to.
+     * Both bounds now being instants makes the host zone irrelevant.
+     */
+    it('reminds a class 25 minutes out and not one 39 minutes past', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-07-15T12:00:00.000Z'));
+
+      const soon = new Date('2026-07-15T12:25:00.000Z');
+      const past = new Date('2026-07-15T11:21:00.000Z');
+
+      stubQuery([]);
+      await scheduler.sendReminders();
+
+      const start = params.start as Date;
+      const end = params.end as Date;
+      expect(soon >= start && soon <= end).toBe(true);
+      expect(past >= start && past <= end).toBe(false);
+
       jest.useRealTimers();
     });
   });
