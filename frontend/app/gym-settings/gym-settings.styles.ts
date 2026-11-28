@@ -374,7 +374,6 @@ export const styles = StyleSheet.create({
   // desktop floating menu overlays them instead of being clipped underneath.
   profileTimezoneField: {
     zIndex: 10,
-    ...{ elevation: 10 },
   },
   profileDescInput: {
     height: 96,
