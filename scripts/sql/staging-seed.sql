@@ -129,7 +129,8 @@ ON CONFLICT DO NOTHING;
 -- Saturdays get the two morning slots only; Sundays are closed.
 INSERT INTO classes (
   id, "gymId", "classTypeId", "coachUserId", "spaceId",
-  "scheduledDate", "scheduledTime", capacity, duration, loggable, state, "deletedAt"
+  "scheduledDate", "scheduledTime", capacity, duration, loggable, state, "deletedAt",
+  "startsAt"
 )
 SELECT
   md5(
@@ -145,7 +146,10 @@ SELECT
   s.duration,
   true,
   'published',
-  NULL
+  NULL,
+  -- NOT NULL: the wall clock read in the gym's own zone (default Europe/Lisbon).
+  (d.day::text || ' ' || s.at)::timestamp
+    AT TIME ZONE (SELECT timezone FROM gyms WHERE id = :gym)
 FROM (
   SELECT g::date AS day
     FROM generate_series(CURRENT_DATE, CURRENT_DATE + 13, INTERVAL '1 day') AS g

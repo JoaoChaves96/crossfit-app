@@ -423,8 +423,12 @@ export async function seedClass(options: SeedClassOptions): Promise<SeededClass>
     await db.query(
       `INSERT INTO classes
          (id, "gymId", "classTypeId", "coachUserId", "spaceId", "scheduledDate",
-          "scheduledTime", capacity, duration, state, loggable, "createdAt", "lastModifiedAt")
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 60, $9, $10, NOW(), NOW())`,
+          "scheduledTime", capacity, duration, state, loggable, "startsAt", "createdAt", "lastModifiedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 60, $9, $10,
+          -- startsAt is NOT NULL: the wall clock read in the GYM's zone, never a hardcoded one.
+          ($6::date::text || ' ' || $7::time::text)::timestamp
+            AT TIME ZONE (SELECT timezone FROM gyms WHERE id = $2),
+          NOW(), NOW())`,
       [id, gym.id, classTypeId, gym.coach.id, gym.space.id, date, time, capacity, state, loggable],
     );
   });

@@ -114,9 +114,16 @@ VALUES
 INSERT INTO classes (
   id, "gymId", "classTypeId", "coachUserId", "spaceId",
   "scheduledDate", "scheduledTime", capacity, loggable, state,
-  "createdAt", "lastModifiedAt", "deletedAt"
+  "createdAt", "lastModifiedAt", "deletedAt", "startsAt"
 )
-VALUES
+-- startsAt is NOT NULL: the wall clock read in the gym's own zone, derived once
+-- here from the row's date and time rather than repeated per row.
+SELECT v.id::uuid, v."gymId"::uuid, v."classTypeId"::uuid, v."coachUserId"::uuid, v."spaceId"::uuid,
+       v."scheduledDate"::date, v."scheduledTime"::time, v.capacity, v.loggable, v.state,
+       v."createdAt", v."lastModifiedAt", v."deletedAt"::timestamp,
+       (v."scheduledDate"::date::text || ' ' || v."scheduledTime")::timestamp
+         AT TIME ZONE (SELECT timezone FROM gyms WHERE id = v."gymId"::uuid)
+FROM (VALUES
   ('550e8400-e29b-41d4-a716-446655440100', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440020', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440030', CURRENT_DATE + INTERVAL '7 days', '06:00', 12, true, 'published', NOW(), NOW(), NULL),
   ('550e8400-e29b-41d4-a716-446655440101', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440021', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440031', CURRENT_DATE + INTERVAL '7 days', '09:00', 8, true, 'published', NOW(), NOW(), NULL),
   ('550e8400-e29b-41d4-a716-446655440102', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440020', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440030', CURRENT_DATE + INTERVAL '7 days', '12:00', 12, true, 'published', NOW(), NOW(), NULL),
@@ -132,7 +139,9 @@ VALUES
   ('550e8400-e29b-41d4-a716-446655440112', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440020', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440030', CURRENT_DATE + INTERVAL '11 days', '09:00', 12, true, 'published', NOW(), NOW(), NULL),
   ('550e8400-e29b-41d4-a716-446655440113', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440021', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440031', CURRENT_DATE + INTERVAL '12 days', '18:00', 8, true, 'published', NOW(), NOW(), NULL),
   ('550e8400-e29b-41d4-a716-446655440114', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440020', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440030', CURRENT_DATE + INTERVAL '13 days', '06:00', 12, true, 'published', NOW(), NOW(), NULL),
-  ('550e8400-e29b-41d4-a716-446655440115', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440021', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440031', CURRENT_DATE + INTERVAL '14 days', '12:00', 8, true, 'published', NOW(), NOW(), NULL);
+  ('550e8400-e29b-41d4-a716-446655440115', '550e8400-e29b-41d4-a716-446655440010', '550e8400-e29b-41d4-a716-446655440021', '550e8400-e29b-41d4-a716-446655440002', '550e8400-e29b-41d4-a716-446655440031', CURRENT_DATE + INTERVAL '14 days', '12:00', 8, true, 'published', NOW(), NOW(), NULL)
+) AS v(id, "gymId", "classTypeId", "coachUserId", "spaceId", "scheduledDate", "scheduledTime",
+       capacity, loggable, state, "createdAt", "lastModifiedAt", "deletedAt");
 
 -- Verify seed data was inserted
 SELECT 'Users inserted:' as msg, COUNT(*) as count FROM users;
