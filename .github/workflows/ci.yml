@@ -236,7 +236,11 @@ jobs:
       - uses: actions/checkout@v7
 
       # ---- API -----------------------------------------------------------
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      # Pinned to the commit behind tag 1.6 (Node 24), not @master: a moving branch
+      # can change the deploy without any commit here. master is one CODEOWNERS
+      # edit ahead of this, so behaviour is identical. flyctl itself is still
+      # "latest" (the `version` input is unset).
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - name: Deploy the API
         # fly.toml carries the release_command that runs migrations against the
