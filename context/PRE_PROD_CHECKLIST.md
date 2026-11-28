@@ -45,10 +45,13 @@ environment for a production-ready one.
       Deferred from Task 3: the record is a grey cloud today because Fly terminates TLS itself
       and proxying it without Full (strict) would have downgraded the hop. Doing it properly
       buys DDoS absorption and hides the origin address.
-- [ ] **The class lifecycle state machine is enforced by the application alone.** `classes.state`
-      is a plain `varchar` — TypeORM's `enum:` is metadata with no Postgres enum type and no CHECK
-      constraint behind it. Any direct SQL write can put a class into a state the state machine
-      forbids, and the seed script writes SQL directly.
+- [x] **The class lifecycle state machine was enforced by the application alone.** ✅ 2026-11-28 —
+      `classes.state` is a plain `varchar` (TypeORM's `enum:` is metadata only), so any direct SQL
+      write could put a class into a state the state machine forbids. `CK_classes_state` now makes
+      Postgres refuse anything outside `CLASS_STATES`: declared with `@Check` on `ClassEntity` (dev
+      and e2e sync from entities) and added by migration `ClassStateCheck1788084000000`
+      (staging/production). The migration validates existing rows, so a stray value fails the Fly
+      release instead of being grandfathered. Covered by `test/class-state-constraint.e2e-spec.ts`.
 
 ---
 

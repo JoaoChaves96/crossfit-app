@@ -8,6 +8,7 @@ import {
   OneToMany,
   JoinColumn,
   Index,
+  Check,
 } from 'typeorm';
 import { GymEntity } from '../../gym/entities/gym.entity';
 import { ClassTypeEntity } from '../../class-type/entities/class-type.entity';
@@ -18,7 +19,24 @@ import { ProgrammingEntity } from '../../programming/entities/programming.entity
 import { AttendanceEntity } from '../../attendance/entities/attendance.entity';
 import { ResultEntity } from '../../result/entities/result.entity';
 
+// Single source for the lifecycle states: the column's `enum`, its TS type and the
+// CHECK constraint all derive from it, so they cannot drift apart.
+export const CLASS_STATES = [
+  'published',
+  'booking_closed',
+  'in_progress',
+  'completed',
+  'archived',
+] as const;
+export type ClassState = (typeof CLASS_STATES)[number];
+
 @Entity('classes')
+// TypeORM's `enum:` on a varchar is metadata only; this is what makes Postgres
+// itself refuse a state outside the lifecycle (e.g. a direct SQL write).
+@Check(
+  'CK_classes_state',
+  `"state" IN (${CLASS_STATES.map((s) => `'${s}'`).join(', ')})`,
+)
 @Index(['gymId', 'state'])
 @Index(['gymId', 'scheduledDate'])
 @Index(['coachUserId'])
@@ -70,21 +88,10 @@ export class ClassEntity {
 
   @Column({
     type: 'varchar',
-    enum: [
-      'published',
-      'booking_closed',
-      'in_progress',
-      'completed',
-      'archived',
-    ],
+    enum: [...CLASS_STATES],
     default: 'published',
   })
-  state:
-    | 'published'
-    | 'booking_closed'
-    | 'in_progress'
-    | 'completed'
-    | 'archived';
+  state: ClassState;
 
   @CreateDateColumn()
   createdAt: Date;
