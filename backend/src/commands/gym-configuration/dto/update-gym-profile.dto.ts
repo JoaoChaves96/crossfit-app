@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString, MinLength, ValidateIf } from 'class-validator';
 import { IsIanaTimeZone } from '../../../http/validators/is-iana-time-zone.validator';
 
 export class UpdateGymProfileDto {
@@ -38,7 +38,8 @@ export class UpdateGymProfileDto {
       'instant of the gym’s future classes; the authored wall-clock times ' +
       'are left as they are.',
   })
-  @IsOptional()
+  // Not @IsOptional(): that also skips null, and the column is NOT NULL.
+  @ValidateIf((_, value) => value !== undefined)
   @IsIanaTimeZone()
   timezone?: string;
 }

@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
-import { IsNull, MoreThan } from 'typeorm';
+import { DataSource, IsNull, MoreThan } from 'typeorm';
 import { UpdateGymProfileHandler } from './update-gym-profile.handler';
 import { UpdateGymProfileCommand } from '../update-gym-profile.command';
 import { GymService } from '../../../domain/gym/gym.service';
@@ -11,7 +10,8 @@ import { ClassEntity } from '../../../domain/class/entities/class.entity';
 describe('UpdateGymProfileHandler', () => {
   let handler: UpdateGymProfileHandler;
   let gymService: { getGymById: jest.Mock; saveGym: jest.Mock };
-  let classRepo: { find: jest.Mock; save: jest.Mock };
+  let manager: { find: jest.Mock; save: jest.Mock };
+  let dataSource: { transaction: jest.Mock };
 
   const mockGymId = 'gym-123';
 
@@ -35,13 +35,23 @@ describe('UpdateGymProfileHandler', () => {
       getGymById: jest.fn(),
       saveGym: jest.fn((gym: GymEntity) => Promise.resolve(gym)),
     };
-    classRepo = { find: jest.fn().mockResolvedValue([]), save: jest.fn() };
+    manager = {
+      find: jest.fn().mockResolvedValue([]),
+      save: jest.fn((entity: unknown, value: unknown) =>
+        Promise.resolve(entity === GymEntity ? value : undefined),
+      ),
+    };
+    dataSource = {
+      transaction: jest.fn((work: (m: typeof manager) => unknown) =>
+        work(manager),
+      ),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UpdateGymProfileHandler,
         { provide: GymService, useValue: gymService },
-        { provide: getRepositoryToken(ClassEntity), useValue: classRepo },
+        { provide: DataSource, useValue: dataSource },
       ],
     }).compile();
 
@@ -67,7 +77,7 @@ describe('UpdateGymProfileHandler', () => {
       startsAt: new Date('2026-07-15T08:30:00.000Z'),
       reminderSentAt: new Date('2026-07-15T08:00:00.000Z'),
     } as ClassEntity;
-    classRepo.find.mockResolvedValue([future]);
+    manager.find.mockResolvedValue([future]);
 
     await handler.execute(
       new UpdateGymProfileCommand(
@@ -85,12 +95,12 @@ describe('UpdateGymProfileHandler', () => {
     // The instant moved, so the reminder that already went out was for a start
     // time that no longer exists.
     expect(future.reminderSentAt).toBeNull();
-    expect(classRepo.save).toHaveBeenCalledWith([future]);
+    expect(manager.save).toHaveBeenCalledWith(ClassEntity, [future]);
   });
 
   // Past classes keep their instant: their attendance and results are settled
   // against it. The filter is the only thing enforcing that, so pin it.
-  it('only reloads the gym\'s future, non-deleted classes', async () => {
+  it("only reloads the gym's future, non-deleted classes", async () => {
     gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
 
     await handler.execute(
@@ -103,7 +113,7 @@ describe('UpdateGymProfileHandler', () => {
       ),
     );
 
-    expect(classRepo.find).toHaveBeenCalledWith({
+    expect(manager.find).toHaveBeenCalledWith(ClassEntity, {
       where: {
         gymId: mockGymId,
         startsAt: MoreThan(expect.any(Date)),
@@ -125,8 +135,8 @@ describe('UpdateGymProfileHandler', () => {
       ),
     );
 
-    expect(classRepo.find).not.toHaveBeenCalled();
-    expect(classRepo.save).not.toHaveBeenCalled();
+    expect(dataSource.transaction).not.toHaveBeenCalled();
+    expect(manager.find).not.toHaveBeenCalled();
   });
 
   it('leaves a class whose wall clock does not exist in the new zone alone', async () => {
@@ -140,7 +150,7 @@ describe('UpdateGymProfileHandler', () => {
       startsAt: original,
       reminderSentAt: null,
     } as ClassEntity;
-    classRepo.find.mockResolvedValue([gapClass]);
+    manager.find.mockResolvedValue([gapClass]);
 
     await handler.execute(
       new UpdateGymProfileCommand(
@@ -155,7 +165,28 @@ describe('UpdateGymProfileHandler', () => {
     // The zone change still succeeds; this one class keeps its old instant
     // rather than the request failing for every other class in the gym.
     expect(gapClass.startsAt).toBe(original);
-    expect(gymService.saveGym).toHaveBeenCalled();
+    expect(manager.save).toHaveBeenCalledWith(GymEntity, expect.anything());
+  });
+
+  // The zone and the recomputed instants commit together or not at all: a
+  // failed recompute must abort the transaction that holds the zone change.
+  it('rejects, rather than keeping the new zone, when the recompute fails', async () => {
+    gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+    manager.find.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          undefined,
+          'America/New_York',
+        ),
+      ),
+    ).rejects.toThrow('db down');
+
+    expect(gymService.saveGym).not.toHaveBeenCalled();
   });
 
   it('404s an unknown gym', async () => {

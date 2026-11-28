@@ -1,24 +1,21 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThan, Repository } from 'typeorm';
+import { DataSource, EntityManager, IsNull, MoreThan } from 'typeorm';
 import { UpdateGymProfileCommand } from '../update-gym-profile.command';
 import { GymService } from '../../../domain/gym/gym.service';
+import { GymEntity } from '../../../domain/gym/entities/gym.entity';
 import { ClassEntity } from '../../../domain/class/entities/class.entity';
 import { GymProfileDto } from '../../../queries/gym-configuration/dto/gym-profile.dto';
 import { toCalendarDay } from '../../../domain/shared/calendar-day';
 import { resolveZonedStart } from '../../../domain/shared/zoned-time';
 
 @CommandHandler(UpdateGymProfileCommand)
-export class UpdateGymProfileHandler
-  implements ICommandHandler<UpdateGymProfileCommand>
-{
+export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfileCommand> {
   private readonly logger = new Logger(UpdateGymProfileHandler.name);
 
   constructor(
     @Inject(GymService) private readonly gymService: GymService,
-    @InjectRepository(ClassEntity)
-    private readonly classRepo: Repository<ClassEntity>,
+    @Inject(DataSource) private readonly dataSource: DataSource,
   ) {}
 
   async execute(command: UpdateGymProfileCommand): Promise<GymProfileDto> {
@@ -47,11 +44,20 @@ export class UpdateGymProfileHandler
       gym.timezone = command.timezone;
     }
 
-    const saved = await this.gymService.saveGym(gym);
-
-    if (zoneChanged) {
-      await this.recomputeFutureClassStarts(saved.id, saved.timezone);
-    }
+    // The zone and the classes' derived instants must change together: if the
+    // recompute failed after the zone was saved, a retry would see no change
+    // and never repair them.
+    const saved = zoneChanged
+      ? await this.dataSource.transaction(async (manager) => {
+          const savedGym = await manager.save(GymEntity, gym);
+          await this.recomputeFutureClassStarts(
+            manager,
+            savedGym.id,
+            savedGym.timezone,
+          );
+          return savedGym;
+        })
+      : await this.gymService.saveGym(gym);
 
     return {
       id: saved.id,
@@ -74,10 +80,11 @@ export class UpdateGymProfileHandler
    * and results are already settled against the old instant.
    */
   private async recomputeFutureClassStarts(
+    manager: EntityManager,
     gymId: string,
     timezone: string,
   ): Promise<void> {
-    const future = await this.classRepo.find({
+    const future = await manager.find(ClassEntity, {
       where: { gymId, startsAt: MoreThan(new Date()), deletedAt: IsNull() },
     });
 
@@ -113,7 +120,7 @@ export class UpdateGymProfileHandler
     }
 
     if (changed.length > 0) {
-      await this.classRepo.save(changed);
+      await manager.save(ClassEntity, changed);
       this.logger.log(
         `[UpdateGymProfile] recomputed startsAt for ${changed.length} future class(es) in gym ${gymId}`,
       );
