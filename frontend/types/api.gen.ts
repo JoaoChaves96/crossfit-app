@@ -2817,6 +2817,12 @@ export interface components {
              */
             scheduledTime: string;
             /**
+             * Format: date-time
+             * @description The exact instant the class starts, ISO 8601 UTC. Derived from scheduledDate and scheduledTime in the gym timezone; use it for "upcoming" and ordering instead of parsing the two naive fields on the device.
+             * @example 2024-06-15T06:00:00.000Z
+             */
+            startsAt: string;
+            /**
              * @description Name of the space where the class takes place
              * @example Main Box
              */

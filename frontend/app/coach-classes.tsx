@@ -57,9 +57,10 @@ function formatTime(time: string): string {
   return `${hourStr.padStart(2, '0')}:${(minuteStr ?? '00').padStart(2, '0')}`;
 }
 
-function isUpcoming(scheduledDate: string, scheduledTime: string): boolean {
-  const classDateTime = new Date(`${scheduledDate}T${scheduledTime}`);
-  return classDateTime >= new Date();
+// startsAt is the real instant; parsing scheduledDate+scheduledTime here would
+// read the gym's wall clock in the device's zone.
+function isUpcoming(startsAt: string): boolean {
+  return new Date(startsAt) >= new Date();
 }
 
 // ─── Table Row (Desktop) ─────────────────────────────────────────────────────
@@ -181,11 +182,9 @@ export default function CoachClassesScreen() {
       const data = await client.get<GetCoachClassesResponse>(
         `/api/gyms/${currentGymId}/coach/classes`,
       );
-      const sorted = (data.classes ?? []).slice().sort((a, b) => {
-        const aTime = new Date(`${a.scheduledDate}T${a.scheduledTime}`).getTime();
-        const bTime = new Date(`${b.scheduledDate}T${b.scheduledTime}`).getTime();
-        return aTime - bTime;
-      });
+      const sorted = (data.classes ?? [])
+        .slice()
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
       setAllClasses(sorted);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load classes.';
@@ -200,7 +199,7 @@ export default function CoachClassesScreen() {
   }, [fetchClasses]);
 
   const filteredClasses = allClasses.filter((cls) => {
-    const upcoming = isUpcoming(cls.scheduledDate, cls.scheduledTime);
+    const upcoming = isUpcoming(cls.startsAt);
     return filterMode === 'upcoming' ? upcoming : !upcoming;
   });
 

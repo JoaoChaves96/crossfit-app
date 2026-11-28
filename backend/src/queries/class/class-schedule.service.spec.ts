@@ -33,6 +33,7 @@ function buildClass(overrides: Record<string, unknown> = {}) {
     classType: { name: 'WOD' },
     scheduledDate: nyDate(2026, 8, 12),
     scheduledTime: '09:00',
+    startsAt: new Date('2026-08-12T13:00:00.000Z'),
     coachUserId: 'coach-1',
     coach: { name: 'Coach Ann' },
     spaceId: 'space-1',
@@ -628,6 +629,22 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
     }).compile();
 
     service = moduleRef.get(ClassScheduleService);
+  });
+
+  // The device-local `scheduledDate`+`scheduledTime` parse is wrong whenever the
+  // viewer's zone differs from the gym's, so the coach list carries the real
+  // instant for "upcoming" and sorting.
+  it('coach classes carry startsAt as an ISO instant', async () => {
+    getClassesByGymAndCoach.mockResolvedValue([
+      buildClass({
+        id: 'c1',
+        startsAt: new Date('2026-08-12T13:00:00.000Z'),
+      }),
+    ]);
+
+    const result = await service.getCoachClasses('gym-1', 'coach-1');
+
+    expect(result.classes[0].startsAt).toBe('2026-08-12T13:00:00.000Z');
   });
 
   describe.each([

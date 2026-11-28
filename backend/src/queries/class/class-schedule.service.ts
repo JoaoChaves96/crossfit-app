@@ -273,6 +273,7 @@ export class ClassScheduleService {
       id: cls.id,
       scheduledDate: this.formatDate(cls.scheduledDate),
       scheduledTime: cls.scheduledTime,
+      startsAt: cls.startsAt.toISOString(),
       spaceName: cls.space?.name || 'Unknown Space',
       classTypeName: cls.classType?.name || 'Unknown',
       capacity: cls.capacity,

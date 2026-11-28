@@ -20,6 +20,18 @@ export class CoachClassItemDto {
   scheduledTime: string;
 
   @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2024-06-15T06:00:00.000Z',
+    description:
+      'The exact instant the class starts, ISO 8601 UTC. Derived from ' +
+      'scheduledDate and scheduledTime in the gym timezone; use it for ' +
+      '"upcoming" and ordering instead of parsing the two naive fields on ' +
+      'the device.',
+  })
+  startsAt: string;
+
+  @ApiProperty({
     example: 'Main Box',
     description: 'Name of the space where the class takes place',
   })
