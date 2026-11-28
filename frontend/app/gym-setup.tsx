@@ -25,6 +25,7 @@ import { ApiError, createApiClient } from '@/utils/api-client';
 import { Text, Button, Icon } from '@/components/cleanink';
 import { Ink, Status } from '@/constants/design';
 import { components } from '@/types/api.gen';
+import { detectTimeZone } from '@/constants/timezones';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -751,6 +752,10 @@ export default function GymSetupScreen() {
           name: wizardState.basics.name.trim(),
           location: wizardState.basics.location.trim(),
           description: wizardState.basics.description.trim(),
+          // The gym almost always schedules in the zone its owner is sitting in.
+          // Wrong for an owner registering while travelling, which is why the
+          // settings tab can change it.
+          timezone: detectTimeZone(),
         },
       );
 

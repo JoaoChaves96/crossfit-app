@@ -370,6 +370,12 @@ export const styles = StyleSheet.create({
     maxWidth: 480,
     ...Elevation.card,
   },
+  // Lifts the time zone picker above the rows below it so SelectField's
+  // desktop floating menu overlays them instead of being clipped underneath.
+  profileTimezoneField: {
+    zIndex: 10,
+    ...{ elevation: 10 },
+  },
   profileDescInput: {
     height: 96,
     borderWidth: 1,

@@ -617,7 +617,7 @@ export interface paths {
         };
         /**
          * Get gym profile
-         * @description Returns the gym profile including name, description, location, status, and creation date. Gym owners only.
+         * @description Returns the gym profile including name, description, location, timezone, status, and creation date. Gym owners only.
          */
         get: operations["GymProfileController_getProfile"];
         put?: never;
@@ -627,7 +627,7 @@ export interface paths {
         head?: never;
         /**
          * Update gym profile
-         * @description Updates editable gym profile fields (name, description, location). Returns the updated profile. Gym owners only.
+         * @description Updates editable gym profile fields (name, description, location, timezone). Changing the timezone recomputes the start instant of the gym’s future classes. Returns the updated profile. Gym owners only.
          */
         patch: operations["GymProfileController_updateProfile"];
         trace?: never;
@@ -1311,6 +1311,11 @@ export interface components {
              * @example 1
              */
             skippedDuplicate: number;
+            /**
+             * @description Occurrences skipped because that wall-clock time does not exist in the gym timezone (the hour skipped by a daylight-saving change).
+             * @example 0
+             */
+            skippedInvalidTime: number;
         };
         EditClassDto: {
             /** @example uuid-class-type-id */
@@ -2556,6 +2561,11 @@ export interface components {
              */
             location: string;
             /**
+             * @description IANA time zone the gym schedules in
+             * @example Europe/Lisbon
+             */
+            timezone: string;
+            /**
              * @description Current lifecycle status of the gym
              * @example active
              * @enum {string}
@@ -2584,6 +2594,11 @@ export interface components {
              * @example 123 Main St, New York, NY
              */
             location?: string;
+            /**
+             * @description IANA time zone the gym schedules in. Changing it recomputes the start instant of the gym’s future classes; the authored wall-clock times are left as they are.
+             * @example Europe/Lisbon
+             */
+            timezone?: string;
         };
         UserBookingItemDto: {
             /**
@@ -2757,6 +2772,11 @@ export interface components {
             location: string;
             /** @example A premium CrossFit gym in the city center. */
             description?: string;
+            /**
+             * @description IANA time zone the gym schedules in. The registration screen sends the browser's detected zone; omitted defaults to Europe/Lisbon.
+             * @example Europe/Lisbon
+             */
+            timezone?: string;
         };
         CreateGymResponseDto: {
             /** @example uuid-gym-id */

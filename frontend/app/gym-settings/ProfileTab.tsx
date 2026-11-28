@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { Text, Button, StatusChip } from '@/components/cleanink';
+import { Text, Button, StatusChip, SelectField } from '@/components/cleanink';
+import { COMMON_TIME_ZONES } from '@/constants/timezones';
 import { Ink, Status } from '@/constants/design';
 import { styles } from './gym-settings.styles';
 
@@ -35,12 +36,27 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
+  const [timezone, setTimezone] = useState('');
 
   const isDirty =
     profile !== null &&
     (name !== profile.name ||
       description !== resolveDescription(profile.description) ||
-      location !== profile.location);
+      location !== profile.location ||
+      timezone !== profile.timezone);
+
+  /**
+   * The picker rows. A gym whose stored zone is not in the curated list still
+   * has to be able to see and keep it, so the current value is prepended when
+   * missing — otherwise opening the picker would offer no row matching the
+   * gym's actual zone.
+   */
+  const timezoneItems = useMemo(() => {
+    if (!timezone || COMMON_TIME_ZONES.some((item) => item.id === timezone)) {
+      return COMMON_TIME_ZONES;
+    }
+    return [{ id: timezone, label: timezone }, ...COMMON_TIME_ZONES];
+  }, [timezone]);
 
   const fetchProfile = useCallback(async () => {
     setIsLoading(true);
@@ -52,6 +68,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setName(data.name);
       setDescription(resolveDescription(data.description));
       setLocation(data.location);
+      setTimezone(data.timezone);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load gym profile';
       setError(msg);
@@ -68,7 +85,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
     setIsSaving(true);
     try {
       const client = createApiClient({ token });
-      const body: UpdateGymProfileDto = { name, description, location };
+      const body: UpdateGymProfileDto = { name, description, location, timezone };
       const updated = await client.patch<GymProfileDto>(
         `/api/gyms/${gymId}/profile`,
         body as unknown as Record<string, unknown>
@@ -77,13 +94,14 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setName(updated.name);
       setDescription(resolveDescription(updated.description));
       setLocation(updated.location);
+      setTimezone(updated.timezone);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to save gym profile';
       showError('Error', msg);
     } finally {
       setIsSaving(false);
     }
-  }, [token, gymId, name, description, location]);
+  }, [token, gymId, name, description, location, timezone]);
 
   if (isLoading) {
     return (
@@ -155,6 +173,18 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
             value={location}
             onChangeText={setLocation}
             editable={!isSaving}
+          />
+        </View>
+
+        {/* Lifted above the rows below so the desktop menu overlays them. */}
+        <View style={styles.profileTimezoneField}>
+          <SelectField
+            label="Time Zone"
+            items={timezoneItems}
+            selectedId={timezone}
+            onSelect={setTimezone}
+            fetchState={{ status: 'success', data: timezoneItems }}
+            testID="gym-timezone-select"
           />
         </View>
 

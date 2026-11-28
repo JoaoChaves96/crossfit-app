@@ -202,6 +202,8 @@ describe('GymSetupScreen — submit', () => {
       name: 'CrossFit Downtown',
       location: '123 Main St',
       description: '',
+      // Registration sends the device's own zone; there is no wizard input for it.
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
 
     // baseCapacity is a number: the form holds capacity as a string and the DTO
