@@ -32,17 +32,11 @@ derived at write time, the lifecycle scheduler and reminders read it, and the fr
 detects the zone at setup and edits it in the profile tab. Decision: `docs/DECISIONS.md`.
 Plan: `docs/superpowers/plans/2026-08-25-per-gym-timezone.md` (kept untracked).
 
-Deliberately NOT done (follow-ups):
-1. `(tabs)/schedule.tsx` picks its default-selected day (`todayIso`) from the device's
-   date, but classes carry the gym-zone `scheduledDate`. A device in another zone can
-   default to the wrong day (cosmetic). Fix is to compute today in `gym.timezone`, not
-   to use `startsAt`. Audited 2026-11-28: the `timeZone: 'UTC'` formatters in
-   `schedule.tsx` and `members.tsx` format bare date strings and are correct; no screen
-   needs `startsAt` on its DTO beyond the coach one that already has it.
-2. `membership-renewal.scheduler.ts` still carries the same server-local assumption in a
-   comment; it reads no class time and no gym zone, so it is a separate question.
-
-Not yet verified live: the future-class recompute against SQL (the dev DB has no future classes).
+Closed 2026-11-28; Trello card `wYpu7bvL` Verified, SQL recompute checked live. Open follow-ups
+live in Backlog, not here: `UDtizpnN` (athlete schedule defaults to the device's date, not the
+gym's) and `BQQI3r44` (renewal scheduler's server-local assumption; a product question first).
+The coach-classes `startsAt` fix shipped as `I6YUIyp2`. The `timeZone: 'UTC'` formatters in
+`schedule.tsx` and `members.tsx` format bare date strings and are correct as they are.
 
 ## Current Phase (2026-08-20)
 
