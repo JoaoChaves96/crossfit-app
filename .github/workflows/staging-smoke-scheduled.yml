@@ -1,0 +1,71 @@
+# Is staging up RIGHT NOW? The same read-only smoke test that follows every
+# deploy (the `staging-smoke` job in ci.yml), run on a timer, so staging being
+# down or serving a blank page is noticed in half an hour instead of whenever
+# somebody next looks.
+#
+# A separate workflow, not a `schedule:` trigger on ci.yml: that would re-run the
+# whole gate (unit tests, lint, the Playwright journeys, and a deploy) every time.
+#
+# Alerting is GitHub's own: a failed scheduled run emails the account that last
+# edited this schedule (check Actions notifications are on in your GitHub
+# settings). That is an email, not a page. Limits worth knowing: the cron can
+# start several minutes late, and GitHub pauses scheduled workflows after 60 days
+# without repository activity. Scheduled workflows only run from the default
+# branch, which is `dev` here.
+#
+# READ-ONLY and unauthenticated, like the post-deploy job: it writes nothing and
+# opens no database connection, so it cannot touch `boxops_staging`'s demo data.
+# It proves the app loads and the API answers, not that bookings work.
+name: staging-smoke-scheduled
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never overlap two checks; a slow one is still a signal, so don't cancel it.
+  group: staging-smoke-scheduled
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+        working-directory: frontend
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: Smoke the deployed app
+        run: npm run test:smoke
+        working-directory: frontend
+        env:
+          # The deployed origin, not a pages.dev hash URL: CORS_ORIGINS is exactly
+          # this host, so any other name is refused by design.
+          SMOKE_WEB_URL: https://app.boxops.dev
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-smoke-scheduled
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7

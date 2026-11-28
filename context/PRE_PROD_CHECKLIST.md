@@ -34,13 +34,20 @@ environment for a production-ready one.
       and no retention period has been chosen against a stated recovery objective.
 - [ ] **A *tested* restore.** Untested backups are not backups. Nobody has restored
       `boxops_staging` to a new branch and pointed an app at it.
-- [ ] **Monitoring.** No uptime check, no dashboard, no log retention beyond what Fly and
-      Cloudflare keep by default. The only automated signal that the deployment works is the
-      `staging-smoke` CI job, which runs once per deploy and not on a schedule.
-- [ ] **Alerting.** Nothing pages anyone. Staging can be down indefinitely and no one is told.
-- [ ] **Decide whether production exposes `/api-docs`.** Swagger is currently public on
-      `api.boxops.dev` and advertises every route and DTO. Acceptable for a demo environment,
-      an unforced disclosure in production.
+- [ ] **Monitoring.** 🟡 Partly addressed 2026-11-28: `staging-smoke-scheduled.yml` re-runs the
+      read-only smoke check every 30 minutes. Still no dashboard and no log retention beyond what
+      Fly and Cloudflare keep by default, and the smoke test proves the app loads and the API
+      answers, not that bookings work.
+- [ ] **Alerting.** 🟡 Partly addressed 2026-11-28: a failed scheduled run emails the GitHub
+      account that last edited the schedule. That is an email, not a page, and GitHub's cron can
+      drift by several minutes and pauses after 60 days without repo activity.
+- [x] **Decide whether production exposes `/api-docs`.** ✅ 2026-11-28 — decided: private. Swagger
+      advertised every route and DTO on the public `api.boxops.dev`. `apiDocsEnabled()`
+      (`backend/src/config/api-docs.config.ts`) now serves it only when `NODE_ENV` isn't
+      `production`, or when `API_DOCS_ENABLED=true` is set. The deployed image sets
+      `NODE_ENV=production`, so staging and production are both private. Type generation is
+      unaffected: `npm run generate:api-types` reads the LOCAL backend. To inspect a deployed
+      build, set the `API_DOCS_ENABLED=true` Fly secret temporarily.
 - [ ] **Turn the Cloudflare proxy on for `api.boxops.dev`, with SSL mode Full (strict).**
       Deferred from Task 3: the record is a grey cloud today because Fly terminates TLS itself
       and proxying it without Full (strict) would have downgraded the hop. Doing it properly
