@@ -16,9 +16,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every job pins ubuntu-24.04, not ubuntu-latest: latest became Ubuntu 26.04
+# (2026-11), where Playwright cannot install Chromium. Move all six together once
+# Playwright supports it.
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -83,7 +86,7 @@ jobs:
           JWT_SECRET: ci-secret-not-used-for-anything-real
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -109,7 +112,7 @@ jobs:
 
   image:
     # Proves the Dockerfile still builds. No registry push — that is Phase 5.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -133,7 +136,7 @@ jobs:
     # BOTH this and the fast checks. `workflow_run` can only name one workflow, so
     # a separate workflow would deploy while this one was still red. Job-level
     # `needs` is the only real barrier GitHub offers.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Serial by design (playwright.config.ts workers: 1 — measured, see its
     # comment). ~6 min on a runner; allow generously more.
     timeout-minutes: 30
@@ -221,7 +224,7 @@ jobs:
     # Pull requests must not deploy, and neither must `main` — there is exactly
     # one environment and `dev` owns it.
     if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # One environment, one deploy at a time. NOT cancel-in-progress: killing a
     # deploy midway through its release_command is how you get a migrated
     # database serving old code.
@@ -347,7 +350,7 @@ jobs:
     # is where it is cheap to be wrong. Fix forward on the next push.
     needs: [deploy]
     if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
