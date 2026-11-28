@@ -9,7 +9,7 @@
 # To ADD data without destroying anything, use scripts/dev-db-populate-members.sh
 # instead — it is additive and re-runnable.
 #
-# Seeds one gym (owner/coach/athlete, 2 class types, 2 spaces, 15 classes) and
+# Seeds one gym (owner/coach/athlete, 2 class types, 2 spaces, 16 classes) and
 # then runs scripts/sql/populate-members.sql to give it a roster that exercises
 # every membership state. Set MEMBERS=0 to skip the roster.
 
@@ -110,7 +110,7 @@ INSERT INTO athlete_membership_plans (id, "gymMembershipId", "membershipPlanId",
 VALUES
   ('550e8400-e29b-41d4-a716-446655440070', '550e8400-e29b-41d4-a716-446655440060', '550e8400-e29b-41d4-a716-446655440040', 'active', NOW(), NULL, true, 0);
 
--- Insert Classes (15 classes, 7-14 days in future, various times, published state)
+-- Insert Classes (16 classes, 7-14 days in future, various times, published state)
 INSERT INTO classes (
   id, "gymId", "classTypeId", "coachUserId", "spaceId",
   "scheduledDate", "scheduledTime", capacity, loggable, state,
@@ -155,12 +155,19 @@ SELECT 'Classes inserted:' as msg, COUNT(*) as count FROM classes;
 
 EOF
 
-# Execute seed SQL
+# Execute seed SQL.
+#
+# ON_ERROR_STOP + --single-transaction: without them psql carries on past a failed
+# statement and this script still printed its success banner, which hid a broken
+# class insert. Now any failure aborts the script AND rolls back the TRUNCATEs, so
+# a failed reset leaves the previous data in place instead of an empty database.
 PGPASSWORD="$DB_PASSWORD" psql \
   -h "$DB_HOST" \
   -p "$DB_PORT" \
   -U "$DB_USERNAME" \
   -d "$DB_NAME" \
+  -v ON_ERROR_STOP=1 \
+  --single-transaction \
   -f "$SEED_SQL"
 
 # Clean up temp file
@@ -179,6 +186,14 @@ if [ "$MEMBERS" != "0" ]; then
     -f scripts/sql/populate-members.sql
 fi
 
+# Trust rows, not exit codes or banners: count what actually landed.
+CLASS_COUNT=$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" \
+  -d "$DB_NAME" -At -c "SELECT COUNT(*) FROM classes WHERE \"gymId\" = '$SEED_GYM_ID'")
+if [ "$CLASS_COUNT" -lt 1 ]; then
+  echo "❌ Seed finished but the gym has no classes. The reset did not work." >&2
+  exit 1
+fi
+
 echo "✅ Database reset and seeded successfully"
 echo ""
 echo "Test users created (all password123):"
@@ -190,6 +205,6 @@ if [ "$MEMBERS" != "0" ]; then
 fi
 echo ""
 echo "Gym: CrossFit Test Box (active)"
-echo "Classes: 15 published classes scheduled 7-14 days from now (varied times)"
+echo "Classes: $CLASS_COUNT published classes scheduled 7-14 days from now (varied times)"
 echo ""
 echo "Ready to start backend with: cd backend && npm run start:dev"
