@@ -20,7 +20,9 @@ name: staging-smoke-scheduled
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    # Off the :00/:30 marks on purpose: GitHub delays or drops scheduled runs most
+    # often at the top of the hour. This is still every 30 minutes.
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 permissions:
