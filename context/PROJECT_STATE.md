@@ -33,8 +33,12 @@ detects the zone at setup and edits it in the profile tab. Decision: `docs/DECIS
 Plan: `docs/superpowers/plans/2026-08-25-per-gym-timezone.md` (kept untracked).
 
 Deliberately NOT done (follow-ups):
-1. Expose `startsAt` on the class DTOs and remove the frontend's `timeZone: 'UTC'`
-   formatting workarounds in `(tabs)/schedule.tsx` and `members.tsx`.
+1. `(tabs)/schedule.tsx` picks its default-selected day (`todayIso`) from the device's
+   date, but classes carry the gym-zone `scheduledDate`. A device in another zone can
+   default to the wrong day (cosmetic). Fix is to compute today in `gym.timezone`, not
+   to use `startsAt`. Audited 2026-11-28: the `timeZone: 'UTC'` formatters in
+   `schedule.tsx` and `members.tsx` format bare date strings and are correct; no screen
+   needs `startsAt` on its DTO beyond the coach one that already has it.
 2. `membership-renewal.scheduler.ts` still carries the same server-local assumption in a
    comment; it reads no class time and no gym zone, so it is a separate question.
 
@@ -45,7 +49,7 @@ Not yet verified live: the future-class recompute against SQL (the dev DB has no
 **Staging Infrastructure — Phases 1–3 COMPLETE.** Design spec:
 `docs/superpowers/specs/2026-08-20-staging-infrastructure-design.md`. Plan (13 tasks):
 `docs/superpowers/plans/2026-08-20-staging-phases-1-3.md`. All 13 tasks implemented,
-verified and committed on `dev` — **not pushed, not merged to `main`**.
+verified and committed on `dev` — pushed to `origin/dev`, **not merged to `main`**.
 
 Before this work nothing had ever been deployed: no CI, no Dockerfile, no cloud config, no
 path from an empty database to the current schema. Phases 1–3 make the apps *deployable*
