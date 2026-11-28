@@ -34,8 +34,9 @@ Plan: `docs/superpowers/plans/2026-08-25-per-gym-timezone.md` (kept untracked).
 
 Closed 2026-11-28; Trello card `wYpu7bvL` Verified, SQL recompute checked live. The athlete
 schedule now works out "today" in the gym's zone (`timezone` on the schedule response,
-`todayInZone` in `utils/datetime.ts`; card `UDtizpnN`). One follow-up left in Backlog, not here:
-`BQQI3r44` (renewal scheduler's server-local assumption; a product question first).
+`todayInZone` in `utils/datetime.ts`; card `UDtizpnN`). No follow-ups left: `BQQI3r44`
+(renewal scheduler's server-local assumption) was decided won't-fix on 2026-11-28, since the
+hourly sweep tolerates it and the read-time guards enforce access.
 The coach-classes `startsAt` fix shipped as `I6YUIyp2`. The `timeZone: 'UTC'` formatters in
 `schedule.tsx` and `members.tsx` format bare date strings and are correct as they are.
 
