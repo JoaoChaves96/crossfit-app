@@ -4,7 +4,9 @@ This guide walks you through starting the entire CrossFit MVP system locally: da
 
 ## Prerequisites
 
-- **Node.js** 18+ (for backend and frontend)
+- **Node.js** 24 (for backend and frontend), the version CI runs. `nvm use` reads the
+  repo's `.nvmrc`. Older Node fails: the backend crashes at startup (`uuid` 13 is
+  ESM-only) and frontend `jest` can't load `jest.config.ts`.
 - **npm** (installed with Node)
 - **Docker & Docker Compose** (for PostgreSQL database)
 - **Expo CLI** (optional, auto-installed via npm)
@@ -146,6 +148,12 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:3000
 ```
 
 If running on a different backend URL, update this.
+
+`.env.local` is gitignored and **overrides** an `EXPO_PUBLIC_API_BASE_URL` you pass on the
+command line. A stale value, such as an old LAN IP, makes the browser's login fail with
+"Something went wrong" (the console shows a CORS error against that address). Point it at
+`http://localhost:<backend port>`, or delete it and pass the variable instead. Note that
+port 3000 may be taken by another service on your machine.
 
 ### 2. Start the Expo development server
 
