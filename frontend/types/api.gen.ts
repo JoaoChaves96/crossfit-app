@@ -1178,6 +1178,11 @@ export interface components {
              */
             gymName: string;
             /**
+             * @description IANA time zone of the gym. Class dates and times are wall-clock in this zone, so a client works out "today" here, not in the device zone.
+             * @example Europe/Lisbon
+             */
+            timezone: string;
+            /**
              * @description Last date the athlete’s membership plan covers (YYYY-MM-DD, server-local calendar). Null when the plan is unlimited or the caller is not an athlete. Classes after this date are omitted from the list.
              * @example 2026-08-20
              */

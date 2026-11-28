@@ -15,6 +15,13 @@ export class GetClassScheduleResponseDto {
   gymName: string;
 
   @ApiProperty({
+    example: 'Europe/Lisbon',
+    description:
+      'IANA time zone of the gym. Class dates and times are wall-clock in this zone, so a client works out "today" here, not in the device zone.',
+  })
+  timezone: string;
+
+  @ApiProperty({
     type: String,
     example: '2026-08-20',
     description:

@@ -9,6 +9,7 @@
  */
 
 import {
+  todayInZone,
   formatTimeRange,
   formatTime12h,
   formatShortDate,
@@ -127,5 +128,20 @@ describe('trimTime', () => {
 
     // Assert
     expect(result).toBe('09:00');
+  });
+});
+
+describe('todayInZone', () => {
+  // 2026-11-28T23:30Z is already the 29th in Tokyo and still the 28th in
+  // New York, so a single host-zone reading cannot satisfy both.
+  const instant = new Date('2026-11-28T23:30:00.000Z');
+
+  it('reads the calendar day in the given zone, not the host zone', () => {
+    expect(todayInZone('America/New_York', instant)).toBe('2026-11-28');
+    expect(todayInZone('Asia/Tokyo', instant)).toBe('2026-11-29');
+  });
+
+  it('zero-pads month and day', () => {
+    expect(todayInZone('Europe/Lisbon', new Date('2026-03-04T12:00:00.000Z'))).toBe('2026-03-04');
   });
 });

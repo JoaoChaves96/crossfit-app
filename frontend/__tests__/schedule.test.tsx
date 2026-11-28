@@ -664,6 +664,47 @@ describe('ScheduleScreen — Week/Day toggle', () => {
     });
     expect(screen.getByText('07:00 – 08:00')).toBeTruthy();
   });
+
+  it('decides "today" in the gym zone, not the device zone', async () => {
+    // Arrange — 23:30Z on the 28th is already the 29th on the suite's pinned
+    // Asia/Kolkata device (jest-tz.setup.ts) but still the 28th in Los Angeles.
+    // Only Date is faked so waitFor keeps its timers.
+    jest.useFakeTimers({
+      now: new Date('2026-11-28T23:30:00.000Z'),
+      doNotFake: [
+        'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
+        'setImmediate', 'clearImmediate', 'queueMicrotask', 'nextTick',
+        'requestAnimationFrame', 'cancelAnimationFrame', 'performance',
+      ],
+    });
+    try {
+      const mockApi = createMockApiClient();
+      const deviceDay = buildGymClass({ id: 'c-29', scheduledDate: '2026-11-29', scheduledTime: '07:00' });
+      const gymDay = buildGymClass({ id: 'c-28', scheduledDate: '2026-11-28', scheduledTime: '09:00' });
+      mockApi.get.mockImplementation((url: string) => {
+        if (url.includes('/classes')) {
+          return Promise.resolve({ ...buildScheduleResponse([deviceDay, gymDay]), timezone: 'America/Los_Angeles' });
+        }
+        if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([]));
+        return Promise.reject(new Error(`Unexpected GET: ${url}`));
+      });
+      renderScreen(mockApi);
+      await waitFor(() => {
+        expect(screen.getByText('09:00 – 10:00')).toBeTruthy();
+      });
+
+      // Act
+      fireEvent.press(screen.getByTestId('schedule-toggle-day'));
+
+      // Assert — the gym's today (the 28th) is focused, not the device's 29th
+      await waitFor(() => {
+        expect(screen.queryByText('07:00 – 08:00')).toBeNull();
+      });
+      expect(screen.getByText('09:00 – 10:00')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
 
 // ─── Desktop register ─────────────────────────────────────────────────────────

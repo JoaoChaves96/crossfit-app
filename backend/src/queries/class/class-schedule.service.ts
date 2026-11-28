@@ -161,6 +161,7 @@ export class ClassScheduleService {
 
     return {
       gymName: gym?.name ?? '',
+      timezone: gym?.timezone ?? 'Europe/Lisbon',
       planExpiresAt: planExpiresAt ? this.formatDate(planExpiresAt) : null,
       classes: classItems,
     };
@@ -232,6 +233,7 @@ export class ClassScheduleService {
 
     return {
       gymName: gym?.name ?? '',
+      timezone: gym?.timezone ?? 'Europe/Lisbon',
       planExpiresAt: null,
       classes: classItems,
     };

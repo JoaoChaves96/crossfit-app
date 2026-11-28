@@ -32,7 +32,7 @@ import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
 import { Space, Accent, Ink, Status } from '@/constants/design';
-import { formatTimeRange } from '@/utils/datetime';
+import { formatTimeRange, todayInZone } from '@/utils/datetime';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
@@ -376,6 +376,7 @@ export default function ScheduleScreen() {
   // one a moment later.
   const [gymName, setGymName] = useState<string | undefined>(undefined);
   const [planExpiresAt, setPlanExpiresAt] = useState<string | null>(null);
+  const [gymTimezone, setGymTimezone] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   // Full-screen spinner is for the first load only. Refocus refetches keep the
   // existing list on screen (refreshed in place) so tab switches don't flicker.
@@ -385,12 +386,16 @@ export default function ScheduleScreen() {
   const [timeView, setTimeView] = useState<TimeView>('week');
   const [activeFilter, setActiveFilter] = useState<string>(ALL_FILTER);
 
-  // Today's local date as "YYYY-MM-DD" (matches the backend's wall-clock format).
+  // Today as "YYYY-MM-DD" in the GYM's zone: class dates are the gym's wall
+  // clock, so the device's date can be a day off. Until the schedule answers
+  // there is no zone, and no classes to focus either, so the device date is a
+  // harmless placeholder.
   const todayIso = useMemo(() => {
+    if (gymTimezone) return todayInZone(gymTimezone);
     const now = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  }, []);
+  }, [gymTimezone]);
 
   // Available class-type chips: "All" + canonical design set + any extra types
   // present in the loaded data, de-duplicated and order-stable.
@@ -459,6 +464,7 @@ export default function ScheduleScreen() {
 
       setClasses(enrichedClasses);
       if (scheduleResponse.gymName) setGymName(scheduleResponse.gymName);
+      setGymTimezone(scheduleResponse.timezone);
       setPlanExpiresAt(scheduleResponse.planExpiresAt ?? null);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load classes';

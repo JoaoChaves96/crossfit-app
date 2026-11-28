@@ -425,6 +425,21 @@ describe('ClassScheduleService — plan expiry', () => {
     });
   });
 
+  it('reports the gym timezone on both schedules', async () => {
+    getGymById.mockResolvedValue({
+      id: 'gym-1',
+      name: 'CrossFit Downtown',
+      timezone: 'America/New_York',
+    });
+    getClassesByGym.mockResolvedValue([buildClass()]);
+
+    const athlete = await service.getClassScheduleForAthlete('gym-1', 'user-1');
+    const owner = await service.getClassScheduleForOwner('gym-1');
+
+    expect(athlete.timezone).toBe('America/New_York');
+    expect(owner.timezone).toBe('America/New_York');
+  });
+
   it('leaves the owner schedule free of plan fields', async () => {
     getClassesByGym.mockResolvedValue([buildClass()]);
 

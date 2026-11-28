@@ -108,3 +108,19 @@ export function formatDayMonth(date: string): string {
   const weekday = weekdayShort(parsed.year, parsed.month, parsed.day);
   return `${weekday} ${parsed.day} ${MONTHS_SHORT[parsed.month - 1]}`;
 }
+
+/**
+ * Today's calendar day ("YYYY-MM-DD") in the given IANA zone. Class dates are
+ * wall-clock in the gym's zone, so "today" for the schedule is the gym's today,
+ * not the device's.
+ */
+export function todayInZone(timeZone: string, now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
