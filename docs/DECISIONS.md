@@ -560,3 +560,22 @@ were never registered in `databaseConfig`, had no npm script, and had never run
 anywhere. Every schema was built by `synchronize`, so a first deployment with
 `NODE_ENV=production` would have come up against an empty database and failed on
 its first query.
+
+## A Gym's Timezone Is A Per-Tenant Field
+
+**Decision (2026-08-25):** A gym's timezone is a product field on the `Gym`, not
+deployment configuration. It is an IANA name (never an offset), detected from the
+device at registration and editable in gym settings. The fallback is
+`Europe/Lisbon`.
+
+- The wall clock (`scheduledDate` + `scheduledTime`) is resolved into a stored
+  instant, `Class.startsAt`, at write time. The naive columns stay the authored
+  truth.
+- A nonexistent wall clock (DST spring-forward gap) is a 400, except inside a
+  recurring series, where the affected occurrence is skipped and reported.
+- An ambiguous wall clock (DST fall-back) resolves to the standard-time occurrence.
+- Changing a gym's timezone recomputes `startsAt` for future classes only and
+  resets their `reminderSentAt`.
+
+Rejected alternatives: see
+`docs/superpowers/specs/2026-08-25-per-gym-timezone-design.md`.

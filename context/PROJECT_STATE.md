@@ -24,6 +24,22 @@
 
 Crossfit class booking application.
 
+## Per-Gym Timezone (2026-11-28) — implemented on `dev`, NOT pushed
+
+Tasks 1–10 committed (`332125e` … `376dd52`); Task 11 docs in this change. A gym now
+has an IANA `timezone` (default `Europe/Lisbon`), classes carry `startsAt` (timestamptz)
+derived at write time, the lifecycle scheduler and reminders read it, and the frontend
+detects the zone at setup and edits it in the profile tab. Decision: `docs/DECISIONS.md`.
+Plan: `docs/superpowers/plans/2026-08-25-per-gym-timezone.md` (kept untracked).
+
+Deliberately NOT done (follow-ups):
+1. Expose `startsAt` on the class DTOs and remove the frontend's `timeZone: 'UTC'`
+   formatting workarounds in `(tabs)/schedule.tsx` and `members.tsx`.
+2. `membership-renewal.scheduler.ts` still carries the same server-local assumption in a
+   comment; it reads no class time and no gym zone, so it is a separate question.
+
+Not yet verified live: the future-class recompute against SQL (the dev DB has no future classes).
+
 ## Current Phase (2026-08-20)
 
 **Staging Infrastructure — Phases 1–3 COMPLETE.** Design spec:
