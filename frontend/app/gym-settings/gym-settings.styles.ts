@@ -8,40 +8,6 @@ export const styles = StyleSheet.create({
     backgroundColor: Ground.base,
   },
 
-  // Sidebar
-  sidebar: {
-    width: 220,
-    backgroundColor: Ground.surface,
-    borderRightWidth: 1,
-    borderRightColor: Line.hairline,
-    paddingHorizontal: Space.base,
-    paddingVertical: Space.xl,
-    gap: Space.hair,
-  },
-  sidebarLogo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    paddingBottom: Space.lg,
-  },
-  navGroup: {
-    gap: Space.hair,
-  },
-  navItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.sm,
-    borderRadius: Radius.control,
-  },
-  navItemActive: {
-    backgroundColor: Ground.sunken,
-  },
-  navItemDisabled: {
-    opacity: 0.4,
-  },
-
   // Header / title
   hamburgerBtn: {
     width: 44,

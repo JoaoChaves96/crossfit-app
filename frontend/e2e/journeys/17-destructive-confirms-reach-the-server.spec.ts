@@ -169,12 +169,7 @@ test('a destructive confirm is raised, and dismissing or accepting it decides th
   expect(await readClassTypeDeletedAt(strength.id)).not.toBeNull();
 
   // ── The coach case the bug was found on ───────────────────────────────────
-  // Not `openOwnerSection`: that helper drives `OwnerSidebar`'s `nav-<key>`, and
-  // gym-settings ships its own copy of the shell (`SettingsSidebar`, testIDs
-  // `sidebar-nav-<key>`, and a shorter item list). Leaving the settings screen
-  // therefore has to speak that screen's language.
-  await visibleTestId(page, 'sidebar-nav-coaches').click();
-  await expect(page).toHaveURL(/coaches/);
+  await openOwnerSection(page, 'coaches');
 
   // The detail panel is opened the way an owner opens it. Disable lives only
   // inside the panel (and inside the mobile card), never on the row itself.

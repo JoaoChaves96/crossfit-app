@@ -106,7 +106,7 @@ test('a new space and class type reach create-class, and the space caps the clas
   });
 
   // ── Both are offered where they are meant to be used ──────────────────────
-  await page.getByTestId('sidebar-nav-schedule').click();
+  await visibleTestId(page, 'nav-schedule').click();
   await expect(page).toHaveURL(/schedule-dashboard/);
 
   await visibleTestId(page, 'create-class-btn').click();

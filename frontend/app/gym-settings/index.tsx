@@ -1,15 +1,14 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { OwnerSidebar } from '@/components/OwnerSidebar';
 import { Text, Icon } from '@/components/cleanink';
 import { Ink, Space } from '@/constants/design';
 import { styles } from './gym-settings.styles';
-import { SettingsSidebar } from './SettingsSidebar';
 import { SettingsTabBar, ActiveTab } from './SettingsTabBar';
 import { SpacesTab } from './SpacesTab';
 import { ClassTypesTab } from './ClassTypesTab';
@@ -25,31 +24,20 @@ function PlaceholderTab({ label }: { label: string }) {
 }
 
 export default function GymSettings() {
-  const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
   const [activeTab, setActiveTab] = useState<ActiveTab>('spaces');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const handleNavigate = useCallback(
-    (key: string) => {
-      setDrawerOpen(false);
-      if (key === 'schedule') router.push('/schedule-dashboard' as never);
-      if (key === 'coaches') router.push('/coaches' as never);
-      if (key === 'classes') router.push('/schedule-dashboard' as never);
-    },
-    [router]
-  );
-
   return (
     <View style={styles.root}>
-      {!isMobile && <SettingsSidebar onNavigate={handleNavigate} />}
+      {!isMobile && <OwnerSidebar activeItem="settings" />}
 
       {/* Mobile drawer */}
       {isMobile && (
         <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <SettingsSidebar onNavigate={handleNavigate} />
+          <OwnerSidebar activeItem="settings" />
         </OwnerNavDrawer>
       )}
 
