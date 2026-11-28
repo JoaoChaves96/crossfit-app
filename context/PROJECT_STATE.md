@@ -24,7 +24,7 @@
 
 Crossfit class booking application.
 
-## Per-Gym Timezone (2026-11-28) — implemented on `dev`, NOT pushed
+## Per-Gym Timezone (2026-11-28) — implemented on `dev`, pushed
 
 Tasks 1–10 committed (`332125e` … `376dd52`); Task 11 docs in this change. A gym now
 has an IANA `timezone` (default `Europe/Lisbon`), classes carry `startsAt` (timestamptz)
