@@ -1,10 +1,74 @@
-Last verified: pending
+Last verified: 2026-11-29, against the code at commit `2f351f6`
 
-# Status
+# BoxOps status
 
-**Stub.** This front door is written in stage 3 of the docs restructure
-(`docs/log/specs/2026-11-28-docs-restructure-design.md`). Until then:
+BoxOps is a multi-tenant platform for independent CrossFit boxes: athletes book classes, coaches run
+them, owners configure the gym and its members. NestJS backend (`backend/`), Expo / React Native Web
+frontend (`frontend/`), PostgreSQL. **Read this first. It states what is true now; the code wins if
+they disagree, and history lives in `docs/log/`.**
 
-- what was built and decided up to 2026-11: `docs/log/archive/PROJECT_STATE-through-2026-11.md`
-- what is still open before production: `docs/dev/PRE_PROD_CHECKLIST.md`
-- every binding decision: `docs/DECISIONS.md`
+## What exists
+
+| Area | What works | Where |
+|---|---|---|
+| Accounts and auth | Register, login (JWT), forgot and reset password, change password, switch active gym, invites for athletes and coaches (accept flow), password and invite emails (Resend) | `backend/src/api/auth/`, `api/invite/`; screens `login`, `register`, `forgot-password`, `reset-password/[token]`, `invite/[inviteToken]`, `(tabs)/profile` |
+| Gym setup | Create a gym, profile (name, description, location, timezone, logo URL), one gym per owner, a gym freezes read-only when suspended | `api/gym/`, `GymProfileController`; `gym-setup`, `gym-settings/ProfileTab` |
+| Gym configuration | Spaces, class types, membership plans | `GymConfigurationController`; `gym-settings/*Tab` |
+| Classes | Create, edit, delete; weekly recurring series (create only); programming; lifecycle Published → Booking Closed → In Progress → Completed → Archived, advanced every minute by a scheduler or manually; start time stored as an instant in the gym's own timezone | `ClassSchedulingController`, `ClassProgrammingController`, `class-lifecycle.scheduler.ts`; `create-class`, `edit-class`, `class-management/*` |
+| Booking | Book, cancel, waitlist with promotion, class visibility gated by the athlete's plan and its expiry | `ClassBookingController`; `(tabs)/schedule`, `(tabs)/my-bookings`, `class-details` |
+| Attendance and results | Mark attendance, log and edit results, personal training history | `ClassResultsController`, `AthleteController` (`athletes/me/history`); `coach-mark-attendance`, `log-results`, `(tabs)/training-history` |
+| Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
+| Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly | `GymMembersController`, `membership-renewal.scheduler.ts`; `members` |
+| Owner schedule | Week view with a date range and booked counts | `GymScheduleController`; `schedule-dashboard` |
+| Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
+
+Class and gym changes are tenant-scoped everywhere: every query and mutation is bound to a `gymId`.
+
+## Not built
+
+Present in `docs/product/PRODUCT.md` scope but absent from the code (each checked by search on 2026-11-29):
+
+- **Payments:** paying membership fees, invoices, payment history, overdue tracking, revenue summaries. Plans are assigned by the owner; no money moves.
+- **Announcements** to gym members.
+- **QR-code join.** Joining is by invite link only.
+- **Opening hours and amenities** on the gym profile (a logo URL exists).
+- **Social login.** A `socialLoginId` column exists on users; there is no flow.
+- **Personal records.**
+- **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
+- **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`. Until they exist, nothing can suspend a gym.
+- **Recurring series management** (edit or cancel a series, "this and following"): deferred until an owner asks.
+
+## Open
+
+- **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
+- **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), the Cloudflare proxy for `api.boxops.dev`, and reachable gym suspension.
+- **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
+- **Not yet logged in `docs/DECISIONS.md`:** API docs are private in production; the renewal scheduler stays server-local (won't-fix).
+
+## Where to look
+
+| For | Read |
+|---|---|
+| What the product is and its scope | `docs/product/PRODUCT.md` |
+| How each role moves through the app | `docs/product/USER_JOURNEYS.md`, `docs/product/MVP_SCREENS.md` |
+| The domain and commands | `docs/product/DATA_MODEL.md`, `docs/product/COMMAND_MODEL.md` |
+| Why something was decided | `docs/DECISIONS.md` (index at the top) |
+| How to run it, test it, deploy it | `docs/dev/LOCAL_DEV.md`; `scripts/README.md` |
+| Frontend design rules | `frontend/DESIGN.md`, `docs/dev/FRONTEND_WORKFLOW.md` |
+| Backend architecture rules | `docs/dev/ARCHITECTURE.md` |
+| What was done, and when | `docs/log/LOG.md` |
+| The reasoning behind a feature | `docs/log/epics/`, `docs/log/specs/`, `docs/log/plans/` |
+| The API contract | Swagger at `/api-docs` on a local backend (private in production) |
+
+## Environments
+
+- **Local:** backend `:3000` (that port may already be taken, for example by Grafana), web `:8081`, PostgreSQL in the `crossfit_postgres` container on `:5432`. Databases: `crossfit_box_dev` (yours), `crossfit_box_e2e` (Playwright), `crossfit_box_api_e2e` (backend e2e). Node 24 (`.nvmrc`). Seeded users use the password `password123`.
+- **Staging:** https://app.boxops.dev (Cloudflare Pages) and https://api.boxops.dev (Fly.io, region `fra`, Neon database `boxops_staging`; `/health` answers, `/api-docs` does not). Demo accounts end in `@demo.boxops.dev`. It deploys itself on every green push to `dev`.
+- **CI:** seven jobs in `.github/workflows/ci.yml` (doc links, backend, frontend, image, e2e, deploy, staging smoke), plus `staging-smoke-scheduled.yml` every 30 minutes.
+- **Branches:** `dev` is the default and the working branch. `main` is a stale snapshot, 426 commits behind.
+
+## How this file stays true
+
+After finishing work: add a dated line to `docs/log/LOG.md`; edit the one line of this file that changed
+(a capability added, an open item opened or closed); record any decision in `docs/DECISIONS.md`. Update
+the `Last verified` line only after re-checking the rows against the code.

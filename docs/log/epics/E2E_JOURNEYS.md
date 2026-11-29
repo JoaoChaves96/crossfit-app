@@ -516,7 +516,7 @@ recurrence will say which half broke. No retry was added and `workers: 1` is unc
 - **Multi-gym switching** — real per `PRODUCT.md` § 5.1, but needs a two-gym seed. Add once the
   harness is proven.
 - **Payments / invoices, announcements, notification preferences, platform admin** — no
-  controllers exist (`docs/COMMAND_STATUS.md` Phase 4 is unstarted). Out of scope until they do.
+  controllers exist (`docs/STATUS.md`, section "Not built", lists Phase 4 as unstarted). Out of scope until they do.
 - **The athlete invite, end to end** — lost when journey 11 merged its two tests into one, which
   the rewrite brief asked for. It is a real loss, not a wash: the deleted test was the only thing
   exercising `create-invite-btn`, `invite-link-text` and the invitee turning up on the members

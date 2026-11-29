@@ -17,17 +17,30 @@ both reasons about the system and implements changes to it.
 
 ## Repository Purpose
 
-This repository holds a multi-tenant CrossFit fitness box management platform MVP:
-the **product/domain/decision context** (`docs/`, `context/`, `epics/`) and the
-**production source** (`backend/` NestJS, `frontend/` Expo/React Native Web).
+This repository holds a multi-tenant CrossFit fitness box management platform MVP
+(the product is named **BoxOps**): the **product, domain and decision documents**
+(`docs/`) and the **production source** (`backend/` NestJS, `frontend/` Expo/React
+Native Web).
 
-The context docs contain:
+**Start every session by reading `docs/STATUS.md`:** what exists, what is open, and
+where to look. It is short on purpose.
 
-- product vision and scope
-- user journeys
-- screen definitions
-- data models
-- resolved product decisions
+### Where to look
+
+| For | Read |
+|---|---|
+| What exists, what is open, environments | `docs/STATUS.md` |
+| What the product is and its scope | `docs/product/PRODUCT.md` |
+| How each role moves through the app | `docs/product/USER_JOURNEYS.md`, `docs/product/MVP_SCREENS.md` |
+| The domain and the commands | `docs/product/DATA_MODEL.md`, `docs/product/COMMAND_MODEL.md` |
+| Why something was decided | `docs/DECISIONS.md` (index at the top) |
+| How to run, test and deploy | `docs/dev/LOCAL_DEV.md`, `scripts/README.md` |
+| Frontend design rules | `frontend/DESIGN.md`, `docs/dev/FRONTEND_WORKFLOW.md` |
+| Backend architecture rules | `docs/dev/ARCHITECTURE.md` |
+| Before production | `docs/dev/PRE_PROD_CHECKLIST.md` |
+| What was done, and when | `docs/log/LOG.md` |
+| The reasoning behind a feature | `docs/log/epics/`, `docs/log/specs/`, `docs/log/plans/` |
+| Delegation prompt shape | `docs/dev/PROMPTS.md` |
 
 Claude’s role here is to:
 
@@ -74,48 +87,52 @@ to name the agent or approve a prompt first.
 
 This repository uses a **tiered authority system**.
 
-### Tier 1 — Authoritative Specifications (`docs/`)
+### Tier 1 — Authoritative Specifications (`docs/product/`, `docs/DECISIONS.md`)
 
 These documents define **truth** for the project.
 They are immutable unless an explicit decision is made to change scope or rules.
 
-- **PRODUCT.md**
+- **`docs/product/PRODUCT.md`**
   - Product vision, actors, MVP scope, features, lifecycle states
   - Authority: Product and stakeholder intent
 
-- **USER_JOURNEYS.md**
+- **`docs/product/USER_JOURNEYS.md`**
   - Core user flows per role
   - Authority: Derived from PRODUCT.md
 
-- **DATA_MODEL.md**
-  - Domain entities, relationships, lifecycle fields
+- **`docs/product/DATA_MODEL.md`** and **`docs/product/COMMAND_MODEL.md`**
+  - Domain entities, relationships, lifecycle fields, and the commands over them
   - Authority: Derived from USER_JOURNEYS.md
 
-- **MVP_SCREENS.md**
+- **`docs/product/MVP_SCREENS.md`**
   - Final, consolidated MVP screen set
   - Authority: Derived from USER_JOURNEYS.md
 
-- **DECISIONS.md**
-  - Resolved ambiguities and binding product decisions
+- **`docs/DECISIONS.md`**
+  - Every binding decision, product and engineering, in one log with an index
   - Overrides assumptions in all other documents
 
-Claude MUST treat Tier 1 documents as **read-only truth**.
+Claude MUST treat Tier 1 documents as **read-only truth**. Appending a new decision to
+`docs/DECISIONS.md` is how a decision is made; editing an existing entry is not.
 
 ---
 
-### Tier 2 — Working Documents (`explore/`)
+### Tier 2 — Current State (`docs/STATUS.md`)
 
-Exploratory artifacts used during design and consolidation.
-
-- **SCREENS_INVENTORY.md**
-  - Exhaustive screen list (non-authoritative)
-  - Input to MVP screen consolidation
-
-These documents may be incomplete, speculative, or superseded.
+What exists and what is open, derived from the code. It may lag the code; **when it
+disagrees with the code, the code wins** and the file is corrected.
 
 ---
 
-### Tier 3 — Subagent Definitions (`.claude/agents/`)
+### Tier 3 — History (`docs/log/`)
+
+The record of what was done: `LOG.md`, epics, specs, plans and an archive. Useful for the
+*why* behind a past change, **never authority** for what is true now. Files here carry a
+banner saying so.
+
+---
+
+### Subagent Definitions (`.claude/agents/`)
 
 Specialized subagents Claude may dispatch when it judges delegation worthwhile:
 
@@ -137,11 +154,14 @@ and commit.
 
 ### Understanding Context
 
-1. Read **PRODUCT.md** to understand scope and actors
-2. Read **USER_JOURNEYS.md** to understand workflows
-3. Read **DATA_MODEL.md** to understand domain structure
-4. Read **MVP_SCREENS.md** to understand UI surface
-5. Read **DECISIONS.md** to resolve ambiguities
+1. Read **`docs/STATUS.md`** for what exists and what is open
+2. Read **`docs/product/PRODUCT.md`** to understand scope and actors
+3. Read **`docs/product/USER_JOURNEYS.md`** to understand workflows
+4. Read **`docs/product/DATA_MODEL.md`** to understand domain structure
+5. Read **`docs/product/MVP_SCREENS.md`** to understand UI surface
+6. Read **`docs/DECISIONS.md`** to resolve ambiguities
+
+Steps 2-6 when the task touches them; step 1 always.
 
 Claude MUST NOT infer behavior that contradicts these documents.
 
@@ -194,7 +214,8 @@ Claude MUST NOT recommend doc updates for:
 - implementation details
 - internal wiring changes
 
-Documentation declares **boundaries**, not activity logs.
+Documentation declares **boundaries**, not activity logs. (The activity record is
+`docs/log/LOG.md`, deliberately separate from the boundary documents.)
 
 ---
 
@@ -240,22 +261,29 @@ Athletes may see a class only if:
 
 ## Documentation Synchronization (MANDATORY)
 
-When any work is completed—tasks, features, endpoints, fixes, or milestones—Claude **MUST** immediately update the relevant project documentation to reflect progress.
+When a piece of work completes—a feature, an endpoint, a fix, a milestone—Claude **MUST**
+do these four things, and only these:
 
-**Which files to update:**
-- Epics or feature tracking docs (e.g., `epics/*_EPIC.md`)
-- Project state docs (e.g., `docs/STATUS.md`)
-- Any `.md` file in `context/` or `docs/` that documents work, blockers, or progress
-- Backend/frontend checklists
-- Decision logs
+1. **Log it.** Add a dated entry to `docs/log/LOG.md`: at most three lines, with commit
+   references, newest first. Entries are never edited later.
+2. **Keep the front door true.** If a capability was added, or an open item was opened
+   or closed, edit that one line of `docs/STATUS.md`. Re-check the rows you touch against
+   the code before updating its `Last verified` line.
+3. **Record decisions.** If a decision was made, append it to `docs/DECISIONS.md` (under
+   its area) and add it to the index table at the top.
+4. **Tick the checklist** in `docs/dev/PRE_PROD_CHECKLIST.md` if the work closes an item.
 
-**Process:**
-1. When work completes, identify which `.md` file tracks it
-2. Mark the work as done (✅, update dates, change status)
-3. Update any related blockers or dependencies
-4. Do NOT let documentation drift from actual progress
+**Specs, plans and epics** are written only for work big enough to need planning. They
+live in `docs/log/specs/`, `docs/log/plans/` and `docs/log/epics/`, **overriding the
+default `docs/superpowers/` paths the superpowers skills use**. A finished epic is not
+edited again; its outcome is the log entry.
 
-**Why:** Documentation is the source of truth between sessions. Stale docs cause duplicated work, missed priorities, and forgotten tasks. The next session starts from the docs, not from memory.
+**Link integrity:** moving, renaming or deleting a doc means fixing every citation of it.
+`bash scripts/check-doc-links.sh` must exit 0 (CI runs it as the `doc-links` job).
+
+**Why:** the next session starts from these documents, not from memory. One place per kind
+of fact, and a cheap rule, is what keeps them from drifting: current truth lives in
+`docs/STATUS.md` and Tier 1, history lives in `docs/log/`, and nothing is written in both.
 
 ---
 
