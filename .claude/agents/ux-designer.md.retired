@@ -12,7 +12,7 @@ Ink") with tokens in `frontend/constants/design.ts`.
 Design work goes through the **`impeccable` skill** instead. See:
 
 - `CLAUDE.md` → Established Development Workflows → 1. Design-to-Code Workflow
-- `docs/FRONTEND_WORKFLOW.md`
+- `docs/dev/FRONTEND_WORKFLOW.md`
 - `.claude/agents/frontend-developer.md`
 
 The original definition is preserved in git history (removed at the Membership Plans

@@ -2,8 +2,8 @@
 
 Every binding decision for this project, in one place. Where a decision conflicts with an earlier
 document or an assumption, **the decision wins**. Entries below are verbatim from the two logs this
-file replaces (the old product decision log, and the old `context/` log for infrastructure, auth and
-security), grouped by area, with entries from the first log before those from the second
+file replaces (the old product decision log, and the old infrastructure, auth and security
+log), grouped by area, with entries from the first log before those from the second
 within each area. An entry is marked *superseded* only when its own text says so. New decisions are
 appended to the end of their area and added to the index.
 
@@ -35,14 +35,16 @@ appended to the end of their area and added to the index.
 | Booking State | Product and domain | - | active |
 | Cancel Booking | Product and domain | - | active |
 | Alerts | Product and domain | - | active |
-| Next Feature Phase: Minimal Gym Owner | Product and domain | 2026-04-21 | active |
+| Next Feature Phase: Minimal Gym Owner | Product and domain | 2026-04-21 | superseded |
 | The Product Is Named BoxOps, Never CrossFit Box | Product and domain | 2026-08-22 | active |
+| The Renewal Scheduler Stays Server-Local | Product and domain | 2026-11-28 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
 | A Password Reset Revokes No Existing Sessions | Auth and security | 2026-08-22 | active |
 | A Wrong Current Password Is 400, Not 401 | Auth and security | 2026-08-23 | active |
 | The "Your Password Was Changed" Email Carries No Link | Auth and security | 2026-08-23 | active |
+| API Docs Are Private In Production | Auth and security | 2026-11-28 | active |
 | Schema Changes Travel With A Migration | Infrastructure and staging | - | active |
 | Staging Provisioning: Fly `fra`, not `mad` | Infrastructure and staging | 2026-08-21 | active |
 | Staging Database Is `boxops_staging` | Infrastructure and staging | 2026-08-21 | active |
@@ -593,6 +595,11 @@ Rejected alternatives: see
 
 **No refactoring risk:** Frontend screens are isolated; backend API contract already established.
 
+**SUPERSEDED 2026-11-29 — this phase plan is fulfilled and exceeded; the text above is the historical
+record.** The Minimal Gym Owner scope shipped, and so did the items it set aside (member management,
+membership plans, coach features). What exists today is in `docs/STATUS.md`; the "Skip" list above is no
+longer a scope rule.
+
 ---
 
 ## The Product Is Named BoxOps, Never CrossFit Box (2026-08-22)
@@ -615,6 +622,23 @@ The wordmark was the last holdout, so this is a correction, not a rebrand.
 (`backend/src/main.ts`). It is developer-facing only and renaming it churns the
 generated `api.gen.ts` header, so it waits for a commit that regenerates types
 anyway.
+
+## The Renewal Scheduler Stays Server-Local (2026-11-28)
+
+**Decision:** `membership-renewal.scheduler.ts` keeps comparing the naive `expiresAt` timestamp with
+`new Date()` in the server's local timezone. It is not moved onto the gym's timezone.
+
+**Rationale:** The sweep runs hourly, so a boundary that shifts with the server zone is tolerable. Access
+never depends on the sweep: the read-time guards (`class-schedule.service.ts`, `book-class.handler.ts`)
+derive an effective expiry, so a stale row can neither grant nor deny booking between ticks. Evaluating
+renewals in the gym's zone would need a column change to `timestamptz` or a per-gym comparison, plus the
+guards, which is billing-adjacent work for a gap nobody has hit.
+
+**Revisit only if** a gym reports a membership ending at the wrong hour.
+
+**Relationship to other entries:** "A Gym's Timezone Is A Per-Tenant Field" covers class times, and
+"Membership Expiry Dates Render In UTC" covers how expiry is displayed. Neither covers when a membership
+expires; this entry is that statement. Closes the backlog card `BQQI3r44` as won't-fix.
 
 # Area: Auth and security
 
@@ -711,6 +735,21 @@ trains users to click that shape. There is also nothing honest to link *to*: wit
 session revocation (see "A Password Reset Revokes No Existing Sessions" above) and no session
 list in the MVP, a "secure my account" destination would be a lie. Notice is the
 whole product. Do not add a CTA to it later without solving revocation first.
+
+## API Docs Are Private In Production (2026-11-28)
+
+**Decision:** The Swagger UI (`/api-docs`) and the raw document (`/api-docs-json`) are served only when
+`NODE_ENV` is not `production`, or when `API_DOCS_ENABLED=true` is set. The deployed image sets
+`NODE_ENV=production`, so staging and production answer 404. Local development is unchanged.
+
+**Rationale:** The document lists every route and DTO on a public API, an unforced disclosure. Earlier
+staging plans kept it public because `npm run generate:api-types` reads `/api-docs-json`, but that script
+targets the **local** backend (`http://localhost:3000`), so gating the deployed docs breaks nothing in the
+type-generation workflow.
+
+**Consequences:** To inspect a deployed build, set the `API_DOCS_ENABLED=true` Fly secret for a debugging
+session and unset it afterwards. Only the exact string `true` enables it, so a typo fails closed.
+Implemented by `apiDocsEnabled()` in `backend/src/config/api-docs.config.ts` (commit `cecb060`).
 
 # Area: Infrastructure and staging
 

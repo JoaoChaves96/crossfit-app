@@ -66,5 +66,31 @@ out="$(bash "$script" "$c" 2>&1)"; code=$?
 expect "a clean repo prints nothing" "$out" ""
 expect "a clean repo exits 0" "$code" "0"
 
-rm -rf "$r" "$c"
+# --- Fixture 4: shapes the first version missed (found in review) -------------------
+# Two citations one character apart, a bare name behind ./, a link with a title, an
+# extensionless tracked file, a .claude path, and the retired folders.
+d="$(new_repo)"
+write "$d" README.md "# t
+two docs/A.md docs/GONE.md
+comma docs/A.md,docs/GONE2.md
+see ./NOPE3.md
+[t](./nope.md \"title\")
+old homes epics/ and docs/log/epics/ and a dir frontend/context/ok.tsx here"
+write "$d" docs/A.md x
+write "$d" .devrc "- Quick start: docs/gone-devrc.md"
+write "$d" .claude/agents/x.md "see .claude/agents/missing.md"
+write "$d" docs/log/note.md "history may say epics/ and mention LOSTBARE.md"
+git -C "$d" add -A
+out="$(bash "$script" "$d" 2>&1)"
+want="$(printf '%s\n' \
+ 'BROKEN ./nope.md (cited in README.md:5)' \
+ 'BROKEN NOPE3.md (cited in README.md:4)' \
+ 'BROKEN docs/GONE.md (cited in README.md:2)' \
+ 'BROKEN docs/GONE2.md (cited in README.md:3)' \
+ 'BROKEN docs/gone-devrc.md (cited in .devrc:1)' \
+ 'BROKEN .claude/agents/missing.md (cited in .claude/agents/x.md:1)' \
+ 'BROKEN epics/ (retired folder, cited in README.md:6)' | sort -u)"
+expect "adjacent citations, ./ names, titled links, extensionless files, .claude paths and retired folders" "$out" "$want"
+
+rm -rf "$r" "$c" "$d"
 exit $fail

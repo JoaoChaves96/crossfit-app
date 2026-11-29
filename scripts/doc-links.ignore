@@ -4,6 +4,10 @@
 # Historical mention of a long-gone doc, inside Tier 1 text that must stay verbatim.
 SCREENS.md
 
+# A decision entry (Tier 1, verbatim) names the retired agent file; it survives as
+# `.claude/agents/ux-designer.md.retired`.
+.claude/agents/ux-designer.md
+
 # .claude/hooks/lowctx-notice.sh names Claude's own memory index, which lives
 # outside the repo. The hook is no longer wired up (removed 2026-11-28).
 MEMORY.md

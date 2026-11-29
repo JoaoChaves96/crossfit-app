@@ -1,4 +1,4 @@
-Last verified: 2026-11-29, against the code at commit `2f351f6`
+Last verified: 2026-11-29, against the code at commit `2f351f6` (the last commit that touched code; later ones are docs and CI only)
 
 # BoxOps status
 
@@ -43,7 +43,6 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), the Cloudflare proxy for `api.boxops.dev`, and reachable gym suspension.
 - **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
-- **Not yet logged in `docs/DECISIONS.md`:** API docs are private in production; the renewal scheduler stays server-local (won't-fix).
 
 ## Where to look
 
@@ -65,7 +64,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Local:** backend `:3000` (that port may already be taken, for example by Grafana), web `:8081`, PostgreSQL in the `crossfit_postgres` container on `:5432`. Databases: `crossfit_box_dev` (yours), `crossfit_box_e2e` (Playwright), `crossfit_box_api_e2e` (backend e2e). Node 24 (`.nvmrc`). Seeded users use the password `password123`.
 - **Staging:** https://app.boxops.dev (Cloudflare Pages) and https://api.boxops.dev (Fly.io, region `fra`, Neon database `boxops_staging`; `/health` answers, `/api-docs` does not). Demo accounts end in `@demo.boxops.dev`. It deploys itself on every green push to `dev`.
 - **CI:** seven jobs in `.github/workflows/ci.yml` (doc links, backend, frontend, image, e2e, deploy, staging smoke), plus `staging-smoke-scheduled.yml` every 30 minutes.
-- **Branches:** `dev` is the default and the working branch. `main` is a stale snapshot, 426 commits behind.
+- **Branches:** `dev` is the default and the working branch. `main` is a stale snapshot, hundreds of commits behind.
 
 ## How this file stays true
 

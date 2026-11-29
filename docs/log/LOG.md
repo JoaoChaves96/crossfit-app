@@ -6,6 +6,7 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-11-29
 
+- **Two decisions logged:** API docs private in production; the renewal scheduler stays server-local (won't-fix). Both in `docs/DECISIONS.md`.
 - **Docs restructure.** Three layers: `docs/STATUS.md` (front door), `docs/product/` + `docs/DECISIONS.md` + `docs/dev/` (current truth), `docs/log/` (this log, epics, specs, plans, archive). One decision log, a link-check script and CI job, a cheaper sync rule in `CLAUDE.md`. `d9c02fa`, `2f351f6`; spec `docs/log/specs/2026-11-28-docs-restructure-design.md`.
 
 ## 2026-11-28

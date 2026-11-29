@@ -4,16 +4,20 @@
 # Usage: scripts/check-doc-links.sh [repo-root]     (prints one line per problem)
 #   BROKEN <path> (cited in <file>:<line>)          exit 1 if any, else 0
 #
-# Scans tracked files only (git ls-files), so node_modules, dist and untracked
-# local settings are never read. Three checks, outside the history zone:
+# Scans every tracked text file (git ls-files; binaries, lock files and generated
+# types are skipped), so node_modules, dist and untracked local settings are never
+# read. A citation is a maximal run of path characters that ends in `.md`, so two
+# citations a single character apart are both seen. Outside the history zone:
 #   (a) a path starting docs/ epics/ context/ explore/ frontend/ backend/ scripts/
-#       and ending .md
-#   (b) a relative markdown link  ](x.md)  resolved against the citing file
-#   (c) a bare NAME.md token (upper case, digits, underscore) that matches the
-#       basename of no tracked file
+#       .claude/ designs/ must exist (a leading ./ is ignored);
+#   (b) a ../ path, or a markdown link target `](x.md ...)` (titles allowed), is
+#       resolved against the citing file;
+#   (c) a bare NAME.md (upper case, digits, underscore) must match the basename of
+#       some tracked file;
+#   (d) a mention of a retired folder (context/ epics/ explore/) is flagged.
 # Inside the history zone (docs/log/, docs/superpowers/) only (a) runs, and only
-# for the doc-tree prefixes: history may mention long-deleted files by name, but
-# it must not point into the doc tree wrongly.
+# for the doc-tree prefixes docs/ epics/ context/ explore/: history may mention
+# long-deleted files by name, but it must not point into the doc tree wrongly.
 #
 # scripts/doc-links.ignore: one exact path per line, or `file:<path>` to skip every
 # citation made BY that file. Trailing `# reason` comments are stripped.
@@ -37,51 +41,64 @@ if [ -f scripts/doc-links.ignore ]; then
 fi
 
 tracked_basenames="$(git ls-files | awk -F/ '{print $NF}' | sort -u)"
-files="$(git ls-files | grep -E '\.(md|ts|tsx|js|json|yml|yaml|sh|sql|toml)$' \
-  | grep -vE '(^|/)package-lock\.json$|(^|/)api\.gen\.ts$|^scripts/check-doc-links(\.test)?\.sh$')"
+files="$(git ls-files | grep -vE '\.(png|jpe?g|gif|ico|svg|woff2?|ttf|otf|pdf|zip|lock|map|pen|mp4|mov)$|(^|/)package-lock\.json$|(^|/)api\.gen\.ts$|^scripts/check-doc-links(\.test)?\.sh$')"
 
-report() { # path file line
+report() { # path file line [note]
   case "$ignored_paths" in *"|$1|"*) return ;; esac
-  echo "BROKEN $1 (cited in $2:$3)"
+  if [ -n "${4:-}" ]; then echo "BROKEN $1 ($4, cited in $2:$3)"; else echo "BROKEN $1 (cited in $2:$3)"; fi
 }
 
-# Strip the one delimiter character the regexes allow on either side of a match.
-strip_ends() {
-  local m="$1"
-  case "${m:0:1}" in [A-Za-z]) ;; *) m="${m:1}" ;; esac
-  case "${m: -1}" in d) ;; *) m="${m%?}" ;; esac
-  printf '%s' "$m"
-}
+doc_tree='docs/*|epics/*|context/*|explore/*'
+code_tree='frontend/*|backend/*|scripts/*|.claude/*|designs/*'
 
 scan() {
   while IFS= read -r f; do
     case "$ignored_files" in *"|$f|"*) continue ;; esac
-    prefixes='docs|epics|context|explore|frontend|backend|scripts'
     history=0
-    case "$f" in docs/log/*|docs/superpowers/*) history=1; prefixes='docs|epics|context|explore' ;; esac
+    case "$f" in docs/log/*|docs/superpowers/*) history=1 ;; esac
 
-    # (a) path citations
-    grep -noE "(^|[^A-Za-z0-9_./-])($prefixes)/[A-Za-z0-9_./-]+\.md([^A-Za-z0-9_]|\$)" "$f" 2>/dev/null |
-      while IFS=: read -r ln m; do
-        p="$(strip_ends "$m")"
-        [ -f "$p" ] || report "$p" "$f" "$ln"
+    # Path-like tokens ending in .md. The optional tail lets `x.mdx` match whole,
+    # so it can be dropped below instead of being truncated into a false `x.md`.
+    grep -noIE '[A-Za-z0-9_./-]+\.md[A-Za-z0-9_]*' "$f" 2>/dev/null |
+      while IFS=: read -r ln tok; do
+        case "$tok" in *.md) ;; *) continue ;; esac
+        case "$tok" in /*) continue ;; esac            # absolute paths and URL remnants
+        rel="${tok#./}"
+        case "$rel" in
+          ../*)
+            [ "$history" = 1 ] && continue
+            [ -f "$(dirname "$f")/$rel" ] || report "$tok" "$f" "$ln" ;;
+          docs/*|epics/*|context/*|explore/*)
+            [ -f "$rel" ] || report "$rel" "$f" "$ln" ;;
+          frontend/*|backend/*|scripts/*|.claude/*|designs/*)
+            [ "$history" = 1 ] && continue
+            [ -f "$rel" ] || report "$rel" "$f" "$ln" ;;
+          */*) ;;                                      # other relative paths: links only, below
+          *)
+            [ "$history" = 1 ] && continue
+            # All-caps only: `Space.md` in TypeScript is a design token, not a document.
+            if [[ "$rel" =~ ^[A-Z][A-Z0-9_]*\.md$ ]]; then
+              printf '%s\n' "$tracked_basenames" | grep -qxF "$rel" || report "$rel" "$f" "$ln"
+            fi ;;
+        esac
       done
 
     [ "$history" = 1 ] && continue
 
-    # (b) relative links
-    grep -noE '\]\([^)#[:space:]]+\.md(#[^)]*)?\)' "$f" 2>/dev/null |
+    # (b) markdown link targets that the token rules above do not already cover
+    grep -noIE '\]\([^)#[:space:]]+\.md' "$f" 2>/dev/null |
       while IFS=: read -r ln m; do
-        t="${m#\](}"; t="${t%\)}"; t="${t%%#*}"
+        t="${m#\](}"
         case "$t" in http*|/*|mailto:*) continue ;; esac
-        [ -f "$(dirname "$f")/$t" ] || report "$t" "$f" "$ln"
+        case "${t#./}" in ../*|docs/*|epics/*|context/*|explore/*|frontend/*|backend/*|scripts/*|.claude/*|designs/*) continue ;; esac
+        [ -f "$(dirname "$f")/${t#./}" ] || report "$t" "$f" "$ln"
       done
 
-    # (c) bare NAME.md tokens
-    grep -noE '(^|[^A-Za-z0-9_./-])[A-Z][A-Z0-9_]*\.md([^A-Za-z0-9_]|$)' "$f" 2>/dev/null |
+    # (d) retired folders
+    grep -noIE '(^|[^A-Za-z0-9_./-])(context|epics|explore)/' "$f" 2>/dev/null |
       while IFS=: read -r ln m; do
-        tok="$(strip_ends "$m")"
-        printf '%s\n' "$tracked_basenames" | grep -qxF "$tok" || report "$tok" "$f" "$ln"
+        case "${m:0:1}" in [a-z]) ;; *) m="${m:1}" ;; esac
+        report "$m" "$f" "$ln" "retired folder"
       done
   done <<< "$files"
 }

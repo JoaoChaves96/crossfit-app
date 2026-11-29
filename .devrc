@@ -42,10 +42,8 @@ bash scripts/dev-db-reset.sh
 bash scripts/validate-setup.sh
 
 ## Documentation
-- Quick start:      QUICKSTART.md
-- Comprehensive:    docs/LOCAL_DEV.md
-- Technical details: SETUP_SUMMARY.md
-- Delivery summary: DELIVERY.md
+- Local setup:      docs/dev/LOCAL_DEV.md
+- What exists:      docs/STATUS.md
 
 ## Stop Everything
 Ctrl+C (in dev-up.sh foreground process)
