@@ -23,7 +23,7 @@ Cloudflare DNS, GitHub Actions, TypeORM migrations, Expo static web export, Play
 
 **Spec:** `docs/superpowers/specs/2026-08-20-staging-infrastructure-design.md`
 
-**Corrections to the spec, already ratified in `context/DECISION_LOG.md` (2026-08-21) — the
+**Corrections to the spec, already ratified in `docs/DECISIONS.md` (2026-08-21) — the
 spec's text is the historical record, these win:**
 
 | Spec says | Reality |
@@ -164,7 +164,7 @@ If the app is missing: `fly apps create boxops-api-staging --org personal`.
 # is eu-central-1 (AWS Frankfurt). Frankfurt-to-Frankfurt is ~1-3ms; Madrid
 # would add ~25-30ms to EVERY query, so a request making ten ORM round-trips
 # would inherit ~300ms of pure network. Iberian user-facing latency barely
-# differs between the two. See context/DECISION_LOG.md (2026-08-21).
+# differs between the two. See docs/DECISIONS.md (2026-08-21).
 app = 'boxops-api-staging'
 primary_region = 'fra'
 
@@ -493,7 +493,7 @@ says `localhost`, the secret is missing — `main.ts` falls back to localhost by
 
 - [ ] **Step 6: Record the proxy decision**
 
-Append to `context/DECISION_LOG.md`:
+Append to `docs/DECISIONS.md`:
 
 ```markdown
 ## `api.boxops.dev` Is Unproxied (2026-08-21)
@@ -512,7 +512,7 @@ than rejected. `app.boxops.dev` is the opposite: Pages is proxied by nature.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add context/DECISION_LOG.md
+git add docs/DECISIONS.md
 git commit -m "docs(infra): api.boxops.dev is deliberately unproxied"
 ```
 
@@ -1935,7 +1935,7 @@ already recorded. Its four named GitHub secrets are all present, plus `FLY_API_T
 which the spec did not anticipate because it did not foresee the second Fly app.
 
 **Two deliberate departures from the spec, both argued above and ratified in
-`context/DECISION_LOG.md`:** Fly `fra` rather than `mad`, and `boxops_staging` rather than
+`docs/DECISIONS.md`:** Fly `fra` rather than `mad`, and `boxops_staging` rather than
 `crossfit_box_staging`.
 
 **One departure the spec did not consider:** it describes remote e2e as "a second

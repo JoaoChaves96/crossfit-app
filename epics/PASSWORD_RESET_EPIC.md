@@ -56,7 +56,7 @@ constraint.
 | After reset | Signed in immediately, like `register` and `login` |
 | Failure reporting | None to the caller. Send failures are a server-side log line |
 
-Two of these are worth recording in `context/DECISION_LOG.md` on completion: **reset tokens are
+Two of these are worth recording in `docs/DECISIONS.md` on completion: **reset tokens are
 stored hashed** (a deliberate divergence from the plaintext `InviteEntity.inviteToken`, justified by
 blast radius — a reset token grants the account), and **a reset does not revoke existing sessions**.
 

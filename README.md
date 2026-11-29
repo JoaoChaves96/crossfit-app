@@ -91,8 +91,7 @@ are the source of truth over the code:
 | [`docs/USER_JOURNEYS.md`](docs/USER_JOURNEYS.md) | How each role actually moves through the app |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | The domain — gyms, classes, bookings, plans and how they relate |
 | [`docs/MVP_SCREENS.md`](docs/MVP_SCREENS.md) | The screens that make up the MVP |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Questions that came up and how they were settled |
-| [`context/DECISION_LOG.md`](context/DECISION_LOG.md) | Engineering decisions and the reasoning behind them |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every binding decision, product and engineering, and the reasoning behind it |
 | [`epics/`](epics/) | Feature-by-feature record of what was built and how it was verified |
 
 ---
@@ -101,7 +100,7 @@ are the source of truth over the code:
 
 A web app (React Native / Expo, so it also runs on iOS and Android) talking to a
 REST API (NestJS and PostgreSQL). Full setup instructions are in
-[`QUICKSTART.md`](QUICKSTART.md); the short version is Docker for the database, then
+[`docs/LOCAL_DEV.md`](docs/LOCAL_DEV.md); the short version is Docker for the database, then
 the API and the app:
 
 ```bash

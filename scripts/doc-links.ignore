@@ -1,0 +1,18 @@
+# Exact paths (or `file:<path>` to skip every citation made by that file) that the
+# link-check should not report. Every entry needs a reason.
+
+# Historical mention of a long-gone doc, inside Tier 1 text that must stay verbatim.
+SCREENS.md
+
+# .claude/hooks/lowctx-notice.sh names Claude's own memory index, which lives
+# outside the repo. The hook is no longer wired up (removed 2026-11-28).
+MEMORY.md
+
+# TEMPORARY, remove in Task 7: README_REFACTORED.md moves into docs/log/archive/
+# (the history zone, where bare names are not checked) in stage 2.
+BACKEND_DEVELOPER_AGENT.md
+
+# TEMPORARY, remove in Task 7: the design spec and this plan cite their own
+# destination paths, which only exist after stage 2.
+file:docs/superpowers/specs/2026-11-28-docs-restructure-design.md
+file:docs/superpowers/plans/2026-11-28-docs-restructure.md

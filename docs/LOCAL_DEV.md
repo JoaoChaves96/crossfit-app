@@ -19,6 +19,10 @@ cd ../frontend && npm install
 cd ..
 ```
 
+**Shortcut:** `bash scripts/dev-up.sh` starts the database, seeds it, then starts the backend and
+the frontend in one go (see `scripts/README.md`). It runs `dev-db-reset.sh`, which **truncates every
+table** in the dev database, so use it only on a fresh or disposable database.
+
 ## Database Setup
 
 ### 1. Start PostgreSQL

@@ -22,7 +22,7 @@ story open. All are now closed.
 | Sender identity | **`BoxOps <invites@mail.boxops.dev>`**, a verified subdomain, with `Reply-To` set to the inviting owner's email |
 | Local development | **A `log` driver** that keeps today's console line and optionally writes the rendered HTML to disk |
 
-Two of these belong in `context/DECISION_LOG.md` on completion, where neither is recorded today:
+Two of these belong in `docs/DECISIONS.md` on completion, where neither is recorded today:
 Resend as the provider, and synchronous-status-without-a-send-log as the failure story.
 
 ### Why no retries or send log
@@ -286,7 +286,7 @@ only.
   not current state.
 - `context/PROJECT_STATE.md` — the epic closes.
 - `docs/COMMAND_MODEL.md:1257` — "Send invitation email" becomes true.
-- `context/DECISION_LOG.md` — Resend as provider; synchronous status without a send log.
+- `docs/DECISIONS.md` — Resend as provider; synchronous status without a send log.
 
 ## 10. Out of scope
 

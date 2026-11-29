@@ -4,7 +4,7 @@
 # is eu-central-1 (AWS Frankfurt). Frankfurt-to-Frankfurt is ~1-3ms; Madrid
 # would add ~25-30ms to EVERY query, so a request making ten ORM round-trips
 # would inherit ~300ms of pure network. Iberian user-facing latency barely
-# differs between the two. See context/DECISION_LOG.md (2026-08-21).
+# differs between the two. See docs/DECISIONS.md (2026-08-21).
 app = 'boxops-api-staging'
 primary_region = 'fra'
 

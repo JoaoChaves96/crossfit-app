@@ -1759,7 +1759,7 @@ No new code. This task proves the flow works against a running stack and closes 
 **Files:**
 - Modify: `epics/PASSWORD_RESET_EPIC.md`
 - Modify: `context/PROJECT_STATE.md`
-- Modify: `context/DECISION_LOG.md`
+- Modify: `docs/DECISIONS.md`
 
 - [ ] **Step 1: Walk the flow end to end against the log driver**
 
@@ -1794,7 +1794,7 @@ In `epics/PASSWORD_RESET_EPIC.md`: set **Status** to `✅ COMPLETE` with the dat
 
 - [ ] **Step 6: Record the two decisions**
 
-Add to `context/DECISION_LOG.md`:
+Add to `docs/DECISIONS.md`:
 - **Reset tokens are stored hashed** — a deliberate divergence from the plaintext `InviteEntity.inviteToken`, justified by blast radius: a reset token grants the account, an invite grants revocable membership of one gym.
 - **A password reset does not revoke existing sessions** — revocation would need `passwordChangedAt` in the claims plus a guard check, i.e. a database read per authenticated request, to defend a threat this flow is not answering.
 
@@ -1805,7 +1805,7 @@ In `context/PROJECT_STATE.md`, replace the `📋 Password reset — designed and
 - [ ] **Step 8: Commit**
 
 ```bash
-git add epics/PASSWORD_RESET_EPIC.md context/PROJECT_STATE.md context/DECISION_LOG.md
+git add epics/PASSWORD_RESET_EPIC.md context/PROJECT_STATE.md docs/DECISIONS.md
 git commit -m "docs(auth): close the password reset epic with live evidence"
 ```
 

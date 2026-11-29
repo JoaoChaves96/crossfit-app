@@ -70,4 +70,4 @@ environment for a production-ready one.
   and gym, so every downstream identity and tenant check ran on caller-supplied values.
 - JWT and role guards are now the only mechanism, dev included. Mint a dev token with
   `scripts/dev-token.sh <email>`.
-- Security audit conducted 2026-04-21 — full findings in `context/DECISION_LOG.md`
+- Security audit conducted 2026-04-21 — full findings in `docs/DECISIONS.md`

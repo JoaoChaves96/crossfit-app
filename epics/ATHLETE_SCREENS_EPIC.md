@@ -5,7 +5,7 @@
 **End Date:** 2026-05-03  
 **Owner:** Frontend team  
 **Depends on:** `epics/AUTH_FLOWS_EPIC.md` — ✅ Complete  
-**Next epic:** `epics/INVITE_EPIC.md` (Epic C.2 — Invite & Onboarding)
+**Next epic:** `epics/INVITE_ONBOARDING_EPIC.md` (Epic C.2 — Invite & Onboarding)
 
 ---
 
@@ -115,4 +115,4 @@ Task #3 (My Bookings) ──┘
 - **Current Schedule:** `frontend/app/(tabs)/schedule.tsx`
 - **Current Class Details:** `frontend/app/class-details.tsx`
 - **Current My Bookings:** `frontend/app/(tabs)/my-bookings.tsx`
-- **Next epic:** `epics/INVITE_EPIC.md` (Invite & Onboarding)
+- **Next epic:** `epics/INVITE_ONBOARDING_EPIC.md` (Invite & Onboarding)

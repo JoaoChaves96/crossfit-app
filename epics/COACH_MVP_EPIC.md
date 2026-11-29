@@ -128,4 +128,4 @@ Task #2 (verify programming/attendance endpoints) ──────────
 - **Data Model:** `docs/DATA_MODEL.md` — GymStaff, Class, Booking entities
 - **Designs:** `/designs/` folder
 - **Generated types:** `frontend/types/api.gen.ts`
-- **Gym Owner Epic (reference pattern):** `context/GYM_OWNER_EPIC.md`
+- **Gym Owner Epic (reference pattern):** `epics/GYM_OWNER_EPIC.md`

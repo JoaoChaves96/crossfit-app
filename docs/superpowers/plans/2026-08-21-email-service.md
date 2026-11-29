@@ -1852,7 +1852,7 @@ git commit -m "feat(frontend): athlete invites are emailed, with a failure fallb
 **Files:**
 - Modify: `epics/EMAIL_SERVICE_EPIC.md`
 - Modify: `context/PROJECT_STATE.md`
-- Modify: `context/DECISION_LOG.md`
+- Modify: `docs/DECISIONS.md`
 - Modify: `docs/COMMAND_MODEL.md:1257`
 
 **Interfaces:**
@@ -1869,7 +1869,7 @@ In `context/PROJECT_STATE.md`, replace the line reading `epics/EMAIL_SERVICE_EPI
 
 - [x] **Step 3: Record the two decisions**
 
-Append to `context/DECISION_LOG.md`, following that file's existing heading + Decision + Rationale shape:
+Append to `docs/DECISIONS.md`, following that file's existing heading + Decision + Rationale shape:
 
 - **Resend Is The Email Provider (2026-08-21)** — chosen over SES because the app is not on AWS; free at this volume; lighter domain verification than SES's sandbox request.
 - **Invite Delivery Reports Status Synchronously, With No Send Log (2026-08-21)** — the failures at this volume are permanent, not transient; a human is always on screen; the copy-link fallback already exists; and a retry sweep would inherit the duplicate-cron problem from staging's two Fly machines. Both a log and retries are additive later.
@@ -1893,7 +1893,7 @@ Expected: only hits inside the epic's historical section. Any hit in `backend/sr
 - [x] **Step 6: Commit**
 
 ```bash
-git add epics/EMAIL_SERVICE_EPIC.md context/PROJECT_STATE.md context/DECISION_LOG.md docs/COMMAND_MODEL.md
+git add epics/EMAIL_SERVICE_EPIC.md context/PROJECT_STATE.md docs/DECISIONS.md docs/COMMAND_MODEL.md
 git commit -m "docs(email): record the shipped invite delivery and its two decisions"
 ```
 

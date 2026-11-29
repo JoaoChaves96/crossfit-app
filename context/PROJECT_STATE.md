@@ -111,7 +111,7 @@ after) and no scratch databases leaked.
 `.superpowers/sdd/2026-08-21-staging-phases-4-6/progress.md`. Provisioning now exists: Neon
 Postgres `eu-central-1` (database `boxops_staging`, **not** the spec's `crossfit_box_staging`) and
 Fly.io in **`fra`, not the spec's `mad`** — Neon's region is fixed and Frankfurt-to-Frankfurt saves
-~25-30ms per query. Both departures are argued in `context/DECISION_LOG.md`.
+~25-30ms per query. Both departures are argued in `docs/DECISIONS.md`.
 
 **Staging lives at two origins:** the API on `https://api.boxops.dev` (Fly, DNS unproxied — a grey
 cloud, because Fly terminates TLS itself) and the web app on `https://app.boxops.dev` (Cloudflare
@@ -294,7 +294,7 @@ a second mailer above the **unmodified** mail seam, and two screens (`/forgot-pa
 `forgot-password` always returns an identical empty 200 (no enumeration oracle, and no `delivery`
 field — an anonymous caller can do nothing with `failed`), a reset **does not revoke existing
 sessions**, and a successful reset signs the user in. Both of those, plus hashed-vs-plaintext token
-storage, are recorded in `context/DECISION_LOG.md`.
+storage, are recorded in `docs/DECISIONS.md`.
 
 Verified live signed-out at 1280×832 and 390×844 against the log driver: mail link → form → new
 password → signed in, old password 401, replayed link refused. **One real bug was found by that
@@ -321,7 +321,7 @@ re-litigated:
 - Its own `PasswordChangeService`, **not** a method on `AuthService` — `AuthService` is injected
   across the app and would have gained a mailer dependency.
 - A wrong current password is **400, not 401** — 401 is reserved for missing or invalid *auth*, and
-  the session presenting the request is perfectly valid. Recorded in `context/DECISION_LOG.md`.
+  the session presenting the request is perfectly valid. Recorded in `docs/DECISIONS.md`.
 - One `REJECTED_MESSAGE` covers missing user, `null` hash and wrong password, so nothing about the
   account leaks back.
 - A **"your password was changed"** email is in scope, and carries **no link and no CTA** — a
