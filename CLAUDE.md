@@ -244,7 +244,7 @@ When any work is completed—tasks, features, endpoints, fixes, or milestones—
 
 **Which files to update:**
 - Epics or feature tracking docs (e.g., `epics/*_EPIC.md`)
-- Project state docs (e.g., `context/PROJECT_STATE.md`)
+- Project state docs (e.g., `docs/STATUS.md`)
 - Any `.md` file in `context/` or `docs/` that documents work, blockers, or progress
 - Backend/frontend checklists
 - Decision logs

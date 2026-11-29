@@ -18,7 +18,7 @@
  *  3. `@test.local` leftovers accumulated 144 -> 293 across ~55 runs, because
  *     per-spec `afterAll` cleanup does not keep up.
  *
- * `epics/E2E_JOURNEYS.md` already stated the rule verbatim — *"it must never be
+ * `docs/log/epics/E2E_JOURNEYS.md` already stated the rule verbatim — *"it must never be
  * able to reach the dev database"* — but it was written for, and only enforced
  * in, the Playwright stack (`frontend/e2e/env.ts`). This file is that guard,
  * ported to the jest stack.

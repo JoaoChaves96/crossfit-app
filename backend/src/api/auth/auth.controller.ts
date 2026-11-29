@@ -168,7 +168,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Set a new password using a reset link',
     description:
-      'On success the user is signed in: the response carries a JWT, as register and login do. Sessions issued before the reset are NOT revoked — an accepted limit recorded in epics/PASSWORD_RESET_EPIC.md.',
+      'On success the user is signed in: the response carries a JWT, as register and login do. Sessions issued before the reset are NOT revoked — an accepted limit recorded in docs/log/epics/PASSWORD_RESET_EPIC.md.',
   })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({

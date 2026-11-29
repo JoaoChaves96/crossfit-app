@@ -554,7 +554,7 @@ device at registration and editable in gym settings. The fallback is
   resets their `reminderSentAt`.
 
 Rejected alternatives: see
-`docs/superpowers/specs/2026-08-25-per-gym-timezone-design.md`.
+`docs/log/specs/2026-08-25-per-gym-timezone-design.md`.
 
 ## Booking State
 
@@ -755,7 +755,7 @@ its first query.
 ## Staging Provisioning: Fly `fra`, not `mad` (2026-08-21)
 
 **Decision:** The staging API runs in Fly region **`fra`**, superseding the
-`mad` named in `docs/superpowers/specs/2026-08-20-staging-infrastructure-design.md`.
+`mad` named in `docs/log/specs/2026-08-20-staging-infrastructure-design.md`.
 
 **Rationale:** The spec's region choice was reasoned only on data residency ("keep EU
 personal data in the EU"), which both regions satisfy equally. Application-to-database
@@ -880,7 +880,7 @@ behind the SPA rewrite — fonts report `error` and the app still renders in ful
 **Decision:** A deploy to staging is verified by `staging-smoke` — one read-only,
 unauthenticated Playwright check against the deployed origin. The full
 remote-journey harness (Task 9 of
-`docs/superpowers/plans/2026-08-21-staging-phases-4-6.md`: a per-run Neon
+`docs/log/plans/2026-08-21-staging-phases-4-6.md`: a per-run Neon
 database plus a short-lived Fly app behind the deployed bundle) is **deferred,
 not rejected**, and the plan is left intact for when write-path verification
 against a deployment earns its cost.
@@ -1011,7 +1011,7 @@ Rules:
   `.pen` frame existing. **The "Design Pre-Check" rule is withdrawn.**
 - The `ux-designer` agent is **retired** (`.claude/agents/ux-designer.md.retired`) and
   MUST NOT be dispatched.
-- `docs/PENCIL_DESIGN_CODE.md` is superseded and kept only as a historical record.
+- `docs/log/archive/PENCIL_DESIGN_CODE.md` is superseded and kept only as a historical record.
 - Every color, space, type and elevation value comes from `constants/design.ts`. Raw hex
   and the legacy `theme.ts` / `AppColors` / `Spacing` are debt, not patterns.
 - Screens are composed from `frontend/components/cleanink/` primitives, following an
@@ -1021,4 +1021,4 @@ Rules:
   **there is no success role** (confirm with quiet meta text, never a green banner).
 
 Supersedes the Pencil design-to-code workflow and the mandatory Design Pre-Check in
-`CLAUDE.md` and `docs/FRONTEND_WORKFLOW.md`.
+`CLAUDE.md` and `docs/dev/FRONTEND_WORKFLOW.md`.

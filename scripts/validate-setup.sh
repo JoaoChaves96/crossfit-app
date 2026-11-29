@@ -50,7 +50,7 @@ echo "📁 Checking files..."
 
 FILES=(
   "docker-compose.yml"
-  "docs/LOCAL_DEV.md"
+  "docs/dev/LOCAL_DEV.md"
   "backend/.env"
   "backend/package.json"
   "frontend/.env.local"
@@ -146,7 +146,7 @@ if [ $ERRORS -eq 0 ]; then
   echo "  2. Start everything:"
   echo "     bash scripts/dev-up.sh"
   echo ""
-  echo "See docs/LOCAL_DEV.md for more details."
+  echo "See docs/dev/LOCAL_DEV.md for more details."
 else
   echo "❌ Setup validation failed with $ERRORS error(s)."
   echo ""

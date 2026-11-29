@@ -171,7 +171,7 @@ When a FEATURE task involves UI:
    - Screenshot-reviewed at desktop 1280×832 **and** mobile 390×844
    - No raw hex, no legacy `AppColors`/`Spacing.`, no orphaned style keys left behind
 
-**Reference:** `docs/FRONTEND_WORKFLOW.md`
+**Reference:** `docs/dev/FRONTEND_WORKFLOW.md`
 
 ---
 

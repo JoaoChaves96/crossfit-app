@@ -518,7 +518,7 @@ describe('EditClassHandler', () => {
   /**
    * Only a material change — the date, the time or the space — reaches booked
    * athletes. Coach and capacity edits are deliberately silent
-   * (epics/NOTIFICATIONS_EPIC.md, "Domain events emitted by existing handlers").
+   * (docs/log/epics/NOTIFICATIONS_EPIC.md, "Domain events emitted by existing handlers").
    */
   describe('class.modified notification event', () => {
     const bookedAthletes = [

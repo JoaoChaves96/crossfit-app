@@ -87,12 +87,12 @@ are the source of truth over the code:
 
 | Document | What it answers |
 |---|---|
-| [`docs/PRODUCT.md`](docs/PRODUCT.md) | What the product is, who it's for, what's in and out of scope |
-| [`docs/USER_JOURNEYS.md`](docs/USER_JOURNEYS.md) | How each role actually moves through the app |
-| [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | The domain — gyms, classes, bookings, plans and how they relate |
-| [`docs/MVP_SCREENS.md`](docs/MVP_SCREENS.md) | The screens that make up the MVP |
+| [`docs/product/PRODUCT.md`](docs/product/PRODUCT.md) | What the product is, who it's for, what's in and out of scope |
+| [`docs/product/USER_JOURNEYS.md`](docs/product/USER_JOURNEYS.md) | How each role actually moves through the app |
+| [`docs/product/DATA_MODEL.md`](docs/product/DATA_MODEL.md) | The domain — gyms, classes, bookings, plans and how they relate |
+| [`docs/product/MVP_SCREENS.md`](docs/product/MVP_SCREENS.md) | The screens that make up the MVP |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every binding decision, product and engineering, and the reasoning behind it |
-| [`epics/`](epics/) | Feature-by-feature record of what was built and how it was verified |
+| [`docs/log/`](docs/log/) | Feature-by-feature record of what was built and how it was verified |
 
 ---
 
@@ -100,7 +100,7 @@ are the source of truth over the code:
 
 A web app (React Native / Expo, so it also runs on iOS and Android) talking to a
 REST API (NestJS and PostgreSQL). Full setup instructions are in
-[`docs/LOCAL_DEV.md`](docs/LOCAL_DEV.md); the short version is Docker for the database, then
+[`docs/dev/LOCAL_DEV.md`](docs/dev/LOCAL_DEV.md); the short version is Docker for the database, then
 the API and the app:
 
 ```bash

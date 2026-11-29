@@ -182,7 +182,7 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
   /**
    * Emits `class.modified` when a material field moved — the date, the time or
    * the space. A coach or capacity edit changes nothing an athlete has to act
-   * on, so it stays silent (epics/NOTIFICATIONS_EPIC.md).
+   * on, so it stays silent (docs/log/epics/NOTIFICATIONS_EPIC.md).
    */
   private async notifyBookedAthletes(
     saved: ClassEntity,

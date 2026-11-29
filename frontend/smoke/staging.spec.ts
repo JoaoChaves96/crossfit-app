@@ -22,7 +22,7 @@
  * seeded user, and never opens a database connection. That is what lets it run
  * against staging's own API without going anywhere near `boxops_staging`'s data
  * — the reason it needs none of the ephemeral-database machinery in
- * `docs/superpowers/plans/2026-08-21-staging-phases-4-6.md` Task 9.
+ * `docs/log/plans/2026-08-21-staging-phases-4-6.md` Task 9.
  *
  * Imports from '@playwright/test' directly, NOT from e2e/fixtures.ts. That
  * module's `pinApiOrigin()` rewrites every `/api` call to `e2eApiUrl()`, which

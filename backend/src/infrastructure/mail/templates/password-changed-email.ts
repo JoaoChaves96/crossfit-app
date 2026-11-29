@@ -3,7 +3,7 @@
  *
  * This is the only signal a user gets that someone who already knew their
  * password has taken the account: a change revokes no existing session
- * (epics/PASSWORD_RESET_EPIC.md), so without this mail the takeover is silent.
+ * (docs/log/epics/PASSWORD_RESET_EPIC.md), so without this mail the takeover is silent.
  * That is why it carries no link and no CTA — **it has no accent at all**. The
  * reader either did this and can ignore it, or did not and must act, and the
  * action is the reset flow they already know how to reach. A CTA here would be

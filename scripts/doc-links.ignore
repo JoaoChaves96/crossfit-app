@@ -8,11 +8,8 @@ SCREENS.md
 # outside the repo. The hook is no longer wired up (removed 2026-11-28).
 MEMORY.md
 
-# TEMPORARY, remove in Task 7: README_REFACTORED.md moves into docs/log/archive/
-# (the history zone, where bare names are not checked) in stage 2.
-BACKEND_DEVELOPER_AGENT.md
-
-# TEMPORARY, remove in Task 7: the design spec and this plan cite their own
-# destination paths, which only exist after stage 2.
-file:docs/superpowers/specs/2026-11-28-docs-restructure-design.md
-file:docs/superpowers/plans/2026-11-28-docs-restructure.md
+# The design spec and plan of the docs restructure cite the OLD paths on purpose: their
+# "where every existing file goes" tables record the move. Rewriting them would
+# erase it, so they are never link-checked.
+file:docs/log/specs/2026-11-28-docs-restructure-design.md
+file:docs/log/plans/2026-11-28-docs-restructure.md
