@@ -216,6 +216,50 @@ export function bestBenchmark(scoreType: ScoreType, rows: HistoryRow[]): History
   return best;
 }
 
+// ─── Trend chart ─────────────────────────────────────────────────────────────
+
+export type TrendRange = '3M' | '6M' | '1Y' | 'All';
+export const TREND_RANGES: TrendRange[] = ['3M', '6M', '1Y', 'All'];
+const RANGE_MONTHS: Record<TrendRange, number | null> = { '3M': 3, '6M': 6, '1Y': 12, All: null };
+
+export interface TrendPoint {
+  id: string;
+  /** Epoch ms. */
+  at: number;
+  /** Higher is better; for positioning only. */
+  value: number;
+  /** The human figure: "117 kg", "3:45", "12 rounds + 5". */
+  label: string;
+  scaling: HistoryRow['scaling'];
+  isPr: boolean;
+}
+
+/** One point per scored result in the range, oldest first. */
+export function trendPoints(scoreType: ScoreType, rows: HistoryRow[], range: TrendRange, now: Date = new Date()): TrendPoint[] {
+  const months = RANGE_MONTHS[range];
+  const cutoff = months === null ? -Infinity : new Date(now.getFullYear(), now.getMonth() - months, now.getDate()).getTime();
+  const valueOf = (r: HistoryRow): number | null => {
+    if (scoreType === 'load') return r.weightKg === null || r.reps === null ? null : epley1RM(r.weightKg, r.reps);
+    if (scoreType === 'time') return r.timeSeconds === null ? null : -r.timeSeconds;
+    return r.rounds === null ? null : r.rounds * 1000 + (r.repsInFinal ?? 0);
+  };
+  const scored = rows
+    .filter((r) => valueOf(r) !== null && new Date(r.loggedAt).getTime() >= cutoff)
+    .sort((a, b) => new Date(a.loggedAt).getTime() - new Date(b.loggedAt).getTime());
+  const pr = (scoreType === 'load' ? bestLift(scored) : bestBenchmark(scoreType, scored))?.id;
+  return scored.map((r) => {
+    const value = valueOf(r)!;
+    return {
+      id: r.id,
+      at: new Date(r.loggedAt).getTime(),
+      value,
+      label: (scoreType === 'load' ? formatKg(Math.round(value)) : formatResult(scoreType, r))!,
+      scaling: r.scaling,
+      isPr: r.id === pr,
+    };
+  });
+}
+
 // ─── Forms ───────────────────────────────────────────────────────────────────
 
 export interface BenchmarkValues {

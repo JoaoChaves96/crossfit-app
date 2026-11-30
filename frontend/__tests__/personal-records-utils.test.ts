@@ -7,6 +7,7 @@ import {
   formatResult,
   groupFeed,
   parseWorkout,
+  trendPoints,
   relativeDate,
   type FeedItem,
   type HistoryRow,
@@ -170,5 +171,63 @@ describe('buildBenchmarkBody', () => {
 
   it('requires rounds', () => {
     expect(buildBenchmarkBody('rounds_reps', EMPTY_BENCHMARK)).toEqual({ error: 'Enter the number of complete rounds.' });
+  });
+});
+
+describe('trendPoints', () => {
+  const timeRow = (id: string, timeSeconds: number | null, scaling: 'rx' | 'scaled', loggedAt: string): HistoryRow => ({
+    ...liftRow(id, 1, 1, loggedAt), reps: null, weightKg: null, timeSeconds, scaling,
+  });
+  const amrapRow = (id: string, rounds: number, repsInFinal: number | null, loggedAt: string): HistoryRow => ({
+    ...liftRow(id, 1, 1, loggedAt), reps: null, weightKg: null, rounds, repsInFinal, scaling: 'rx',
+  });
+
+  it('orders newest-first rows oldest to newest', () => {
+    const pts = trendPoints('load', [liftRow('b', 5, 100, at(2026, 11, 20)), liftRow('a', 5, 90, at(2026, 10, 1))], 'All', NOW);
+    expect(pts.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
+  it('lift value is the estimated 1RM', () => {
+    const [p] = trendPoints('load', [liftRow('a', 5, 100)], 'All', NOW);
+    expect(p.value).toBeCloseTo(116.67, 1);
+    expect(p.label).toBe('117 kg');
+  });
+
+  it('skips rows with a null score', () => {
+    const noWeight = { ...liftRow('a', 5, 100), weightKg: null };
+    expect(trendPoints('load', [noWeight], 'All', NOW)).toEqual([]);
+    expect(trendPoints('time', [timeRow('t', null, 'rx', at(2026, 11, 1))], 'All', NOW)).toEqual([]);
+  });
+
+  it('range 3M drops older rows; All keeps them', () => {
+    const rows = [liftRow('new', 5, 100, at(2026, 11, 20)), liftRow('old', 5, 90, at(2026, 7, 1))];
+    expect(trendPoints('load', rows, '3M', NOW).map((p) => p.id)).toEqual(['new']);
+    expect(trendPoints('load', rows, 'All', NOW).map((p) => p.id)).toEqual(['old', 'new']);
+  });
+
+  it('time flips: faster is a higher value', () => {
+    const pts = trendPoints('time', [timeRow('slow', 240, 'rx', at(2026, 10, 1)), timeRow('fast', 180, 'rx', at(2026, 11, 1))], 'All', NOW);
+    expect(pts[1].value).toBeGreaterThan(pts[0].value);
+    expect(pts.map((p) => p.label)).toEqual(['4:00', '3:00']);
+  });
+
+  it('rounds+reps orders by rounds then reps', () => {
+    const pts = trendPoints('rounds_reps', [
+      amrapRow('a', 11, 20, at(2026, 9, 1)), amrapRow('b', 12, null, at(2026, 10, 1)), amrapRow('c', 12, 5, at(2026, 11, 1)),
+    ], 'All', NOW);
+    expect(pts[0].value).toBeLessThan(pts[1].value);
+    expect(pts[1].value).toBeLessThan(pts[2].value);
+  });
+
+  it('isPr marks exactly one point: bestLift for lifts, bestBenchmark (RX first) for benchmarks', () => {
+    const lifts = trendPoints('load', [liftRow('a', 5, 100, at(2026, 10, 1)), liftRow('b', 5, 110, at(2026, 11, 1))], 'All', NOW);
+    expect(lifts.filter((p) => p.isPr).map((p) => p.id)).toEqual(['b']);
+    const bench = trendPoints('time', [timeRow('sc', 180, 'scaled', at(2026, 10, 1)), timeRow('rx', 240, 'rx', at(2026, 11, 1))], 'All', NOW);
+    expect(bench.filter((p) => p.isPr).map((p) => p.id)).toEqual(['rx']);
+  });
+
+  it('carries scaling through, and returns [] for no rows', () => {
+    expect(trendPoints('time', [timeRow('s', 200, 'scaled', at(2026, 11, 1))], 'All', NOW)[0].scaling).toBe('scaled');
+    expect(trendPoints('load', [], 'All', NOW)).toEqual([]);
   });
 });

@@ -18,6 +18,7 @@ import { ScreenShell } from '@/components/records/ScreenShell';
 import { Whiteboard } from '@/components/records/Whiteboard';
 import { LiftLadder } from '@/components/records/LiftLadder';
 import { BenchmarkForm } from '@/components/records/BenchmarkForm';
+import { TrendChart } from '@/components/records/TrendChart';
 import { ResultHistory } from '@/components/records/ResultHistory';
 import { LoadError, SkeletonRows } from '@/components/records/RecordsState';
 import {
@@ -151,6 +152,7 @@ export default function RecordDetailScreen() {
       movement.name,
       <View testID="lift-page" style={styles.stack}>
         <Text testID="record-best" size="body" tone={Ink.muted}>{bestText ?? 'Tap a rep count to log your first lift.'}</Text>
+        <TrendChart scoreType={movement.scoreType} rows={history} />
         <LiftLadder
           rungs={buildLadder(history)}
           openReps={editor?.kind === 'rung' ? editor.reps : null}
@@ -172,6 +174,7 @@ export default function RecordDetailScreen() {
         <Text size="title" weight="bold" tracking="snug">Your results</Text>
         <Text testID="record-best" size="meta" tone={Ink.muted}>{bestText ?? 'Nothing logged yet'}</Text>
       </View>
+      <TrendChart scoreType={movement.scoreType} rows={history} />
       {formOpen ? (
         <BenchmarkForm
           movement={movement}

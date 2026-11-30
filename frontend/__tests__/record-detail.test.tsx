@@ -93,6 +93,12 @@ describe.each([[390], [1280]])('lift ladder at %ipx', (width) => {
     expect(screen.getAllByTestId(/^rung-\d+$/)).toHaveLength(10);
   });
 
+  it('shows the trend chart above the ladder', async () => {
+    await renderDetail(LIFT, HISTORY, 'lift-ladder');
+
+    expect(screen.getByTestId('trend-chart')).toBeTruthy();
+  });
+
   it('logs through the ladder: tap a rung, POST with movementId, refetch, quiet Saved', async () => {
     await renderDetail(LIFT, HISTORY, 'lift-ladder');
 
@@ -189,6 +195,15 @@ describe.each([[390], [1280]])('lift ladder at %ipx', (width) => {
 
 describe.each([[390], [1280]])('whiteboard at %ipx', (width) => {
   beforeEach(() => { mockWidth = width; });
+
+  it('shows the trend chart with the results', async () => {
+    await renderDetail(FRAN, [
+      row({ id: 'a', timeSeconds: 240, scaling: 'rx' }),
+      row({ id: 'b', timeSeconds: 200, scaling: 'rx', loggedAt: '2026-10-01T10:00:00Z' }),
+    ]);
+
+    expect(screen.getByTestId('trend-chart')).toBeTruthy();
+  });
 
   it('sets the rep ladder large, one movement per line, loads on the right', async () => {
     await renderDetail(FRAN);
