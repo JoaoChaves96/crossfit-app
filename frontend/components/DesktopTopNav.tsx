@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { label: 'Schedule', path: '/(tabs)/schedule', testID: 'tab-schedule' },
   { label: 'My Bookings', path: '/(tabs)/my-bookings', testID: 'tab-my-bookings' },
   { label: 'Training History', path: '/(tabs)/training-history', testID: 'tab-training-history' },
+  { label: 'Records', path: '/(tabs)/records', testID: 'tab-records' },
   { label: 'Profile', path: '/(tabs)/profile', testID: 'tab-profile' },
 ];
 

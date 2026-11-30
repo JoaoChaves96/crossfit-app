@@ -965,6 +965,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/athletes/me/records/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List movements catalogue
+         * @description Get all available movements for logging records. Optionally filter by category: weightlifting, girls, or heroes.
+         */
+        get: operations["PersonalRecordController_listMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athletes/me/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my personal records
+         * @description Get all personal records for the authenticated athlete. Returns best result per movement.
+         */
+        get: operations["PersonalRecordController_listRecords"];
+        put?: never;
+        /**
+         * Log a new personal record
+         * @description Create a new personal record for the authenticated athlete.
+         */
+        post: operations["PersonalRecordController_createRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athletes/me/records/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get my logbook feed
+         * @description Chronological feed (newest first) of every result the authenticated athlete logged, each flagged isPr with its delta over the previous best in its bucket. Page with `before` = previous nextBefore.
+         */
+        get: operations["PersonalRecordController_getFeed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athletes/me/records/movements/{movementId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get history for a movement
+         * @description Get all logged rows for a specific movement for the authenticated athlete.
+         */
+        get: operations["PersonalRecordController_getMovementHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athletes/me/records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a personal record
+         * @description Delete a personal record for the authenticated athlete.
+         */
+        delete: operations["PersonalRecordController_deleteRecord"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a personal record
+         * @description Update an existing personal record for the authenticated athlete.
+         */
+        patch: operations["PersonalRecordController_editRecord"];
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -3125,6 +3233,341 @@ export interface components {
              * @example up
              */
             database: string;
+        };
+        MovementDto: {
+            /**
+             * @description Movement ID
+             * @example uuid-movement-id
+             */
+            id: string;
+            /**
+             * @description Movement name
+             * @example Back Squat
+             */
+            name: string;
+            /**
+             * @description Category: weightlifting, girls, or heroes
+             * @enum {string}
+             */
+            category: "weightlifting" | "girls" | "heroes";
+            /**
+             * @description Score type: load (kg), time (seconds), or rounds+reps
+             * @enum {string}
+             */
+            scoreType: "load" | "time" | "rounds_reps";
+            /**
+             * @description WOD description, one piece per line separated by newlines: line 1 is the format (e.g. "21-15-9 for time"), each following line is one movement with its load as trailing token(s) (e.g. "Thrusters 43/30 kg"). Null when not yet verified.
+             * @example 21-15-9 for time
+             *     Thrusters 43/30 kg
+             *     Pull-ups
+             */
+            description: string | null;
+        };
+        ListMovementsResponseDto: {
+            /** @description Movements in the catalogue */
+            movements: components["schemas"]["MovementDto"][];
+            /**
+             * @description Total number of movements
+             * @example 45
+             */
+            total: number;
+        };
+        PersonalRecordScoreDto: {
+            /**
+             * @description For load: weight in kg
+             * @example 100.5
+             */
+            weightKg: number | null;
+            /**
+             * @description For load: reps (1-10)
+             * @example 5
+             */
+            reps: number | null;
+            /**
+             * @description For load: estimated 1RM using Epley formula. Null if no load records.
+             * @example 125.6
+             */
+            estimated1RM: number | null;
+            /**
+             * @description For time: scaling (rx or scaled)
+             * @enum {string|null}
+             */
+            scaling: "rx" | "scaled" | null;
+            /**
+             * @description For time: time in seconds (best = lowest)
+             * @example 300
+             */
+            timeSeconds: number | null;
+            /**
+             * @description For rounds+reps: number of complete rounds (best = highest)
+             * @example 10
+             */
+            rounds: number | null;
+            /**
+             * @description For rounds+reps: reps in final incomplete round
+             * @example 5
+             */
+            repsInFinal: number | null;
+        };
+        PersonalRecordDto: {
+            /**
+             * @description Record ID
+             * @example uuid-record-id
+             */
+            id: string;
+            /**
+             * @description Movement ID
+             * @example uuid-movement-id
+             */
+            movementId: string;
+            /**
+             * @description Movement name
+             * @example Back Squat
+             */
+            movementName: string;
+            /**
+             * @description Movement category
+             * @enum {string}
+             */
+            movementCategory: "weightlifting" | "girls" | "heroes";
+            /**
+             * @description Movement score type
+             * @enum {string}
+             */
+            scoreType: "load" | "time" | "rounds_reps";
+            /** @description The best result for this movement. "Best" means: highest load, lowest time (rx beats scaled), or most rounds then reps. */
+            bestResult: components["schemas"]["PersonalRecordScoreDto"];
+            /**
+             * @description Free-text note
+             * @example Set with fresh legs
+             */
+            latestNote: string | null;
+            /**
+             * Format: date-time
+             * @description When this record was last logged
+             * @example 2026-11-30T10:00:00Z
+             */
+            lastLoggedAt: string;
+        };
+        ListPersonalRecordsResponseDto: {
+            /** @description Personal records for the authenticated athlete */
+            records: components["schemas"]["PersonalRecordDto"][];
+            /**
+             * @description Total number of records
+             * @example 20
+             */
+            total: number;
+        };
+        FeedItemDto: {
+            /** @description Record ID */
+            recordId: string;
+            /** @description Movement ID */
+            movementId: string;
+            /**
+             * @description Movement name
+             * @example Back Squat
+             */
+            movementName: string;
+            /**
+             * @description Movement category
+             * @enum {string}
+             */
+            movementCategory: "weightlifting" | "girls" | "heroes";
+            /**
+             * @description Movement score type
+             * @enum {string}
+             */
+            scoreType: "load" | "time" | "rounds_reps";
+            /** @description Load: kg */
+            weightKg: number | null;
+            /** @description Load: reps */
+            reps: number | null;
+            /** @description Load: estimated 1RM (Epley) */
+            estimated1RM: number | null;
+            /**
+             * @description Benchmarks: scaling
+             * @enum {string|null}
+             */
+            scaling: "rx" | "scaled" | null;
+            /** @description Time: seconds */
+            timeSeconds: number | null;
+            /** @description Rounds+reps: complete rounds */
+            rounds: number | null;
+            /** @description Rounds+reps: reps in the final round */
+            repsInFinal: number | null;
+            /** @description Free-text note */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When the row was logged
+             */
+            loggedAt: string;
+            /** @description True when this row is strictly better than every earlier row in its bucket ((movement, reps) for lifts, (movement, scaling) for benchmarks). The first row of a bucket is a PR. */
+            isPr: boolean;
+            /** @description Improvement over the previous best in the bucket (kg heavier, seconds faster, rounds or reps more). Null when not a PR or first in its bucket. */
+            delta: number | null;
+            /**
+             * @description Unit of delta; null when delta is null
+             * @enum {string|null}
+             */
+            deltaUnit: "kg" | "seconds" | "rounds" | "reps" | null;
+        };
+        FeedResponseDto: {
+            /** @description Newest first */
+            items: components["schemas"]["FeedItemDto"][];
+            /**
+             * Format: date-time
+             * @description loggedAt of the last item when more rows exist (pass as `before`), else null
+             */
+            nextBefore: string | null;
+        };
+        PersonalRecordHistoryRowDto: {
+            /**
+             * @description Record ID
+             * @example uuid-record-id
+             */
+            id: string;
+            /**
+             * @description For load: weight in kg
+             * @example 100.5
+             */
+            weightKg: number | null;
+            /**
+             * @description For load: reps (1-10)
+             * @example 5
+             */
+            reps: number | null;
+            /**
+             * @description For load: estimated 1RM using Epley formula
+             * @example 125.6
+             */
+            estimated1RM: number | null;
+            /**
+             * @description For time/rounds_reps: scaling (rx or scaled)
+             * @enum {string|null}
+             */
+            scaling: "rx" | "scaled" | null;
+            /**
+             * @description For time: time in seconds
+             * @example 300
+             */
+            timeSeconds: number | null;
+            /**
+             * @description For rounds+reps: number of complete rounds
+             * @example 10
+             */
+            rounds: number | null;
+            /**
+             * @description For rounds+reps: reps in final incomplete round
+             * @example 5
+             */
+            repsInFinal: number | null;
+            /**
+             * @description Free-text note
+             * @example Set with fresh legs
+             */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When this record was logged
+             * @example 2026-11-30T10:00:00Z
+             */
+            loggedAt: string;
+        };
+        MovementHistoryResponseDto: {
+            /** @description Movement details */
+            movement: components["schemas"]["MovementDto"];
+            /** @description All logged rows for this movement, newest first */
+            history: components["schemas"]["PersonalRecordHistoryRowDto"][];
+            /**
+             * @description Total number of logged rows
+             * @example 10
+             */
+            total: number;
+        };
+        CreatePersonalRecordDto: {
+            /**
+             * @description Movement ID
+             * @example uuid-movement-id
+             */
+            movementId: string;
+            /**
+             * @description Reps for lift records (1-10). Required only for load-type movements.
+             * @example 5
+             */
+            reps?: number;
+            /**
+             * @description Weight in kg for lift records. Required only for load-type movements.
+             * @example 100.5
+             */
+            weightKg?: number;
+            /**
+             * @description Scaling for benchmark WODs: "rx" or "scaled". Required for time/rounds_reps movements.
+             * @enum {string}
+             */
+            scaling?: "rx" | "scaled";
+            /**
+             * @description Time in seconds for time-based benchmarks. Required only for time-type movements.
+             * @example 300
+             */
+            timeSeconds?: number;
+            /**
+             * @description Number of complete rounds for rounds+reps benchmarks. Required only for rounds_reps-type movements.
+             * @example 10
+             */
+            rounds?: number;
+            /**
+             * @description Reps in final incomplete round for rounds+reps benchmarks. Optional.
+             * @example 5
+             */
+            repsInFinal?: number;
+            /**
+             * @description Free-text note about the record (max 500 characters)
+             * @example Set with fresh legs
+             */
+            note?: string;
+        };
+        EditPersonalRecordDto: {
+            /**
+             * @description Movement ID
+             * @example uuid-movement-id
+             */
+            movementId?: string;
+            /**
+             * @description Reps for lift records (1-10). Required only for load-type movements.
+             * @example 5
+             */
+            reps?: number;
+            /**
+             * @description Weight in kg for lift records. Required only for load-type movements.
+             * @example 100.5
+             */
+            weightKg?: number;
+            /**
+             * @description Scaling for benchmark WODs: "rx" or "scaled". Required for time/rounds_reps movements.
+             * @enum {string}
+             */
+            scaling?: "rx" | "scaled";
+            /**
+             * @description Time in seconds for time-based benchmarks. Required only for time-type movements.
+             * @example 300
+             */
+            timeSeconds?: number;
+            /**
+             * @description Number of complete rounds for rounds+reps benchmarks. Required only for rounds_reps-type movements.
+             * @example 10
+             */
+            rounds?: number;
+            /**
+             * @description Reps in final incomplete round for rounds+reps benchmarks. Optional.
+             * @example 5
+             */
+            repsInFinal?: number;
+            /**
+             * @description Free-text note about the record (max 500 characters)
+             * @example Set with fresh legs
+             */
+            note?: string;
         };
         RegisterDto: {
             /**
@@ -5763,6 +6206,272 @@ export interface operations {
             };
             /** @description The process is listening but the database is unreachable. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_listMovements: {
+        parameters: {
+            query?: {
+                /** @description Filter by movement category */
+                category?: "weightlifting" | "girls" | "heroes";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catalogue returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMovementsResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_listRecords: {
+        parameters: {
+            query?: {
+                /** @description Filter by movement ID */
+                movementId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Personal records returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPersonalRecordsResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_createRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePersonalRecordDto"];
+            };
+        };
+        responses: {
+            /** @description Record created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalRecordDto"];
+                };
+            };
+            /** @description Invalid request data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Movement not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_getFeed: {
+        parameters: {
+            query?: {
+                /** @description Only return rows of movements in this category */
+                category?: "weightlifting" | "girls" | "heroes";
+                /** @description Page size (1-100, default 50) */
+                limit?: number;
+                /** @description Cursor: only rows logged strictly before this ISO date-time. Pass the previous page nextBefore. */
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Feed page returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedResponseDto"];
+                };
+            };
+            /** @description Invalid category, limit or before */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_getMovementHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Movement ID */
+                movementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Movement history returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementHistoryResponseDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Movement not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_deleteRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Record ID */
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Record deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Record not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PersonalRecordController_editRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Record ID */
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditPersonalRecordDto"];
+            };
+        };
+        responses: {
+            /** @description Record updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalRecordDto"];
+                };
+            };
+            /** @description Invalid request data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Record not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -117,6 +117,8 @@ export default function RootLayout() {
             <Stack.Screen name="edit-class" options={{ headerShown: false }} />
             <Stack.Screen name="class-details" options={{ headerShown: false }} />
             <Stack.Screen name="log-results" options={{ headerShown: false }} />
+            <Stack.Screen name="record-detail" options={{ headerShown: false }} />
+            <Stack.Screen name="movements" options={{ headerShown: false }} />
             <Stack.Screen name="notifications" options={{ headerShown: false }} />
             {__DEV__ && (
               <Stack.Screen

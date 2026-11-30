@@ -1,0 +1,296 @@
+import type { components } from '@/types/api.gen';
+
+export type Movement = components['schemas']['MovementDto'];
+export type HistoryRow = components['schemas']['PersonalRecordHistoryRowDto'];
+export type FeedItem = components['schemas']['FeedItemDto'];
+export type Category = Movement['category'];
+type ScoreType = Movement['scoreType'];
+type CreateBody = components['schemas']['CreatePersonalRecordDto'];
+
+export const REPS_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+export const NOTE_MAX_LENGTH = 500;
+
+export const SCALING_LABEL = { rx: 'RX', scaled: 'Scaled' } as const;
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  weightlifting: 'Lifts',
+  girls: 'Girls',
+  heroes: 'Heroes',
+};
+export const CATEGORY_ORDER: Category[] = ['weightlifting', 'girls', 'heroes'];
+
+// ─── Formatting ──────────────────────────────────────────────────────────────
+
+export function formatKg(kg: number): string {
+  return `${Number(kg.toFixed(2))} kg`;
+}
+
+export function formatTime(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export function formatRoundsReps(rounds: number, repsInFinal: number | null): string {
+  const base = `${rounds} ${rounds === 1 ? 'round' : 'rounds'}`;
+  return repsInFinal ? `${base} + ${repsInFinal}` : base;
+}
+
+type Score = Pick<
+  FeedItem,
+  'weightKg' | 'reps' | 'scaling' | 'timeSeconds' | 'rounds' | 'repsInFinal'
+>;
+
+/** The headline figure of a result: "100 kg × 5", "3:50" or "12 rounds + 5"; null when nothing is logged. */
+export function formatResult(scoreType: ScoreType, s: Score): string | null {
+  if (scoreType === 'load') {
+    return s.weightKg === null ? null : `${formatKg(s.weightKg)}${s.reps ? ` × ${s.reps}` : ''}`;
+  }
+  if (scoreType === 'time') return s.timeSeconds === null ? null : formatTime(s.timeSeconds);
+  return s.rounds === null ? null : formatRoundsReps(s.rounds, s.repsInFinal);
+}
+
+const DAY_MS = 86_400_000;
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/** Monday 00:00 of the week containing `d`. */
+function startOfWeek(d: Date): Date {
+  const day = startOfDay(d);
+  day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+  return day;
+}
+
+/** "Today", "Yesterday", "3 days ago", else "12 Nov" (with the year when it is not this one). */
+export function relativeDate(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const days = Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / DAY_MS);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return d.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  });
+}
+
+/** "+5 kg on your last", "12 s faster"; null when the row has no delta. */
+export function deltaText(item: Pick<FeedItem, 'delta' | 'deltaUnit'>): string | null {
+  const { delta, deltaUnit } = item;
+  if (delta === null || deltaUnit === null) return null;
+  const n = Number(delta.toFixed(2));
+  switch (deltaUnit) {
+    case 'kg':
+      return `+${n} kg on your last`;
+    case 'seconds':
+      return `${n < 60 ? `${n} s` : formatTime(n)} faster`;
+    case 'rounds':
+      return `+${n} ${n === 1 ? 'round' : 'rounds'} on your last`;
+    default:
+      return `+${n} ${n === 1 ? 'rep' : 'reps'} on your last`;
+  }
+}
+
+// ─── Feed grouping ───────────────────────────────────────────────────────────
+
+export interface FeedGroup {
+  heading: string;
+  items: FeedItem[];
+}
+
+/** Groups a newest-first feed under "This week", "Last week", then by month name. */
+export function groupFeed(items: FeedItem[], now: Date = new Date()): FeedGroup[] {
+  const thisWeek = startOfWeek(now).getTime();
+  const lastWeek = thisWeek - 7 * DAY_MS;
+  const groups: FeedGroup[] = [];
+  for (const item of items) {
+    const d = new Date(item.loggedAt);
+    const t = d.getTime();
+    const heading =
+      t >= thisWeek
+        ? 'This week'
+        : t >= lastWeek
+          ? 'Last week'
+          : d.toLocaleDateString('en-GB', {
+              month: 'long',
+              ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+            });
+    const last = groups[groups.length - 1];
+    if (last && last.heading === heading) last.items.push(item);
+    else groups.push({ heading, items: [item] });
+  }
+  return groups;
+}
+
+// ─── Whiteboard ──────────────────────────────────────────────────────────────
+
+export interface WorkoutLine {
+  text: string;
+  /** Trailing load token such as "43/30 kg", when the line ends in one. */
+  load: string | null;
+}
+
+export interface Workout {
+  /** Rep ladder numbers when the format is like "21-15-9 for time". */
+  ladder: string[] | null;
+  /** The format line, minus the ladder numbers when there are any. */
+  format: string;
+  lines: WorkoutLine[];
+}
+
+const LOAD_TOKEN = /^(.*\S)\s+(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s?(?:kg|lb|cm))$/i;
+const LADDER = /^(\d+(?:-\d+)+)\s*(.*)$/;
+
+/** Line 1 of the stored text is the format; every following line is one movement. Null when there is no text. */
+export function parseWorkout(description: string | null): Workout | null {
+  const raw = (description ?? '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l !== '');
+  if (raw.length === 0) return null;
+  const [first, ...rest] = raw;
+  const ladder = LADDER.exec(first);
+  return {
+    ladder: ladder ? ladder[1].split('-') : null,
+    format: ladder ? ladder[2] : first,
+    lines: rest.map((text) => {
+      const m = LOAD_TOKEN.exec(text);
+      return m ? { text: m[1], load: m[2] } : { text, load: null };
+    }),
+  };
+}
+
+// ─── Lift ladder ─────────────────────────────────────────────────────────────
+
+/** Epley one-rep max; a single is its own max. */
+export const epley1RM = (kg: number, reps: number): number => (reps === 1 ? kg : kg * (1 + reps / 30));
+
+/** The row that implies the highest one-rep max. */
+export function bestLift(rows: HistoryRow[]): HistoryRow | null {
+  let best: HistoryRow | null = null;
+  for (const r of rows) {
+    if (r.weightKg === null || r.reps === null) continue;
+    if (best === null || epley1RM(r.weightKg, r.reps) > epley1RM(best.weightKg!, best.reps!)) best = r;
+  }
+  return best;
+}
+
+export interface Rung {
+  reps: number;
+  /** Your heaviest logged weight at this rep count. */
+  logged: HistoryRow | null;
+  /** Epley estimate from your best, shown only for an unlogged rep count. */
+  estimate: number | null;
+}
+
+export function buildLadder(rows: HistoryRow[]): Rung[] {
+  const best = bestLift(rows);
+  const max = best ? epley1RM(best.weightKg!, best.reps!) : null;
+  return REPS_OPTIONS.map((reps) => {
+    let logged: HistoryRow | null = null;
+    for (const r of rows) {
+      if (r.reps === reps && r.weightKg !== null && (logged === null || r.weightKg > logged.weightKg!)) logged = r;
+    }
+    const estimate = logged || max === null ? null : Math.round(reps === 1 ? max : max / (1 + reps / 30));
+    return { reps, logged, estimate };
+  });
+}
+
+/** Best benchmark row: RX beats Scaled, then lowest time or most rounds then reps. */
+export function bestBenchmark(scoreType: ScoreType, rows: HistoryRow[]): HistoryRow | null {
+  const key = (r: HistoryRow): number[] => {
+    const rx = r.scaling === 'rx' ? 1 : 0;
+    return scoreType === 'time'
+      ? [rx, -(r.timeSeconds ?? Infinity)]
+      : [rx, r.rounds ?? -1, r.repsInFinal ?? 0];
+  };
+  let best: HistoryRow | null = null;
+  for (const r of rows) {
+    if (best === null) { best = r; continue; }
+    const a = key(r);
+    const b = key(best);
+    const i = a.findIndex((v, idx) => v !== b[idx]);
+    if (i !== -1 && a[i] > b[i]) best = r;
+  }
+  return best;
+}
+
+// ─── Forms ───────────────────────────────────────────────────────────────────
+
+export interface BenchmarkValues {
+  scaling: 'rx' | 'scaled';
+  minutes: string;
+  seconds: string;
+  rounds: string;
+  repsInFinal: string;
+  note: string;
+}
+
+export const EMPTY_BENCHMARK: BenchmarkValues = {
+  scaling: 'rx', minutes: '', seconds: '', rounds: '', repsInFinal: '', note: '',
+};
+
+export function benchmarkFromRow(scoreType: ScoreType, row: HistoryRow): BenchmarkValues {
+  const t = row.timeSeconds;
+  return {
+    scaling: row.scaling ?? 'rx',
+    minutes: scoreType === 'time' && t !== null ? String(Math.floor(t / 60)) : '',
+    seconds: scoreType === 'time' && t !== null ? String(t % 60) : '',
+    rounds: row.rounds?.toString() ?? '',
+    repsInFinal: row.repsInFinal?.toString() ?? '',
+    note: row.note ?? '',
+  };
+}
+
+export type BodyResult = { body: Omit<CreateBody, 'movementId'> } | { error: string };
+
+const isWhole = (s: string) => /^\d+$/.test(s.trim());
+
+function noteField(raw: string): { note?: string } | { error: string } {
+  const note = raw.trim();
+  if (note.length > NOTE_MAX_LENGTH) return { error: `Note must be ${NOTE_MAX_LENGTH} characters or fewer.` };
+  return note === '' ? {} : { note };
+}
+
+/** Request body (without movementId) for one rung of the ladder, or the first validation message. */
+export function buildLiftBody(reps: number, weight: string, rawNote: string): BodyResult {
+  if (!Number.isInteger(reps) || reps < 1 || reps > 10) return { error: 'Reps must be between 1 and 10.' };
+  const kg = Number(weight.replace(',', '.'));
+  if (weight.trim() === '' || !Number.isFinite(kg) || kg <= 0) {
+    return { error: 'Enter a weight in kg greater than 0.' };
+  }
+  const note = noteField(rawNote);
+  if ('error' in note) return note;
+  return { body: { reps, weightKg: kg, ...note } };
+}
+
+/** Request body (without movementId) for a time or rounds+reps result, or the first validation message. */
+export function buildBenchmarkBody(scoreType: ScoreType, v: BenchmarkValues): BodyResult {
+  const note = noteField(v.note);
+  if ('error' in note) return note;
+
+  if (scoreType === 'time') {
+    const mins = v.minutes.trim() === '' ? '0' : v.minutes;
+    const secs = v.seconds.trim() === '' ? '0' : v.seconds;
+    if (!isWhole(mins) || !isWhole(secs) || Number(secs) > 59) {
+      return { error: 'Enter minutes and seconds (seconds 0 to 59).' };
+    }
+    const timeSeconds = Number(mins) * 60 + Number(secs);
+    if (timeSeconds < 1) return { error: 'Enter a time greater than 0.' };
+    return { body: { scaling: v.scaling, timeSeconds, ...note } };
+  }
+
+  if (!isWhole(v.rounds)) return { error: 'Enter the number of complete rounds.' };
+  if (v.repsInFinal.trim() !== '' && !isWhole(v.repsInFinal)) {
+    return { error: 'Reps in the final round must be a whole number.' };
+  }
+  return {
+    body: {
+      scaling: v.scaling,
+      rounds: Number(v.rounds),
+      ...(v.repsInFinal.trim() === '' ? {} : { repsInFinal: Number(v.repsInFinal) }),
+      ...note,
+    },
+  };
+}
