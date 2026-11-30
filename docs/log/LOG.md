@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-11-30
 
+- **Hero descriptions filled.** The seven Heroes seeded without text (Josh, Badger, Daniel, Tommy V, Holleyman, Kalsu, Hansen) got their workout from crossfit.com via migration `HeroDescriptions`, loads converted lb to kg. The seeded Girls and other Heroes were written from memory and are not yet checked.
+
 - **Personal records, v1 (athlete-only).** Lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes results (time or rounds+reps, RX or scaled, a note on how it was scaled), with history. Keyed on the athlete, not a gym (decision logged in `docs/DECISIONS.md`); global seeded catalogue of 15 lifts, 15 Girls, 15 Heroes. Backend `PersonalRecords` migration, `/api/athletes/me/records` incl. a feed that marks PRs; frontend: a logbook home (`(tabs)/records`), a movement picker (`movements`), and whiteboard (benchmarks) and ladder (lifts) pages (`record-detail`). The first layout copied the reference gym app and was replaced. Commits `aff2f7a` (backend), `4506218` (frontend).
 - **Left out of v1:** favourites, sort, export, trend chart, a coach view, more catalogue; Backlog card https://trello.com/c/9z96WKYW. Seven Heroes (Josh, Badger, Daniel, Tommy V, Holleyman, Kalsu, Hansen) have no description until the standard text is checked.
 
