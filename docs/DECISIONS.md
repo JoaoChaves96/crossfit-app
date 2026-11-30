@@ -38,6 +38,7 @@ appended to the end of their area and added to the index.
 | Next Feature Phase: Minimal Gym Owner | Product and domain | 2026-04-21 | superseded |
 | The Product Is Named BoxOps, Never CrossFit Box | Product and domain | 2026-08-22 | active |
 | The Renewal Scheduler Stays Server-Local | Product and domain | 2026-11-28 | active |
+| Personal Records Belong To The Athlete, Not To A Gym | Product and domain | 2026-11-30 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -639,6 +640,24 @@ guards, which is billing-adjacent work for a gap nobody has hit.
 **Relationship to other entries:** "A Gym's Timezone Is A Per-Tenant Field" covers class times, and
 "Membership Expiry Dates Render In UTC" covers how expiry is displayed. Neither covers when a membership
 expires; this entry is that statement. Closes the backlog card `BQQI3r44` as won't-fix.
+
+## Personal Records Belong To The Athlete, Not To A Gym (2026-11-30)
+
+**Decision:** Personal records (lift rep-maxes and benchmark WOD results) are keyed on `userId` with no
+`gymId`, and are served from `/api/athletes/me/records`, outside the `/api/gyms/:gymId/...` tree. The
+movement catalogue (lifts, Girls, Heroes) is global and read-only. An athlete reads and writes only their
+own records; the user is taken from the verified token.
+
+**Rationale:** A record is a fact about the athlete, like their account, not gym data. A bench press logged
+at gym A must still be there after moving to gym B. The "every entity except User is scoped to a Gym"
+invariant exists to stop one gym seeing another's data, and with athlete-only access nothing crosses a
+tenant boundary.
+
+**Revisit when** a coach or owner can see an athlete's records: that is the first moment a record logged
+at one gym could be shown at another, so the visibility rule must be decided before that view ships.
+
+**Relationship to other entries:** a deliberate, narrow exception to the Multi-Tenant Isolation invariant
+in `CLAUDE.md`; every other entity stays gym-scoped.
 
 # Area: Auth and security
 

@@ -4,6 +4,11 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-11-30
+
+- **Personal records, v1 (athlete-only).** Lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes results (time or rounds+reps, RX or scaled, a note on how it was scaled), with history. Keyed on the athlete, not a gym (decision logged in `docs/DECISIONS.md`); global seeded catalogue of 15 lifts, 15 Girls, 15 Heroes. Backend `PersonalRecords` migration, `/api/athletes/me/records` incl. a feed that marks PRs; frontend: a logbook home (`(tabs)/records`), a movement picker (`movements`), and whiteboard (benchmarks) and ladder (lifts) pages (`record-detail`). The first layout copied the reference gym app and was replaced. Commits `aff2f7a` (backend), `4506218` (frontend).
+- **Left out of v1:** favourites, sort, export, trend chart, a coach view, more catalogue; Backlog card https://trello.com/c/9z96WKYW. Seven Heroes (Josh, Badger, Daniel, Tommy V, Holleyman, Kalsu, Hansen) have no description until the standard text is checked.
+
 ## 2026-11-29
 
 - **Two decisions logged:** API docs private in production; the renewal scheduler stays server-local (won't-fix). Both in `docs/DECISIONS.md`.

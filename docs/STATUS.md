@@ -20,6 +20,7 @@ they disagree, and history lives in `docs/log/`.**
 | Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
 | Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly | `GymMembersController`, `membership-renewal.scheduler.ts`; `members` |
 | Owner schedule | Week view with a date range and booked counts | `GymScheduleController`; `schedule-dashboard` |
+| Personal records | Athletes log lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes benchmark results (time or rounds+reps, RX or scaled, note), as a logbook feed with PRs marked, a whiteboard page per benchmark and a ladder per lift; per athlete, not per gym; athlete-only | `PersonalRecordController` (`/api/athletes/me/records`); `(tabs)/records`, `movements`, `record-detail` |
 | Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
 
 Class and gym changes are tenant-scoped everywhere: every query and mutation is bound to a `gymId`.
@@ -33,7 +34,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **QR-code join.** Joining is by invite link only.
 - **Opening hours and amenities** on the gym profile (a logo URL exists).
 - **Social login.** A `socialLoginId` column exists on users; there is no flow.
-- **Personal records.**
+- **Personal records, beyond v1:** favourites, sort, export, a trend chart, a coach or owner view (needs a visibility decision first), and the wider catalogue (Notables, Games, gymnastics, monostructural).
 - **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
 - **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`. Until they exist, nothing can suspend a gym.
 - **Recurring series management** (edit or cancel a series, "this and following"): deferred until an owner asks.
