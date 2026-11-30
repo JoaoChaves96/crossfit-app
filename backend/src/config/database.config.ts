@@ -17,6 +17,8 @@ import { NotificationEntity } from '../domain/notification/entities/notification
 import { PushTokenEntity } from '../domain/notification/entities/push-token.entity';
 import { ClassSeriesEntity } from '../domain/class-series/entities/class-series.entity';
 import { PasswordResetTokenEntity } from '../domain/auth/entities/password-reset-token.entity';
+import { MovementEntity } from '../domain/personal-record/entities/movement.entity';
+import { PersonalRecordEntity } from '../domain/personal-record/entities/personal-record.entity';
 
 /** The entity list, exported so `data-source.ts` cannot drift from the app. */
 export const entities = [
@@ -38,6 +40,8 @@ export const entities = [
   PushTokenEntity,
   ClassSeriesEntity,
   PasswordResetTokenEntity,
+  MovementEntity,
+  PersonalRecordEntity,
 ];
 
 /**

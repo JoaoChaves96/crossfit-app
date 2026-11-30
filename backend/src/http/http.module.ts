@@ -42,8 +42,16 @@ import { GetUserProfileService } from '../queries/user/get-user-profile.service'
 import { GetUserGymsService } from '../queries/user/get-user-gyms.service';
 import { UpdateUserProfileHandler } from '../commands/user/handlers/update-user-profile.handler';
 import { UserModule } from '../domain/user/user.module';
+import { PersonalRecordModule } from '../domain/personal-record/personal-record.module';
+import { PersonalRecordController } from '../api/personal-record/personal-record.controller';
 import { UuidParamPipe } from './uuid-param.pipe';
 import { QueryFailedFilter } from './query-failed.filter';
+import { ListMovementsService } from '../queries/personal-record/list-movements.service';
+import { ListPersonalRecordsService } from '../queries/personal-record/list-personal-records.service';
+import { GetRecordFeedService } from '../queries/personal-record/get-record-feed.service';
+import { GetMovementHistoryService } from '../queries/personal-record/get-movement-history.service';
+import { MovementEntity } from '../domain/personal-record/entities/movement.entity';
+import { PersonalRecordEntity } from '../domain/personal-record/entities/personal-record.entity';
 
 @Module({
   imports: [
@@ -55,6 +63,7 @@ import { QueryFailedFilter } from './query-failed.filter';
     NotificationModule,
     InviteModule,
     UserModule,
+    PersonalRecordModule,
     TypeOrmModule.forFeature([
       GymMembershipEntity,
       GymStaffEntity,
@@ -62,6 +71,8 @@ import { QueryFailedFilter } from './query-failed.filter';
       BookingEntity,
       AttendanceEntity,
       ResultEntity,
+      MovementEntity,
+      PersonalRecordEntity,
     ]),
   ],
   controllers: [
@@ -80,6 +91,7 @@ import { QueryFailedFilter } from './query-failed.filter';
     NotificationController,
     InviteController,
     HealthController,
+    PersonalRecordController,
   ],
   providers: [
     {
@@ -102,6 +114,10 @@ import { QueryFailedFilter } from './query-failed.filter';
     GetUserProfileService,
     GetUserGymsService,
     UpdateUserProfileHandler,
+    ListMovementsService,
+    ListPersonalRecordsService,
+    GetMovementHistoryService,
+    GetRecordFeedService,
   ],
 })
 export class HttpModule {}
