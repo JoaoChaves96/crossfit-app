@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-11-30
 
+- **Records trend chart.** The workout page (`record-detail`) draws a line of estimated 1RM (lifts) or score (benchmarks) over time, with 3M / 6M / 1Y / All chips; tap a point for its date and score. Faster times plot higher, scaled results are hollow dots, the PR is ringed (crimson would be a second accent beside the page's button). Frontend only; adds `react-native-svg`; spec `docs/log/specs/2026-11-30-records-trend-chart-design.md`.
+
 - **Hero descriptions filled.** The seven Heroes seeded without text (Josh, Badger, Daniel, Tommy V, Holleyman, Kalsu, Hansen) got their workout from crossfit.com via migration `HeroDescriptions`, loads converted lb to kg. The seeded Girls and other Heroes were written from memory and are not yet checked.
 
 - **Personal records, v1 (athlete-only).** Lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes results (time or rounds+reps, RX or scaled, a note on how it was scaled), with history. Keyed on the athlete, not a gym (decision logged in `docs/DECISIONS.md`); global seeded catalogue of 15 lifts, 15 Girls, 15 Heroes. Backend `PersonalRecords` migration, `/api/athletes/me/records` incl. a feed that marks PRs; frontend: a logbook home (`(tabs)/records`), a movement picker (`movements`), and whiteboard (benchmarks) and ladder (lifts) pages (`record-detail`). The first layout copied the reference gym app and was replaced. Commits `aff2f7a` (backend), `4506218` (frontend).
