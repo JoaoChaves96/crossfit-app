@@ -13,9 +13,8 @@ This is a living document — add items as they surface during MVP development.
       `:gymId` route + a check in `InviteService` for invite acceptance. Suspension is a
       read-only freeze (`docs/DECISIONS.md`). Before this, three handlers out of ~40 mutations
       checked status, so the rule held only where someone had remembered it.
-- [ ] Make suspension **reachable** — nothing transitions a gym out of `active` in MVP; the
-      platform-admin approve/suspend surface is Phase 2. The enforcement above ships first so
-      the state is safe on the day something can set it.
+- [x] Make suspension **reachable** ✅ 2026-12-01 — `scripts/gym-status.sh`, run by the
+      operator; no in-app admin actor (`docs/DECISIONS.md`).
 
 ## Data Safety
 

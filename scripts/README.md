@@ -141,3 +141,14 @@ cd backend && npm run start:dev
 **Seed script fails with connection error**
 - Check PostgreSQL is running: `docker-compose ps`
 - Check credentials in `backend/.env` match container environment
+
+### `gym-status.sh`
+Suspend or reactivate a gym. Manual operator action; there is no admin screen or endpoint.
+
+```bash
+DATABASE_URL='postgres://…' bash scripts/gym-status.sh <gym-id> suspended
+DATABASE_URL='postgres://…' bash scripts/gym-status.sh <gym-id> active
+```
+
+A suspended gym is a read-only freeze: reads work, every write on it is `403 Gym is suspended`.
+Takes effect on the next request. Prints the database and the gym's state before it writes.

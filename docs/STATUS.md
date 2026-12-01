@@ -36,13 +36,13 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Social login.** A `socialLoginId` column exists on users; there is no flow.
 - **Personal records, beyond v1:** favourites, sort, export, a coach or owner view (needs a visibility decision first), and the wider catalogue (Notables, Games, gymnastics, monostructural).
 - **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
-- **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`. Until they exist, nothing can suspend a gym.
+- **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`; none is built, and there is no admin actor in MVP. The operator suspends a gym with `scripts/gym-status.sh` (see `docs/DECISIONS.md`). A suspended gym's users get the generic 403 copy on a blocked write; there is no suspended banner.
 - **Recurring series management** (edit or cancel a series, "this and following"): deferred until an owner asks.
 
 ## Open
 
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
-- **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), the Cloudflare proxy for `api.boxops.dev`, and reachable gym suspension.
+- **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
 - **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
 
 ## Where to look

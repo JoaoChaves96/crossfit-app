@@ -31,6 +31,7 @@ appended to the end of their area and added to the index.
 | Coach Invites Require Acceptance | Product and domain | - | active |
 | Gym Context Is Switchable | Product and domain | - | active |
 | Gym Suspension Is A Read-Only Freeze | Product and domain | - | active |
+| Suspension Is An Operator Action, Not An In-App Command | Product and domain | 2026-12-01 | active |
 | A Gym's Timezone Is A Per-Tenant Field | Product and domain | - | active |
 | Booking State | Product and domain | - | active |
 | Cancel Booking | Product and domain | - | active |
@@ -539,6 +540,29 @@ Rules:
   `POST /api/auth/gym-context` still issue tokens for a suspended gym: the two
   must keep agreeing with each other (*Gym Context Is Switchable*), and a token
   for a frozen gym now grants exactly the reads that gym still allows.
+
+## Suspension Is An Operator Action, Not An In-App Command
+
+**Decision (2026-12-01):** A gym is suspended or reactivated by the platform operator
+running `scripts/gym-status.sh`, which sets `gyms.status`. There is no platform-admin
+actor, role, screen or endpoint.
+
+Rationale: the platform has one operator, who owns the database, and no plan for a second.
+The `SuspendGym` and `UnsuspendGym` commands exist to give an authenticated admin actor a way
+in, and nobody else needs one. Building an admin role, its guards and a screen would add an
+attack surface (a token that can freeze any tenant) to avoid running one SQL statement.
+
+Rules:
+
+- `scripts/gym-status.sh <gym-id> active|suspended` is the only supported way. It prints the
+  database and the gym's current state before it writes, and it refuses any other status.
+- The effect is *Gym Suspension Is A Read-Only Freeze*, on the next request. Tokens already
+  issued need no revoking.
+- `SuspendGym`, `UnsuspendGym`, `ApproveGymRegistration` and `RequestGymInfo` in
+  `COMMAND_MODEL.md` stay as the spec for a future multi-admin platform. They are not
+  built, and "Platform Admin" is not an in-app actor in MVP. Revisit only if a second
+  operator appears.
+- `pending_approval` stays unused; the script does not offer it.
 
 ## A Gym's Timezone Is A Per-Tenant Field
 

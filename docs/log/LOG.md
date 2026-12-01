@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-01
 
+- **Gym suspension is reachable.** `scripts/gym-status.sh <gym-id> active|suspended` sets `gyms.status`; no admin actor, role or endpoint (decision recorded). Tried on dev: suspend, restore, unknown id and a hostile id all behave. Open: the app shows no suspended banner, a blocked write reads "You do not have permission to do that."
+
 - **Routes only in `app/`.** 30 style files to `screen-styles/`, the `class-management` and `gym-settings` helpers to `components/`; bell on owner Members, Invites, Coaches, Gym Settings (mobile); a coach at `/class-management` is sent to `coach-class-details`. The hidden `(tabs)/schedule` under login stays: `anchor: '(tabs)'` is what makes Back work after a deep link. `43c71e4`.
 
 - **Console noise, cheap half.** Profile no longer fires `GET /api/me` before the token (a 401 on every load); the `members` <-> `MemberDetailsPanel` require cycle is gone. Left open: ~50 style/helper files inside `app/` (phantom routes), the hidden `(tabs)/schedule` behind login (`anchor`), the SVG responder-props warning. `81e0595`.
