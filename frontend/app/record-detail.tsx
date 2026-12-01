@@ -30,7 +30,7 @@ import {
   type BodyResult,
   type HistoryRow,
 } from '@/utils/personal-records';
-import { styles } from './record-detail.styles';
+import { styles } from '@/screen-styles/record-detail.styles';
 
 type MovementHistory = components['schemas']['MovementHistoryResponseDto'];
 type Body = Extract<BodyResult, { body: unknown }>['body'];

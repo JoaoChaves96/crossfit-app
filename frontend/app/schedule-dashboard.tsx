@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { styles } from './schedule-dashboard.styles';
+import { styles } from '@/screen-styles/schedule-dashboard.styles';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { useAuth } from '@/hooks/useAuth';

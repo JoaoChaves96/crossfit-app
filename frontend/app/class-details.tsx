@@ -20,7 +20,7 @@ import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { useNotifications } from '@/hooks/useNotifications';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { Text, Icon, IconName, StatusChip, ChipTone, Button } from '@/components/cleanink';
-import { styles, desktopStyles } from './class-details.styles';
+import { styles, desktopStyles } from '@/screen-styles/class-details.styles';
 
 // --- Types ---
 type ClassDetailsItem = components['schemas']['ClassScheduleItemDto'];

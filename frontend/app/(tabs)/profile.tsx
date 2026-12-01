@@ -26,7 +26,7 @@ import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
 import { Text, Icon, Button } from '@/components/cleanink';
 import { ChangePasswordSection } from '@/components/ChangePasswordSection';
-import { styles, desktopStyles } from './profile.styles';
+import { styles, desktopStyles } from '@/screen-styles/profile.styles';
 
 type UserProfileDto = components['schemas']['UserProfileDto'];
 type UpdateUserProfileDto = components['schemas']['UpdateUserProfileDto'];

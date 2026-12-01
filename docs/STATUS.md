@@ -12,8 +12,8 @@ they disagree, and history lives in `docs/log/`.**
 | Area | What works | Where |
 |---|---|---|
 | Accounts and auth | Register, login (JWT), forgot and reset password, change password, switch active gym, invites for athletes and coaches (accept flow), password and invite emails (Resend) | `backend/src/api/auth/`, `api/invite/`; screens `login`, `register`, `forgot-password`, `reset-password/[token]`, `invite/[inviteToken]`, `(tabs)/profile` |
-| Gym setup | Create a gym, profile (name, description, location, timezone, logo URL), one gym per owner, a gym freezes read-only when suspended | `api/gym/`, `GymProfileController`; `gym-setup`, `gym-settings/ProfileTab` |
-| Gym configuration | Spaces, class types, membership plans | `GymConfigurationController`; `gym-settings/*Tab` |
+| Gym setup | Create a gym, profile (name, description, location, timezone, logo URL), one gym per owner, a gym freezes read-only when suspended | `api/gym/`, `GymProfileController`; `gym-setup`, `components/gym-settings/ProfileTab` |
+| Gym configuration | Spaces, class types, membership plans | `GymConfigurationController`; `components/gym-settings/*Tab` |
 | Classes | Create, edit, delete; weekly recurring series (create only); programming; lifecycle Published → Booking Closed → In Progress → Completed → Archived, advanced every minute by a scheduler or manually; start time stored as an instant in the gym's own timezone | `ClassSchedulingController`, `ClassProgrammingController`, `class-lifecycle.scheduler.ts`; `create-class`, `edit-class`, `class-management/*` |
 | Booking | Book, cancel, waitlist with promotion, class visibility gated by the athlete's plan and its expiry | `ClassBookingController`; `(tabs)/schedule`, `(tabs)/my-bookings`, `class-details` |
 | Attendance and results | Mark attendance, log and edit results, personal training history | `ClassResultsController`, `AthleteController` (`athletes/me/history`); `coach-mark-attendance`, `log-results`, `(tabs)/training-history` |

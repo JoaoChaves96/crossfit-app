@@ -24,10 +24,10 @@ import {
   STATE_NEXT_MAP,
   isProgrammingEditable,
   type ClassState,
-} from './class-management/classStates';
-import { StateBadge } from './class-management/ClassHeader';
-import { useClassTransition } from './class-management/useClassTransition';
-import { styles, mobileStyles } from './coach-class-details.styles';
+} from '@/components/class-management/classStates';
+import { StateBadge } from '@/components/class-management/ClassHeader';
+import { useClassTransition } from '@/components/class-management/useClassTransition';
+import { styles, mobileStyles } from '@/screen-styles/coach-class-details.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

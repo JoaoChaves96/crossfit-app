@@ -22,7 +22,8 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { styles } from './invites.styles';
+import { NotificationBell } from '@/components/NotificationBell';
+import { styles } from '@/screen-styles/invites.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type InviteResponse = components['schemas']['InviteResponseDto'];
@@ -497,6 +498,7 @@ export default function InvitesScreen() {
             <Text size="screen" weight="bold">Invites</Text>
           </View>
           <View style={styles.headerActions}>
+            {isMobile && <NotificationBell />}
             <TouchableOpacity
               testID="create-invite-btn"
               style={styles.createBtn}

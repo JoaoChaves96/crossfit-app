@@ -18,8 +18,8 @@ import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { CoachSidebar, COACH_NAV_ITEMS } from '@/components/CoachSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { STATE_LABEL, STATE_CHIP_TONE } from './class-management/classStates';
-import { styles, mobileStyles } from './coach-classes.styles';
+import { STATE_LABEL, STATE_CHIP_TONE } from '@/components/class-management/classStates';
+import { styles, mobileStyles } from '@/screen-styles/coach-classes.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

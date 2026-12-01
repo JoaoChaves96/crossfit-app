@@ -19,7 +19,7 @@ import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { OwnerSidebar } from '@/components/OwnerSidebar';
 import { formatShortDate, formatTime12h } from '@/utils/datetime';
-import { styles, webDateTimeInputStyle } from './create-class.styles';
+import { styles, webDateTimeInputStyle } from '@/screen-styles/create-class.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

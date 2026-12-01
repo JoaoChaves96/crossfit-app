@@ -11,7 +11,7 @@ import { AuthContext } from "@/context/AuthContext";
 import { GymContext } from "@/context/GymContext";
 import { createApiClient } from "@/utils/api-client";
 import { AppColors } from "@/constants/theme";
-import { styles } from "./dev-bootstrap.styles";
+import { styles } from "@/screen-styles/dev-bootstrap.styles";
 
 // DEV-ONLY: This screen is for local development testing
 if (!__DEV__) {

@@ -13,7 +13,7 @@ jest.mock('@/utils/api-client', () => ({
   createApiClient: () => mockApiClient,
 }));
 
-import { PlansTab } from '@/app/gym-settings/PlansTab';
+import { PlansTab } from '@/components/gym-settings/PlansTab';
 
 const DEFAULT_PROPS = { gymId: 'gym-abc', token: 'test-token', isMobile: false };
 

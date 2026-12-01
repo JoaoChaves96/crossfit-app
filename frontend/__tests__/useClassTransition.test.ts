@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { showConfirm, showError } from '@/utils/alert';
-import { useClassTransition } from '@/app/class-management/useClassTransition';
+import { useClassTransition } from '@/components/class-management/useClassTransition';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
 
 // Mock the api-client module so useClassTransition uses our controllable mock

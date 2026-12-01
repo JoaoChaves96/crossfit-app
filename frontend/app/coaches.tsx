@@ -20,7 +20,8 @@ import { showConfirm, showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
 import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { styles } from './coaches.styles';
+import { NotificationBell } from '@/components/NotificationBell';
+import { styles } from '@/screen-styles/coaches.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -688,12 +689,15 @@ export default function CoachesScreen() {
             </View>
           </View>
           {isMobile ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <NotificationBell />
             <TouchableOpacity
               testID="invite-coach-btn"
               style={styles.createIconBtn}
               onPress={() => setModalVisible(true)}>
               <Icon name="add" size={24} tone={Accent.on} />
             </TouchableOpacity>
+            </View>
           ) : (
             <TouchableOpacity
               testID="invite-coach-btn"

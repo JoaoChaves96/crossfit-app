@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { useClassProgramming } from '@/app/class-management/useClassProgramming';
+import { useClassProgramming } from '@/components/class-management/useClassProgramming';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
 
 const mockApiClient = createMockApiClient();

@@ -34,7 +34,7 @@ import {
   Button,
   SegmentedToggle,
 } from '@/components/cleanink';
-import { styles, desktopStyles } from './my-bookings.styles';
+import { styles, desktopStyles } from '@/screen-styles/my-bookings.styles';
 
 
 // ─── Types ─────────────────────────────────────────────────────────────────────

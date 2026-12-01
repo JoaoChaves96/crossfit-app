@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { styles } from './edit-class.styles';
+import { styles } from '@/screen-styles/edit-class.styles';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
@@ -19,7 +19,7 @@ import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
 import { trimTime } from '@/utils/datetime';
 import { components } from '@/types/api.gen';
-import { ClassState, STATE_LABEL } from './class-management/classStates';
+import { ClassState, STATE_LABEL } from '@/components/class-management/classStates';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

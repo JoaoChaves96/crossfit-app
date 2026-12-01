@@ -5,7 +5,7 @@ import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { createApiClient } from '@/utils/api-client';
 import { Ink } from '@/constants/design';
 import { Text, Icon, Button } from '@/components/cleanink';
-import { styles } from './forgot-password.styles';
+import { styles } from '@/screen-styles/forgot-password.styles';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 

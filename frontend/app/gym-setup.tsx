@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { styles } from './gym-setup.styles';
+import { styles } from '@/screen-styles/gym-setup.styles';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';

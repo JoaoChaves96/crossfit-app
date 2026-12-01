@@ -311,8 +311,8 @@ When building or restyling a screen:
   (Text, Icon, StatusChip, Button/ButtonRow, SegmentedToggle, FilterChips, SelectField)
   before inventing anything new
 - Follow an already-migrated screen as the exemplar for its shape: `schedule-dashboard`
-  for a data-dense owner screen, `class-management/ProgrammingPanel` for an editor,
-  `class-management/BookingsPanel` for a roster list, `gym-settings/*Tab` for a
+  for a data-dense owner screen, `components/class-management/ProgrammingPanel` for an editor,
+  `components/class-management/BookingsPanel` for a roster list, `components/gym-settings/*Tab` for a
   settings tab
 - Verification: `tsc` clean, jest green, and a live screenshot review at desktop
   1280×832 **and** mobile 390×844

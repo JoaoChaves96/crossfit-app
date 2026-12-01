@@ -18,7 +18,7 @@ import { FeedEntry } from '@/components/records/FeedEntry';
 import { EmptyLogbook } from '@/components/records/EmptyLogbook';
 import { LoadError, SkeletonRows } from '@/components/records/RecordsState';
 import { groupFeed, type Category } from '@/utils/personal-records';
-import { styles } from './records.styles';
+import { styles } from '@/screen-styles/records.styles';
 
 type FeedResponse = components['schemas']['FeedResponseDto'];
 type FeedItem = components['schemas']['FeedItemDto'];

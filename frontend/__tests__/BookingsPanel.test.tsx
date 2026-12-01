@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
-import { BookingsPanel } from '@/app/class-management/BookingsPanel';
+import { BookingsPanel } from '@/components/class-management/BookingsPanel';
 import { components } from '@/types/api.gen';
 
 type ClassBookingItem = components['schemas']['ClassBookingItemDto'];

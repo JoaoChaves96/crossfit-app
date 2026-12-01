@@ -5,15 +5,16 @@ import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { NotificationBell } from '@/components/NotificationBell';
 import { OwnerSidebar } from '@/components/OwnerSidebar';
 import { Text, Icon } from '@/components/cleanink';
 import { Ink, Space } from '@/constants/design';
-import { styles } from './gym-settings.styles';
-import { SettingsTabBar, ActiveTab } from './SettingsTabBar';
-import { SpacesTab } from './SpacesTab';
-import { ClassTypesTab } from './ClassTypesTab';
-import { PlansTab } from './PlansTab';
-import { ProfileTab } from './ProfileTab';
+import { styles } from '@/components/gym-settings/gym-settings.styles';
+import { SettingsTabBar, ActiveTab } from '@/components/gym-settings/SettingsTabBar';
+import { SpacesTab } from '@/components/gym-settings/SpacesTab';
+import { ClassTypesTab } from '@/components/gym-settings/ClassTypesTab';
+import { PlansTab } from '@/components/gym-settings/PlansTab';
+import { ProfileTab } from '@/components/gym-settings/ProfileTab';
 
 function PlaceholderTab({ label }: { label: string }) {
   return (
@@ -52,6 +53,11 @@ export default function GymSettings() {
             </TouchableOpacity>
           )}
           <Text size="screen" weight="bold" tone="strong">Gym Settings</Text>
+          {isMobile && (
+            <View style={{ marginLeft: 'auto' }}>
+              <NotificationBell />
+            </View>
+          )}
         </SafeScreen>
 
         <SettingsTabBar activeTab={activeTab} onTabChange={setActiveTab} />

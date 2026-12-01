@@ -14,7 +14,7 @@ import { useNotifications, type Notification, type NotificationType } from '@/ho
 import { Accent, Ink, Space } from '@/constants/design';
 import { SafeScreen } from '@/components/SafeScreen';
 import { Text, Icon, type IconName } from '@/components/cleanink';
-import { styles } from './notifications.styles';
+import { styles } from '@/screen-styles/notifications.styles';
 
 // Type → drawn glyph. The glyph carries what the notification is; the circle is
 // a neutral tonal recess (no color splash) so the crimson stays rationed.

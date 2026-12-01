@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import { ProfileTab } from '@/app/gym-settings/ProfileTab';
+import { ProfileTab } from '@/components/gym-settings/ProfileTab';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────

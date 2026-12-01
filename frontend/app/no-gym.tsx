@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { AuthContext } from '@/context/AuthContext';
 import { Ink } from '@/constants/design';
 import { Text, Icon, Button } from '@/components/cleanink';
-import { styles } from './no-gym.styles';
+import { styles } from '@/screen-styles/no-gym.styles';
 
 export default function NoGymScreen() {
   const router = useRouter();

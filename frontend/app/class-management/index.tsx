@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
@@ -16,13 +16,13 @@ import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
 import { Ink, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { styles } from './class-management.styles';
-import { ClassManagementSidebar } from './ClassManagementSidebar';
-import { ClassHeader, ClassTitleRow, MobileClassInfoCard, ClassActions } from './ClassHeader';
-import { BookingsPanel } from './BookingsPanel';
-import { ResultsPanel } from './ResultsPanel';
-import { ProgrammingPanel } from './ProgrammingPanel';
-import { useClassTransition } from './useClassTransition';
+import { styles } from '@/components/class-management/class-management.styles';
+import { ClassManagementSidebar } from '@/components/class-management/ClassManagementSidebar';
+import { ClassHeader, ClassTitleRow, MobileClassInfoCard, ClassActions } from '@/components/class-management/ClassHeader';
+import { BookingsPanel } from '@/components/class-management/BookingsPanel';
+import { ResultsPanel } from '@/components/class-management/ResultsPanel';
+import { ProgrammingPanel } from '@/components/class-management/ProgrammingPanel';
+import { useClassTransition } from '@/components/class-management/useClassTransition';
 
 type ClassDetail = components['schemas']['ClassScheduleItemDto'];
 type ClassBookingItem = components['schemas']['ClassBookingItemDto'];
@@ -41,7 +41,7 @@ const MOBILE_TABS: { key: MobileTab; label: string }[] = [
 
 export default function ClassManagement() {
   const router = useRouter();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
   const safeTop = useSafeAreaTop();
@@ -155,6 +155,12 @@ export default function ClassManagement() {
     if (!classId || !currentGymId) return;
     router.push(`/edit-class?classId=${classId}&gymId=${currentGymId}` as never);
   }, [router, classId, currentGymId]);
+
+  // Owner screen (owner sidebar, lifecycle and results controls). A coach who lands
+  // here by URL gets their own class page instead.
+  if (user?.role === 'coach') {
+    return <Redirect href={{ pathname: '/coach-class-details', params: { classId } }} />;
+  }
 
   return (
     <View style={styles.root}>

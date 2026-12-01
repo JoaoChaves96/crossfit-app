@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { styles } from './[inviteToken].styles';
+import { styles } from '@/screen-styles/invite.styles';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthContext } from '@/context/AuthContext';
 import { useGym } from '@/hooks/useGym';

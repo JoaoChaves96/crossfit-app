@@ -11,7 +11,7 @@ import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { ApiError, createApiClient } from '@/utils/api-client';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
-import { styles } from './register.styles';
+import { styles } from '@/screen-styles/register.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

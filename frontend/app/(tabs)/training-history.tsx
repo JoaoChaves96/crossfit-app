@@ -26,7 +26,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
 import { Text, Icon, StatusChip } from '@/components/cleanink';
-import { styles, desktopStyles } from './training-history.styles';
+import { styles, desktopStyles } from '@/screen-styles/training-history.styles';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type TrainingHistoryItem = components['schemas']['TrainingHistoryItemDto'];

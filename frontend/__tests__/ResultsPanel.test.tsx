@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react-native';
-import { ResultsPanel } from '@/app/class-management/ResultsPanel';
+import { ResultsPanel } from '@/components/class-management/ResultsPanel';
 import { components } from '@/types/api.gen';
 
 type ClassResultItem = components['schemas']['ClassResultItemDto'];

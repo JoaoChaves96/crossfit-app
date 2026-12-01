@@ -13,7 +13,7 @@ import { routeForRole } from '@/utils/routeForRole';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
 import type { components } from '@/types/api.gen';
-import { styles } from './[token].styles';
+import { styles } from '@/screen-styles/reset-password.styles';
 
 // ─── Generated API types ──────────────────────────────────────────────────────
 

@@ -37,9 +37,9 @@ Copy the shape of a screen already on Clean Ink rather than deriving a new one:
 | Building… | Follow |
 |---|---|
 | Data-dense owner screen | `app/schedule-dashboard.tsx` |
-| An editor with a save | `app/class-management/ProgrammingPanel.tsx` |
-| A roster / list of people | `app/class-management/BookingsPanel.tsx` |
-| A settings tab | `app/gym-settings/SpacesTab.tsx`, `ClassTypesTab.tsx` |
+| An editor with a save | `components/class-management/ProgrammingPanel.tsx` |
+| A roster / list of people | `components/class-management/BookingsPanel.tsx` |
+| A settings tab | `components/gym-settings/SpacesTab.tsx`, `ClassTypesTab.tsx` |
 | A nav shell | `components/OwnerSidebar.tsx`, `components/CoachSidebar.tsx` |
 | Safe-area wrapping | `components/SafeScreen.tsx` |
 
@@ -91,7 +91,7 @@ render a locked notice. `disabled` implies a temporary lock and misleads the use
 Gate on **lifecycle state, not a date comparison**. `class-lifecycle.scheduler.ts`
 advances class states every minute, so state matches the server exactly while a
 client-side date check drifts from it. The shared predicates live in
-`app/class-management/classStates.ts` (`STATE_LABEL`, `STATE_CHIP_TONE`,
+`components/class-management/classStates.ts` (`STATE_LABEL`, `STATE_CHIP_TONE`,
 `isProgrammingEditable`) — import them, don't redefine them.
 
 ---

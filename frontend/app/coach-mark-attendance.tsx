@@ -15,8 +15,8 @@ import { Text, Icon, StatusChip, Button } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
 import { ApiError, createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { STATE_LABEL, STATE_CHIP_TONE, type ClassState } from './class-management/classStates';
-import { styles, mobileStyles } from './coach-mark-attendance.styles';
+import { STATE_LABEL, STATE_CHIP_TONE, type ClassState } from '@/components/class-management/classStates';
+import { styles, mobileStyles } from '@/screen-styles/coach-mark-attendance.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

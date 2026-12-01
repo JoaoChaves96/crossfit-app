@@ -13,7 +13,7 @@ import { createApiClient, ApiError } from '@/utils/api-client';
 import { routeForRole } from '@/utils/routeForRole';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
-import { styles } from './login.styles';
+import { styles } from '@/screen-styles/login.styles';
 
 // ─── Local type for login response (not in Swagger schema) ────────────────────
 

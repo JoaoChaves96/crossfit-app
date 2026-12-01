@@ -22,7 +22,7 @@ import {
   formatResult,
   type Movement,
 } from '@/utils/personal-records';
-import { styles } from './movements.styles';
+import { styles } from '@/screen-styles/movements.styles';
 
 type PersonalRecord = components['schemas']['PersonalRecordDto'];
 type ListMovementsResponse = components['schemas']['ListMovementsResponseDto'];

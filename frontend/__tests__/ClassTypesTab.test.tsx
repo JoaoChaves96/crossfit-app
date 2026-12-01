@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
-import { ClassTypesTab } from '@/app/gym-settings/ClassTypesTab';
+import { ClassTypesTab } from '@/components/gym-settings/ClassTypesTab';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────

@@ -48,7 +48,7 @@ import {
   SegmentedToggle,
   FilterChips,
 } from '@/components/cleanink';
-import { styles, desktopStyles } from './schedule.styles';
+import { styles, desktopStyles } from '@/screen-styles/schedule.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type ClassScheduleItem = components['schemas']['ClassScheduleItemDto'];

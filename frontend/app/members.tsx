@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { styles } from './members.styles';
+import { styles } from '@/screen-styles/members.styles';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
@@ -18,6 +18,7 @@ import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { NotificationBell } from '@/components/NotificationBell';
 import { MemberDetailsPanel } from '@/components/MemberDetailsPanel';
 import { membershipChipProps } from '@/utils/membership-chip';
 
@@ -293,6 +294,7 @@ export default function MembersScreen() {
               /invites, closing the gap where an owner on this screen had no
               route to adding someone.
             */}
+            {isMobile && <NotificationBell />}
             <TouchableOpacity
               testID="members-invite-btn"
               accessibilityLabel="Invite member"
