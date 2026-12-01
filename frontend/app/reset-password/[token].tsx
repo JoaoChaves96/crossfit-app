@@ -96,9 +96,9 @@ export default function ResetPasswordScreen() {
       // carries the gym in its claims, and a reset is not a place to change gyms.
       routeForRole(router, getRoleFromToken(response.accessToken));
     } catch (err) {
-      // The backend's 400 is the single message covering unknown, expired and
-      // already-used alike — it is the right thing to show, so pass it through.
-      if (err instanceof ApiError && err.status === 400) {
+      // The backend's 400 covers unknown, expired and already-used alike, and the
+      // api-client words network failure, 429 and 5xx — pass any ApiError through.
+      if (err instanceof ApiError) {
         setError(err.message);
       } else {
         setError('Something went wrong. Please try again.');

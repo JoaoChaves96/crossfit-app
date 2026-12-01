@@ -58,7 +58,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="my-bookings"
         options={{
-          title: 'My Bookings',
+          title: 'Bookings',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="checkmark.circle.fill" color={color} />,
           tabBarButtonTestID: 'tab-my-bookings',
         }}

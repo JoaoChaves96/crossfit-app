@@ -102,7 +102,10 @@ export default function InviteAcceptanceScreen() {
       if (err instanceof ApiError && err.status === 404) {
         setState({ phase: 'error-fetch', message: 'Invite not found.' });
       } else {
-        setState({ phase: 'error-fetch', message: 'Something went wrong. Please try again.' });
+        setState({
+          phase: 'error-fetch',
+          message: err instanceof ApiError ? err.message : 'Something went wrong. Please try again.',
+        });
       }
     }
   }, [inviteToken]);
@@ -175,6 +178,7 @@ export default function InviteAcceptanceScreen() {
         if (err.status === 400) message = 'This invite is no longer valid.';
         else if (err.status === 409) message = 'You are already a member of this gym.';
         else if (err.status === 404) message = 'Invite not found.';
+        else message = err.message;
       }
       setState({ phase: 'error-accept', message, invite });
     }
