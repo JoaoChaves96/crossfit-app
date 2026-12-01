@@ -48,7 +48,12 @@ export default function LoginScreen() {
   }, [auth, router]);
 
   async function handleSubmit() {
-    if (!auth || !gym) return;
+    if (!auth || !gym || isLoading) return;
+
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.');
+      return;
+    }
 
     setError(null);
     setIsLoading(true);
@@ -75,6 +80,9 @@ export default function LoginScreen() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError('Wrong email or password. Please try again.');
+      } else if (err instanceof ApiError) {
+        // The api-client already maps network failure, 429 and 5xx to user copy.
+        setError(err.message);
       } else {
         setError('Something went wrong. Please try again.');
       }
@@ -141,6 +149,8 @@ export default function LoginScreen() {
             editable={!isLoading}
             onFocus={kb.onInputFocus}
             onBlur={kb.onInputBlur}
+            returnKeyType="done"
+            onSubmitEditing={handleSubmit}
           />
 
           {/* Inline error */}

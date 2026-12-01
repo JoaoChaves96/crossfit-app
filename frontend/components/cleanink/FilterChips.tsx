@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { Accent, Ink, Ground, Line, Radius, Space } from '@/constants/design';
 
@@ -14,6 +14,8 @@ interface FilterChipsProps {
   onChange: (value: string) => void;
   testIDPrefix?: string;
   contentStyle?: object;
+  /** Wrap onto several lines instead of scrolling; for short fixed sets that must all show. */
+  wrap?: boolean;
 }
 
 export function FilterChips({
@@ -22,32 +24,39 @@ export function FilterChips({
   onChange,
   testIDPrefix,
   contentStyle,
+  wrap,
 }: FilterChipsProps) {
+  const chips = options.map((opt) => {
+    const isActive = opt === active;
+    return (
+      <Pressable
+        key={opt}
+        testID={testIDPrefix ? `${testIDPrefix}-${opt}` : undefined}
+        onPress={() => onChange(opt)}
+        style={[styles.chip, isActive ? styles.chipActive : styles.chipIdle]}
+      >
+        <Text
+          size="meta"
+          weight="semibold"
+          tone={isActive ? Accent.on : Ink.muted}
+        >
+          {opt}
+        </Text>
+      </Pressable>
+    );
+  });
+
+  if (wrap) {
+    return <View style={[styles.row, styles.wrap, contentStyle]}>{chips}</View>;
+  }
+
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={[styles.row, contentStyle]}
     >
-      {options.map((opt) => {
-        const isActive = opt === active;
-        return (
-          <Pressable
-            key={opt}
-            testID={testIDPrefix ? `${testIDPrefix}-${opt}` : undefined}
-            onPress={() => onChange(opt)}
-            style={[styles.chip, isActive ? styles.chipActive : styles.chipIdle]}
-          >
-            <Text
-              size="meta"
-              weight="semibold"
-              tone={isActive ? Accent.on : Ink.muted}
-            >
-              {opt}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {chips}
     </ScrollView>
   );
 }
@@ -58,6 +67,7 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     paddingRight: Space.lg,
   },
+  wrap: { flexWrap: 'wrap', paddingRight: 0 },
   chip: {
     paddingHorizontal: Space.md + 2,
     paddingVertical: Space.sm - 1,

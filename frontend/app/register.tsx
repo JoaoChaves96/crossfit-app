@@ -42,6 +42,11 @@ export default function RegisterScreen() {
   const kb = useKeyboardAwareScroll();
 
   const handleRegister = async () => {
+    if (isLoading) return;
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Enter your name, email and password.');
+      return;
+    }
     setError(null);
     setIsLoading(true);
 
@@ -66,6 +71,8 @@ export default function RegisterScreen() {
         setError('An account with this email already exists.');
       } else if (status === 400) {
         setError('Please check your details and try again.');
+      } else if (err instanceof ApiError) {
+        setError(err.message);
       } else {
         setError('Something went wrong. Please try again.');
       }

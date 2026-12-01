@@ -15,7 +15,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { CoachSidebar } from '@/components/CoachSidebar';
 import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
-import { Accent, Ground, Ink, Line, Space } from '@/constants/design';
+import { Accent, Ground, Ink, Line, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { formatDayMonth, formatTimeRange } from '@/utils/datetime';
@@ -123,6 +123,7 @@ export default function CoachClassDetailsScreen() {
   const kb = useKeyboardAwareScroll();
 
   // Existing programming fetch state
+  const [classLoadError, setClassLoadError] = useState<string | null>(null);
   const [isProgrammingLoading, setIsProgrammingLoading] = useState(true);
   const [existingProgramming, setExistingProgramming] = useState<GetClassProgrammingResponse | null>(null);
 
@@ -151,8 +152,12 @@ export default function CoachClassDetailsScreen() {
           setContent(data.content);
         }
       })
-      .catch(() => {
-        // Non-fatal: leave form empty on fetch failure
+      .catch((err: { status?: number; message?: string }) => {
+        // A missing or forbidden class must not render a live page of "—" and
+        // enabled actions; any other failure is non-fatal (form stays empty).
+        if (err.status === 404 || err.status === 403) {
+          setClassLoadError(err.message ?? 'We could not find what you were looking for.');
+        }
       })
       .finally(() => {
         setIsProgrammingLoading(false);
@@ -221,6 +226,19 @@ export default function CoachClassDetailsScreen() {
       },
     });
   };
+
+  if (classLoadError) {
+    return (
+      <SafeScreen>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Space.md, padding: Space.lg }}>
+          <Text testID="coach-class-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>
+            {classLoadError}
+          </Text>
+          <Button variant="quiet" label="Go Back" onPress={() => router.back()} />
+        </View>
+      </SafeScreen>
+    );
+  }
 
   const headerTitle = scheduledDate && scheduledTime
     ? formatHeaderTitle(scheduledDate, scheduledTime)

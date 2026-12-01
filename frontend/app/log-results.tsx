@@ -353,6 +353,7 @@ export default function LogResultsScreen() {
           <View style={styles.fieldGroup}>
             <FieldLabel>METRIC TYPE</FieldLabel>
             <FilterChips
+              wrap
               options={METRIC_TYPE_OPTIONS}
               active={METRIC_LABELS[metricType]}
               onChange={(label) => setMetricType(METRIC_TYPE_BY_LABEL[label])}

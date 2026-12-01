@@ -18,6 +18,12 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  // Athlete tab bar (app/(tabs)/_layout.tsx); an unmapped name renders a 0x0 glyph.
+  calendar: 'calendar-today',
+  'checkmark.circle.fill': 'check-circle',
+  'clock.fill': 'history',
+  'trophy.fill': 'emoji-events',
+  'person.fill': 'person',
 } as IconMapping;
 
 /**

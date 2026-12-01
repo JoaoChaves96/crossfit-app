@@ -13,7 +13,9 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   // Base bar content height; the home-indicator inset (0 in Chrome, non-zero on
   // device) is added on top so the Hanken label never gets clipped on web.
-  const barContentHeight = 56;
+  // RN-web is border-box, so the 6px top and bottom padding below come out of this;
+  // 68 leaves the 56px the icon + label need.
+  const barContentHeight = 68;
 
   return (
     <Tabs
