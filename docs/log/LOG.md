@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-01
 
+- **Routes only in `app/`.** 30 style files to `screen-styles/`, the `class-management` and `gym-settings` helpers to `components/`; bell on owner Members, Invites, Coaches, Gym Settings (mobile); a coach at `/class-management` is sent to `coach-class-details`. The hidden `(tabs)/schedule` under login stays: `anchor: '(tabs)'` is what makes Back work after a deep link. `43c71e4`.
+
 - **Console noise, cheap half.** Profile no longer fires `GET /api/me` before the token (a 401 on every load); the `members` <-> `MemberDetailsPanel` require cycle is gone. Left open: ~50 style/helper files inside `app/` (phantom routes), the hidden `(tabs)/schedule` behind login (`anchor`), the SVG responder-props warning. `81e0595`.
 
 - **Coach class details loads the class.** Reload or deep link of `coach-class-details` now fetches `GET /classes/:id` instead of relying on route params; the form waits for the real state, 404/403 show the error state. `e880bc6`.
