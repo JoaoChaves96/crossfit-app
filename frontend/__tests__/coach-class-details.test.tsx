@@ -66,6 +66,17 @@ const GYM_CONTEXT = {
   switchGym: jest.fn(),
 };
 
+const CLASS_DETAIL = {
+  id: CLASS_ID,
+  classTypeName: 'CrossFit',
+  scheduledDate: '2026-05-06',
+  scheduledTime: '07:00',
+  duration: 60,
+  spaceName: 'Main Floor',
+  capacity: 20,
+  bookedCount: 10,
+};
+
 function buildParams(state = 'published') {
   return {
     classId: CLASS_ID,
@@ -93,8 +104,12 @@ function confirmButton(): AlertButton {
 
 async function renderScreen(state = 'published') {
   const mockApi = createMockApiClient();
-  // Programming fetch on mount — nothing programmed yet.
-  mockApi.get.mockResolvedValue({ content: null, loggable: false, lastUpdatedAt: null });
+  // Mount-time fetches: the class detail, and the programming (nothing yet).
+  mockApi.get.mockImplementation(async (url: string) =>
+    url.endsWith('/programming')
+      ? { content: null, loggable: false, lastUpdatedAt: null }
+      : { ...CLASS_DETAIL, state },
+  );
   mockApi.post.mockResolvedValue({});
   (createApiClient as jest.Mock).mockReturnValue(mockApi);
   (useLocalSearchParams as jest.Mock).mockReturnValue(buildParams(state));
@@ -193,5 +208,49 @@ describe('CoachClassDetailsScreen — lifecycle transition', () => {
 
     expect(showConfirm).not.toHaveBeenCalled();
     expect(screen.getByText('Archived')).toBeTruthy();
+  });
+});
+
+describe('CoachClassDetailsScreen — loading the class itself', () => {
+  it('fills the page from the API when opened without route params (reload, deep link)', async () => {
+    const mockApi = createMockApiClient();
+    mockApi.get.mockImplementation(async (url: string) =>
+      url.endsWith('/programming')
+        ? { content: null, loggable: false, lastUpdatedAt: null }
+        : { ...CLASS_DETAIL, state: 'published' },
+    );
+    (createApiClient as jest.Mock).mockReturnValue(mockApi);
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ classId: CLASS_ID });
+
+    render(
+      <AuthContext.Provider value={AUTH_CONTEXT}>
+        <GymContext.Provider value={GYM_CONTEXT}>
+          <CoachClassDetailsScreen />
+        </GymContext.Provider>
+      </AuthContext.Provider>
+    );
+    await act(async () => {});
+
+    expect(mockApi.get).toHaveBeenCalledWith(`/api/gyms/${GYM_ID}/classes/${CLASS_ID}`);
+    expect(screen.getAllByText('Main Floor').length).toBeGreaterThan(0);
+  });
+
+  it('shows the error state, not an editable page, when the class is gone', async () => {
+    const mockApi = createMockApiClient();
+    mockApi.get.mockRejectedValue({ status: 404, message: 'Class not found' });
+    (createApiClient as jest.Mock).mockReturnValue(mockApi);
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ classId: CLASS_ID });
+
+    render(
+      <AuthContext.Provider value={AUTH_CONTEXT}>
+        <GymContext.Provider value={GYM_CONTEXT}>
+          <CoachClassDetailsScreen />
+        </GymContext.Provider>
+      </AuthContext.Provider>
+    );
+    await act(async () => {});
+
+    expect(screen.getByTestId('coach-class-error')).toBeTruthy();
+    expect(screen.queryByTestId('class-transition-btn')).toBeNull();
   });
 });

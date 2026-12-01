@@ -33,6 +33,7 @@ import { styles, mobileStyles } from './coach-class-details.styles';
 
 type AddOrEditProgrammingResponse = components['schemas']['AddOrEditProgrammingResponseDto'];
 type GetClassProgrammingResponse = components['schemas']['GetClassProgrammingResponseDto'];
+type ClassDetail = components['schemas']['ClassScheduleItemDto'];
 
 /** Minimum visible height of the auto-growing programming input, in px. */
 const PROGRAMMING_INPUT_MIN_HEIGHT = 140;
@@ -90,25 +91,26 @@ export default function CoachClassDetailsScreen() {
     state: ClassState;
   }>();
 
-  const {
-    classId,
-    classTypeName,
-    scheduledDate,
-    scheduledTime,
-    duration,
-    spaceName,
-    capacity,
-    bookedCount,
-    state,
-  } = params;
+  const { classId, state } = params;
 
-  const capacityNum = capacity ? parseInt(capacity, 10) : 0;
-  const bookedCountNum = bookedCount ? parseInt(bookedCount, 10) : 0;
+  // The route params are a snapshot that lets the screen paint at once; the
+  // fetched detail replaces them, so a reload or a deep link (no params) works.
+  const [detail, setDetail] = useState<ClassDetail | null>(null);
+  const classTypeName = detail?.classTypeName ?? params.classTypeName;
+  const scheduledDate = detail?.scheduledDate ?? params.scheduledDate;
+  const scheduledTime = detail?.scheduledTime ?? params.scheduledTime;
+  const spaceName = detail?.spaceName ?? params.spaceName;
+  const duration = detail ? String(detail.duration) : params.duration;
+  const capacityNum = detail?.capacity ?? (params.capacity ? parseInt(params.capacity, 10) : 0);
+  const bookedCountNum = detail?.bookedCount ?? (params.bookedCount ? parseInt(params.bookedCount, 10) : 0);
 
   // The route param is a snapshot taken when the coach opened the class; a
   // transition performed here advances it, which also re-locks the programming
   // form below without needing a re-navigation.
   const [classState, setClassState] = useState<ClassState>(state ?? 'published');
+  // A deep link has no `state` param, so 'published' above is a placeholder that
+  // would unlock editing; hold the form until the fetched state replaces it.
+  const [isDetailLoading, setIsDetailLoading] = useState(!state);
   const canEditProgramming = isProgrammingEditable(classState);
 
   // Programming form state — a single `content` string, held verbatim
@@ -136,6 +138,27 @@ export default function CoachClassDetailsScreen() {
 
   useEffect(() => {
     if (!token || !currentGymId || !classId) {
+      setIsDetailLoading(false);
+      return;
+    }
+    createApiClient({ token })
+      .get<ClassDetail>(`/api/gyms/${currentGymId}/classes/${classId}`)
+      .then((data) => {
+        setDetail(data);
+        setClassState(data.state);
+      })
+      .catch((err: { status?: number; message?: string }) => {
+        // A missing or forbidden class must not render a live page of "—" and
+        // enabled actions. Any other failure keeps the route-param snapshot.
+        if (err.status === 404 || err.status === 403) {
+          setClassLoadError(err.message ?? 'We could not find what you were looking for.');
+        }
+      })
+      .finally(() => setIsDetailLoading(false));
+  }, [token, currentGymId, classId]);
+
+  useEffect(() => {
+    if (!token || !currentGymId || !classId) {
       setIsProgrammingLoading(false);
       return;
     }
@@ -152,12 +175,9 @@ export default function CoachClassDetailsScreen() {
           setContent(data.content);
         }
       })
-      .catch((err: { status?: number; message?: string }) => {
-        // A missing or forbidden class must not render a live page of "—" and
-        // enabled actions; any other failure is non-fatal (form stays empty).
-        if (err.status === 404 || err.status === 403) {
-          setClassLoadError(err.message ?? 'We could not find what you were looking for.');
-        }
+      .catch(() => {
+        // Non-fatal: the form stays empty. A missing class is handled by the
+        // class-detail fetch above.
       })
       .finally(() => {
         setIsProgrammingLoading(false);
@@ -290,7 +310,7 @@ export default function CoachClassDetailsScreen() {
 
   const programmingBody = (s: typeof styles | typeof mobileStyles) => (
     <>
-      {isProgrammingLoading ? (
+      {isProgrammingLoading || isDetailLoading ? (
         <View style={s.progFeedback}>
           <ActivityIndicator size="small" color={Ink.muted} />
         </View>
