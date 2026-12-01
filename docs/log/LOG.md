@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-01
 
+- **Coach class details loads the class.** Reload or deep link of `coach-class-details` now fetches `GET /classes/:id` instead of relying on route params; the form waits for the real state, 404/403 show the error state. `e880bc6`.
+
 - **Mobile polish.** Tab label "Bookings", short Gym Settings tab labels on phones, a branded not-found page, real error copy on reset-password and invite. Coach attendance default (Present on mobile only) left open as a product call. `de8e0fc`.
 
 - **Nav gaps, part 1.** Owners and coaches get a Profile item (opens /profile, change password and notification settings); owner schedule and coach classes mobile headers get the bell. Coach sidebar on `/class-management` and bell on other staff screens still open. `5e323b0`.
