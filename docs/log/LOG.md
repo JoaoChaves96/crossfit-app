@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-01
+
+- **Mobile sweep, group 1.** Tab bar icons and label clipping, login/register show the real error and Enter submits, coach class page shows an error for a missing class, log-results chips wrap. Other findings are on Trello (Backlog). `4e573f3`.
+
 ## 2026-11-30
 
 - **Records trend chart.** The workout page (`record-detail`) draws a line of estimated 1RM (lifts) or score (benchmarks) over time, with 3M / 6M / 1Y / All chips; tap a point for its date and score. Faster times plot higher, scaled results are hollow dots, the PR is ringed (crimson would be a second accent beside the page's button). Frontend only; adds `react-native-svg`; spec `docs/log/specs/2026-11-30-records-trend-chart-design.md`.
