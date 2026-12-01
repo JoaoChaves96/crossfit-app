@@ -154,10 +154,15 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:3000
 If running on a different backend URL, update this.
 
 `.env.local` is gitignored and **overrides** an `EXPO_PUBLIC_API_BASE_URL` you pass on the
-command line. A stale value, such as an old LAN IP, makes the browser's login fail with
-"Something went wrong" (the console shows a CORS error against that address). Point it at
-`http://localhost:<backend port>`, or delete it and pass the variable instead. Note that
-port 3000 may be taken by another service on your machine.
+command line (even `EXPO_NO_DOTENV` does not help). A stale value, such as an old LAN IP, or a
+port another service owns, makes the browser's login fail with "Could not reach the server"
+(the console shows a CORS error against that address). Point it at
+`http://localhost:<backend port>`, or delete it and pass the variable instead.
+
+**Port 3000 may not be yours.** Check with `lsof -iTCP:3000 -sTCP:LISTEN -nP`; a Grafana
+container there answers without CORS headers and looks like a dead API. Set `PORT=3100` in
+`backend/.env` and the same port in `frontend/.env.local`; the backend reads `PORT`, and
+`API_URL=http://localhost:3100 scripts/dev-token.sh <email>` follows it.
 
 ### 2. Start the Expo development server
 
@@ -371,7 +376,8 @@ docker-compose up -d postgres
 
 ### Frontend can't reach backend
 - Verify backend is running: `curl http://localhost:3000/health`
-- Check `frontend/.env.local` has `EXPO_PUBLIC_API_BASE_URL=http://localhost:3000`
+- Check `frontend/.env.local` has `EXPO_PUBLIC_API_BASE_URL=http://localhost:<backend port>`, and that nothing else owns that port (`lsof -iTCP:<port> -sTCP:LISTEN -nP`)
+- Metro keeps serving a stale bundle after a `.env.local` or some file edits: restart with `npx expo start --web --clear`
 - If on mobile/simulator, use correct IP (not `localhost`): check Expo output for local IP
 
 ### Schema/entity errors
