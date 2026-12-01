@@ -36,7 +36,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Social login.** A `socialLoginId` column exists on users; there is no flow.
 - **Personal records, beyond v1:** favourites, sort, export, a coach or owner view (needs a visibility decision first), and the wider catalogue (Notables, Games, gymnastics, monostructural).
 - **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
-- **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`; none is built, and there is no admin actor in MVP. The operator suspends a gym with `scripts/gym-status.sh` (see `docs/DECISIONS.md`). A suspended gym's users get the generic 403 copy on a blocked write; there is no suspended banner.
+- **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`; none is built, and there is no admin actor in MVP. The operator suspends a gym with `scripts/gym-status.sh` (see `docs/DECISIONS.md`). Every role sees a "This gym is suspended" bar (`GymSuspendedBanner`, fed by `status` on `GET /api/me/gyms`); a blocked write still shows the generic 403 copy.
 - **Recurring series management** (edit or cancel a series, "this and following"): deferred until an owner asks.
 
 ## Open

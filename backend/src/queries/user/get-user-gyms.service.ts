@@ -49,13 +49,14 @@ export class GetUserGymsService {
     }
 
     const gyms = await this.gymRepository.find({ where: { id: In(gymIds) } });
-    const nameById = new Map(gyms.map((gym) => [gym.id, gym.name]));
+    const gymById = new Map(gyms.map((gym) => [gym.id, gym]));
 
     return {
       gyms: gymIds.map((gymId) => ({
         gymId,
-        gymName: nameById.get(gymId) ?? '',
+        gymName: gymById.get(gymId)?.name ?? '',
         role: roleByGymId.get(gymId)!,
+        status: gymById.get(gymId)?.status ?? 'active',
       })),
     };
   }

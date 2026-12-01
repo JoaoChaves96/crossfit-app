@@ -17,8 +17,8 @@ describe('GetUserGymsService', () => {
     staffFind = jest.fn().mockResolvedValue([]);
     membershipFind = jest.fn().mockResolvedValue([]);
     gymFind = jest.fn().mockResolvedValue([
-      { id: 'gym-a', name: 'Box A' },
-      { id: 'gym-b', name: 'Box B' },
+      { id: 'gym-a', name: 'Box A', status: 'active' },
+      { id: 'gym-b', name: 'Box B', status: 'suspended' },
     ]);
 
     const module: TestingModule = await Test.createTestingModule({
@@ -40,8 +40,8 @@ describe('GetUserGymsService', () => {
     const result = await service.getGyms(USER_ID);
 
     expect(result.gyms).toEqual([
-      { gymId: 'gym-a', gymName: 'Box A', role: 'coach' },
-      { gymId: 'gym-b', gymName: 'Box B', role: 'athlete' },
+      { gymId: 'gym-a', gymName: 'Box A', role: 'coach', status: 'active' },
+      { gymId: 'gym-b', gymName: 'Box B', role: 'athlete', status: 'suspended' },
     ]);
   });
 
@@ -51,7 +51,9 @@ describe('GetUserGymsService', () => {
 
     const result = await service.getGyms(USER_ID);
 
-    expect(result.gyms).toEqual([{ gymId: 'gym-a', gymName: 'Box A', role: 'owner' }]);
+    expect(result.gyms).toEqual([
+      { gymId: 'gym-a', gymName: 'Box A', role: 'owner', status: 'active' },
+    ]);
   });
 
   it('returns an empty list for a user with no gym', async () => {

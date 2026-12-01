@@ -2757,6 +2757,12 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "coach" | "athlete";
+            /**
+             * @description Lifecycle status of the gym. Anything but active is a read-only freeze (see Gym Suspension Is A Read-Only Freeze).
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "pending_approval" | "suspended";
         };
         GetUserGymsResponseDto: {
             /** @description Every gym the caller is actively attached to, staff first. More than one entry means the gym switcher applies. */

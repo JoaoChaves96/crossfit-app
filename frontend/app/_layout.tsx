@@ -3,6 +3,7 @@ import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useContext, useEffect } from 'react';
+import { View } from 'react-native';
 import { useFonts } from 'expo-font';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -11,6 +12,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AuthContext, AuthProvider } from '@/context/AuthContext';
 import { GymProvider } from '@/context/GymContext';
 import { NotificationsProvider } from '@/context/NotificationsContext';
+import { GymSuspendedBanner } from '@/components/GymSuspendedBanner';
 
 const DEV_BOOTSTRAP_ROUTE = '/dev-bootstrap';
 
@@ -84,6 +86,8 @@ export default function RootLayout() {
           <NotificationsProvider>
           <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <NavigationGuard />
+          <View style={{ flex: 1 }}>
+          <GymSuspendedBanner />
           <Stack>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -130,6 +134,7 @@ export default function RootLayout() {
               />
             )}
           </Stack>
+          </View>
           <StatusBar style="auto" />
           </ThemeProvider>
           </NotificationsProvider>

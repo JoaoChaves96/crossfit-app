@@ -13,6 +13,14 @@ export class UserGymDto {
     example: 'coach',
   })
   role: 'owner' | 'coach' | 'athlete';
+
+  @ApiProperty({
+    description:
+      'Lifecycle status of the gym. Anything but active is a read-only freeze (see Gym Suspension Is A Read-Only Freeze).',
+    enum: ['active', 'pending_approval', 'suspended'],
+    example: 'active',
+  })
+  status: 'active' | 'pending_approval' | 'suspended';
 }
 
 export class GetUserGymsResponseDto {
