@@ -12,13 +12,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { Text, Icon, StatusChip, type ChipTone } from '@/components/cleanink';
+import { Text, Icon, StatusChip } from '@/components/cleanink';
 import { Accent, Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
 import { MemberDetailsPanel } from '@/components/MemberDetailsPanel';
+import { membershipChipProps } from '@/utils/membership-chip';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -42,21 +43,6 @@ function formatJoinedDate(isoDate: string): string {
     day: 'numeric',
     year: 'numeric',
   });
-}
-
-type MembershipStatus = GymMember['membershipStatus'];
-
-const MEMBERSHIP_CHIP: Record<MembershipStatus, { tone: ChipTone; label: string }> = {
-  // No amber token exists in Clean Ink, so 'expiring' shares 'neutral' with
-  // 'inactive'. Status.open green stays reserved for genuinely open status.
-  active: { tone: 'open', label: 'Active' },
-  expiring: { tone: 'neutral', label: 'Expiring' },
-  expired: { tone: 'danger', label: 'Expired' },
-  inactive: { tone: 'neutral', label: 'Suspended' },
-};
-
-export function membershipChipProps(status: MembershipStatus) {
-  return MEMBERSHIP_CHIP[status] ?? MEMBERSHIP_CHIP.expired;
 }
 
 // Deliberately does NOT delegate to formatJoinedDate. expiresAt marks the

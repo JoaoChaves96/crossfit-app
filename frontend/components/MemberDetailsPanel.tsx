@@ -23,7 +23,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
-import { membershipChipProps } from '@/app/members';
+import { membershipChipProps } from '@/utils/membership-chip';
 import type { components } from '@/types/api.gen';
 import { styles } from './MemberDetailsPanel.styles';
 

@@ -96,6 +96,8 @@ export default function ProfileScreen() {
   });
 
   const fetchProfile = useCallback(async () => {
+    // The token lands a render after mount; fetching before it does is a 401.
+    if (!token) return;
     setScreenState({ status: 'loading' });
     try {
       const client = createApiClient({ token });
