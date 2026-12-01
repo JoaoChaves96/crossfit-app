@@ -31,6 +31,7 @@ export const OWNER_NAV_ITEMS: OwnerNavItem[] = [
   { label: 'Plans', key: 'plans', enabled: false, icon: 'plans' },
   { label: 'Invites', key: 'invites', enabled: true, route: '/invites', icon: 'invites' },
   { label: 'Settings', key: 'settings', enabled: true, route: '/gym-settings', icon: 'settings' },
+  { label: 'Profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
 ];
 
 interface OwnerSidebarProps {

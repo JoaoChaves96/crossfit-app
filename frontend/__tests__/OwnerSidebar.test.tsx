@@ -28,6 +28,7 @@ describe('OwnerSidebar', () => {
         'plans',
         'invites',
         'settings',
+        'profile',
       ]);
     });
 

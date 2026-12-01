@@ -11,6 +11,7 @@ import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { GymMenu } from '@/components/GymMenu';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Text, Icon, StatusChip, Button, SegmentedToggle } from '@/components/cleanink';
 import { Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
@@ -341,6 +342,9 @@ export default function CoachClassesScreen() {
               <Icon name="menu" size={24} tone="strong" />
             </TouchableOpacity>
             <GymMenu />
+            <View style={{ marginLeft: 'auto' }}>
+              <NotificationBell />
+            </View>
           </View>
         )}
 

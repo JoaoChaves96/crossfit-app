@@ -15,9 +15,8 @@ import { styles } from './OwnerSidebar.styles';
 // screen carried its own version of.
 //
 // The item set is deliberately just My Classes + Profile — the coach role's
-// scope in `designs/coach-screens.pen` (frame eT7ZY). Profile has no coach
-// destination yet, so it renders as a faint deferred item exactly like the
-// owner shell's Dashboard/Classes.
+// scope in `designs/coach-screens.pen` (frame eT7ZY). Profile reuses the shared
+// /profile screen (change password, notification settings).
 
 export interface CoachNavItem {
   label: string;
@@ -29,7 +28,7 @@ export interface CoachNavItem {
 
 export const COACH_NAV_ITEMS: CoachNavItem[] = [
   { label: 'My Classes', key: 'classes', enabled: true, route: '/coach-classes', icon: 'classes' },
-  { label: 'Profile', key: 'profile', enabled: false, icon: 'coach' },
+  { label: 'Profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
 ];
 
 interface CoachSidebarProps {

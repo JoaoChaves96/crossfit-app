@@ -18,6 +18,7 @@ import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { NotificationBell } from '@/components/NotificationBell';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -432,12 +433,15 @@ export default function ScheduleDashboard() {
             {!isMobile && <Text size="meta" tone="muted">Manage your weekly class schedule</Text>}
           </View>
           {isMobile ? (
-            <TouchableOpacity
-              testID="create-class-btn"
-              style={styles.createIconBtn}
-              onPress={() => router.push('/create-class' as never)}>
-              <Icon name="add" size={26} tone={Accent.base} />
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <NotificationBell />
+              <TouchableOpacity
+                testID="create-class-btn"
+                style={styles.createIconBtn}
+                onPress={() => router.push('/create-class' as never)}>
+                <Icon name="add" size={26} tone={Accent.base} />
+              </TouchableOpacity>
+            </View>
           ) : (
             <TouchableOpacity
               testID="create-class-btn"
