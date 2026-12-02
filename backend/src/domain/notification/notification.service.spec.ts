@@ -50,6 +50,38 @@ describe('NotificationService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('createNotifications', () => {
+    it('creates one unread row per param with a fresh id each, in one save', async () => {
+      const base = {
+        gymId: 'gym-1',
+        type: 'announcement' as const,
+        title: 'Box',
+        body: 'Benches are out on Friday',
+      };
+      notificationRepo.save.mockImplementation(async (rows) => rows);
+
+      const result = await service.createNotifications([
+        { ...base, userId: 'user-1' },
+        { ...base, userId: 'user-2' },
+      ]);
+
+      expect(notificationRepo.save).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(2);
+      expect(result.map((r) => r.userId)).toEqual(['user-1', 'user-2']);
+      expect(result.every((r) => r.read === false)).toBe(true);
+      expect(result.every((r) => r.type === 'announcement')).toBe(true);
+      expect(result.every((r) => r.data && Object.keys(r.data).length === 0)).toBe(true);
+      expect(new Set(result.map((r) => r.id)).size).toBe(2);
+    });
+
+    it('returns [] and never touches the repository for an empty list', async () => {
+      const result = await service.createNotifications([]);
+
+      expect(result).toEqual([]);
+      expect(notificationRepo.save).not.toHaveBeenCalled();
+    });
+  });
+
   describe('createNotification', () => {
     it('should create and save a notification', async () => {
       const params = {

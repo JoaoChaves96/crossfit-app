@@ -10,7 +10,9 @@ import { GymStaffEntity } from '../gym-staff/entities/gym-staff.entity';
 import { UserEntity } from '../user/entities/user.entity';
 import { ClassEntity } from '../class/entities/class.entity';
 import { BookingEntity } from '../booking/entities/booking.entity';
+import { GymEntity } from '../gym/entities/gym.entity';
 import { GymModule } from '../gym/gym.module';
+import { NotificationModule } from '../notification/notification.module';
 import { InviteModule } from '../../api/invite/invite.module';
 import { GymStaffService } from '../gym-staff/gym-staff.service';
 import { SpaceService } from '../space/space.service';
@@ -32,6 +34,7 @@ import { UpdateGymProfileHandler } from '../../commands/gym-configuration/handle
 import { ExtendMembershipHandler } from '../../commands/gym-configuration/handlers/extend-membership.handler';
 import { AssignMembershipPlanHandler } from '../../commands/gym-configuration/handlers/assign-membership-plan.handler';
 import { SetGymMembershipStatusHandler } from '../../commands/gym-configuration/handlers/set-gym-membership-status.handler';
+import { PostAnnouncementHandler } from '../../commands/gym-configuration/handlers/post-announcement.handler';
 import { SetMembershipAutoRollHandler } from '../../commands/gym-configuration/handlers/set-membership-auto-roll.handler';
 import { GetGymProfileService } from '../../queries/gym-configuration/get-gym-profile.service';
 import { CoachesQueryService } from '../../queries/gym-configuration/coaches.service';
@@ -54,6 +57,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     CqrsModule,
     GymModule,
     InviteModule,
+    NotificationModule,
     TypeOrmModule.forFeature([
       SpaceEntity,
       ClassTypeEntity,
@@ -61,6 +65,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
       GymMembershipEntity,
       AthleteMembershipPlanEntity,
       GymStaffEntity,
+      GymEntity,
       UserEntity,
       ClassEntity,
       BookingEntity,
@@ -89,6 +94,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     AssignMembershipPlanHandler,
     SetGymMembershipStatusHandler,
     SetMembershipAutoRollHandler,
+    PostAnnouncementHandler,
 
     // Query services
     GetGymProfileService,

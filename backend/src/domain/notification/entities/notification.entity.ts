@@ -28,6 +28,7 @@ export class NotificationEntity {
       'class_cancelled',
       'class_changed',
       'class_reminder',
+      'announcement',
     ],
   })
   type:
@@ -35,7 +36,8 @@ export class NotificationEntity {
     | 'waitlist_promoted'
     | 'class_cancelled'
     | 'class_changed'
-    | 'class_reminder';
+    | 'class_reminder'
+    | 'announcement';
 
   @Column('varchar')
   title: string;

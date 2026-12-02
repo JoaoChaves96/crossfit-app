@@ -47,6 +47,28 @@ export class NotificationService {
     return this.notificationRepository.save(notification);
   }
 
+  /** One save for many rows (announcements fan out to a whole gym). */
+  async createNotifications(
+    params: CreateNotificationParams[],
+  ): Promise<NotificationEntity[]> {
+    if (params.length === 0) return [];
+
+    const rows = params.map((p) =>
+      this.notificationRepository.create({
+        id: uuidv4(),
+        userId: p.userId,
+        gymId: p.gymId,
+        type: p.type,
+        title: p.title,
+        body: p.body,
+        data: p.data ?? {},
+        read: false,
+      }),
+    );
+
+    return this.notificationRepository.save(rows);
+  }
+
   async getUserNotifications(
     userId: string,
     options: { page: number; limit: number },

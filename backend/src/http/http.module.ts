@@ -11,6 +11,7 @@ import { GymStaffModule } from '../domain/gym-staff/gym-staff.module';
 import { GymConfigurationModule } from '../domain/gym-configuration/gym-configuration.module';
 import { GymConfigurationController } from '../api/gym-configuration/gym-configuration.controller';
 import { GymMembersController } from '../api/gym-configuration/gym-members.controller';
+import { AnnouncementsController } from '../api/gym-configuration/announcements.controller';
 import { GymProfileController } from '../api/gym-configuration/gym-profile.controller';
 import { GymFeatureModule } from '../domain/gym/gym-feature.module';
 import { GymController } from '../api/gym/gym.controller';
@@ -85,6 +86,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     ClassResultsController,
     GymConfigurationController,
     GymMembersController,
+    AnnouncementsController,
     GymProfileController,
     UserController,
     AthleteController,
