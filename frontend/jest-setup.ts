@@ -67,3 +67,15 @@ jest.mock('react-native/Libraries/LogBox/LogBox', () => ({
   ignoreLogs: jest.fn(),
   ignoreAllLogs: jest.fn(),
 }));
+
+// expo-image pulls in the expo winter runtime, which cannot load under jest.
+// A plain RN Image keeps `source`/`onError`, which is all the tests exercise.
+jest.mock('expo-image', () => ({ Image: require('react-native').Image }));
+
+// Native pickers have nothing to run against in jest; the upload pipeline that
+// uses them is tested with these mocked (avatar-upload.test.ts).
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock('expo-image-manipulator', () => ({
+  manipulateAsync: jest.fn(),
+  SaveFormat: { JPEG: 'jpeg' },
+}));

@@ -57,6 +57,7 @@ const member = {
   id: 'gm-1',
   userId: 'user-1',
   name: 'Jane Doe',
+  avatarUrl: null,
   email: 'jane@example.com',
   status: 'active' as const,
   joinedAt: '2026-01-15T10:00:00.000Z',

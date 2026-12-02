@@ -24,8 +24,9 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useSafeAreaTop } from '@/components/SafeScreen';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
-import { Text, Icon, Button } from '@/components/cleanink';
+import { Text, Icon, Button, Avatar } from '@/components/cleanink';
 import { ChangePasswordSection } from '@/components/ChangePasswordSection';
+import { pickAndUploadAvatar, removeAvatar } from '@/utils/avatar-upload';
 import { styles, desktopStyles } from '@/screen-styles/profile.styles';
 
 type UserProfileDto = components['schemas']['UserProfileDto'];
@@ -36,12 +37,6 @@ interface NotificationPreferences {
   waitlist_updates: boolean;
   class_changes: boolean;
   class_reminders: boolean;
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
 function formatMemberSince(dateString: string): string {
@@ -88,6 +83,8 @@ export default function ProfileScreen() {
   const [editedName, setEditedName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences>({
     booking_confirmations: true,
     waitlist_updates: true,
@@ -150,6 +147,20 @@ export default function ProfileScreen() {
     }
   };
 
+  // The photo belongs to the user, not to a gym, so there is no gym id in these calls.
+  const changePhoto = async (action: (client: ReturnType<typeof createApiClient>) => Promise<UserProfileDto | null>) => {
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const updated = await action(createApiClient({ token }));
+      if (updated) setScreenState({ status: 'success', profile: updated });
+    } catch {
+      setPhotoError('Could not update your photo. Please try again.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   const handleLogout = async () => {
     await logout();
     router.replace('/login' as never);
@@ -183,16 +194,45 @@ export default function ProfileScreen() {
   }
 
   const { profile } = screenState;
-  const initials = getInitials(profile.name);
 
   // ── Shared content (avatar / info card / notifications / actions) ──────────
   const content = (
     <>
       {/* Avatar section */}
       <View style={styles.avatarSection}>
-        <View style={styles.avatarBg}>
-          <Text size="display" weight="bold" tone={Ink.muted}>{initials}</Text>
+        <TouchableOpacity
+          testID="profile-avatar-btn"
+          accessibilityLabel="Change profile photo"
+          onPress={() => changePhoto(pickAndUploadAvatar)}
+          disabled={photoBusy}
+          activeOpacity={0.7}>
+          <Avatar name={profile.name} url={profile.avatarUrl} size={80} />
+        </TouchableOpacity>
+        <View style={styles.photoActions}>
+          <TouchableOpacity
+            testID="profile-change-photo-btn"
+            onPress={() => changePhoto(pickAndUploadAvatar)}
+            disabled={photoBusy}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Text size="meta" weight="semibold" tone={photoBusy ? Ink.faint : Ink.strong}>
+              {photoBusy ? 'Uploading…' : profile.avatarUrl ? 'Change photo' : 'Add photo'}
+            </Text>
+          </TouchableOpacity>
+          {profile.avatarUrl && !photoBusy && (
+            <>
+              <Text size="meta" tone={Ink.faint}>·</Text>
+              <TouchableOpacity
+                testID="profile-remove-photo-btn"
+                onPress={() => changePhoto(removeAvatar)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Text size="meta" weight="semibold" tone={Ink.muted}>Remove</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
+        {photoError && (
+          <Text size="meta" tone={Status.danger} testID="profile-photo-error">{photoError}</Text>
+        )}
         <View style={styles.nameRow}>
           <Text size="lead" weight="bold" tracking="tight">
             {isEditing ? editedName : profile.name}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { Text, StatusChip, Icon } from '@/components/cleanink';
+import { Text, StatusChip, Icon, Avatar } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { components } from '@/types/api.gen';
 import { formatMetricLabel, formatResultValue } from '@/utils/result-format';
@@ -21,14 +21,6 @@ interface ResultsPanelProps {
   results: ClassResultItem[];
 }
 
-/** Two-letter initials from a display name (e.g. "Carlos Silva" → "CS"). */
-function initialsFor(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 /**
  * Value shown in the owner Results table. Time results render as a clock with
  * a "min" unit per design (e.g. "18:42 min"); everything else uses the shared
@@ -45,12 +37,10 @@ function notesOf(result: ClassResultItem): string | null {
 }
 
 /** The athlete avatar + name pair shared by both layouts. */
-function AthleteCell({ name }: { name: string }) {
+function AthleteCell({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   return (
     <View style={styles.tableRowName}>
-      <View style={styles.avatar}>
-        <Text size="label" weight="semibold" tone="muted">{initialsFor(name)}</Text>
-      </View>
+      <Avatar name={name} url={avatarUrl} size={24} />
       <Text size="meta" numberOfLines={1}>{name}</Text>
     </View>
   );
@@ -97,7 +87,7 @@ function ResultsTable({ results }: ResultsPanelProps) {
           return (
             <View key={result.id} style={styles.tableRow}>
               <View style={styles.tableColFill}>
-                <AthleteCell name={result.userName} />
+                <AthleteCell name={result.userName} avatarUrl={result.avatarUrl} />
               </View>
               <View style={styles.resColMetric}>
                 <Text size="meta" tone="muted">{formatMetricLabel(result.metricType)}</Text>
@@ -141,7 +131,7 @@ function ResultRow({ result, expanded, onToggle }: ResultRowProps) {
         accessibilityState={{ expanded }}
         accessibilityLabel={`${result.userName}, ${formatMetricLabel(result.metricType)} ${formatTableValue(result)}`}
         activeOpacity={0.7}>
-        <AthleteCell name={result.userName} />
+        <AthleteCell name={result.userName} avatarUrl={result.avatarUrl} />
         <Text size="meta" weight="medium">{formatTableValue(result)}</Text>
         <Icon name={expanded ? 'chevronDown' : 'chevronForward'} size={16} tone="faint" />
       </TouchableOpacity>

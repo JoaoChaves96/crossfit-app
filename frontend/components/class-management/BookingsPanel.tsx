@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Text, StatusChip } from '@/components/cleanink';
+import { Text, StatusChip, Avatar } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { components } from '@/types/api.gen';
 import { styles } from './class-management.styles';
@@ -9,14 +9,6 @@ type ClassBookingItem = components['schemas']['ClassBookingItemDto'];
 
 /** Shown when the backend has not assigned a queue position yet. */
 const UNASSIGNED_POSITION = '—';
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
 
 // ─── Booking Status Badge ─────────────────────────────────────────────────────
 // Confirmed booking reads as an "open"/held state; waitlisted is a quiet neutral.
@@ -65,9 +57,7 @@ function AttendanceList({ bookings, stacked }: AttendanceListProps) {
           bookings.map((booking) => (
             <View key={booking.bookingId} style={styles.tableRow}>
               <View style={styles.tableRowName}>
-                <View style={styles.avatar}>
-                  <Text size="label" weight="semibold" tone="muted">{getInitials(booking.displayName)}</Text>
-                </View>
+                <Avatar name={booking.displayName} url={booking.avatarUrl} size={24} />
                 <Text size="meta">{booking.displayName}</Text>
               </View>
               <View style={styles.tableColStatus}>
@@ -124,9 +114,7 @@ function Waitlist({ bookings, stacked }: WaitlistProps) {
                 </Text>
               </View>
               <View style={styles.tableRowName}>
-                <View style={styles.avatar}>
-                  <Text size="label" weight="semibold" tone="muted">{getInitials(booking.displayName)}</Text>
-                </View>
+                <Avatar name={booking.displayName} url={booking.avatarUrl} size={24} />
                 <Text size="meta" numberOfLines={1}>{booking.displayName}</Text>
               </View>
             </View>

@@ -30,6 +30,7 @@ function makeResult(overrides: Partial<ClassResultItem> = {}): ClassResultItem {
     id: 'result-1',
     userId: 'user-1',
     userName: 'Test Athlete',
+    avatarUrl: null,
     metricType: 'time',
     value: '300',
     unit: 'seconds',

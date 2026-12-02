@@ -66,13 +66,11 @@ export const styles = StyleSheet.create({
     paddingTop: Space.sm,
     paddingBottom: Space.base,
   },
-  avatarBg: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Ground.sunken,
-    justifyContent: 'center',
+  photoActions: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: Space.sm,
+    paddingTop: Space.sm,
   },
   nameRow: {
     flexDirection: 'row',

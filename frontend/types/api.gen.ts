@@ -696,6 +696,47 @@ export interface paths {
         patch: operations["UserController_updateUserProfile"];
         trace?: never;
     };
+    "/api/me/avatar/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a URL to upload a profile photo to
+         * @description Returns a short-lived presigned PUT URL and the object key. Upload the file straight to the URL, then confirm with PUT /api/me/avatar. JPEG or WebP, at most 2 MB; the declared size is enforced by the signature.
+         */
+        post: operations["UserController_createAvatarUploadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the profile photo
+         * @description Confirms an uploaded photo by its key. The key must have been issued to the caller. The previous photo is deleted. The photo belongs to the user and shows in every gym.
+         */
+        put: operations["UserController_setAvatar"];
+        post?: never;
+        /** Remove the profile photo */
+        delete: operations["UserController_removeAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gyms/{gymId}/athletes/me/history": {
         parameters: {
             query?: never;
@@ -1545,6 +1586,8 @@ export interface components {
              * @example Jane Doe
              */
             displayName: string;
+            /** @description Public URL of the person's profile photo, or null when none is set */
+            avatarUrl: string | null;
             /**
              * @description Current status of the booking
              * @example booked
@@ -1852,6 +1895,8 @@ export interface components {
              * @example Carlos Silva
              */
             userName: string;
+            /** @description Public URL of the person's profile photo, or null when none is set */
+            avatarUrl: string | null;
             /**
              * @description Type of metric logged
              * @example time
@@ -2390,6 +2435,8 @@ export interface components {
              * @example Carlos Silva
              */
             name: string;
+            /** @description Public URL of the person's profile photo, or null when none is set */
+            avatarUrl: string | null;
             /**
              * @description Email address of the coach
              * @example coach@example.com
@@ -2511,6 +2558,8 @@ export interface components {
              * @example Jane Doe
              */
             name: string;
+            /** @description Public URL of the person's profile photo, or null when none is set */
+            avatarUrl: string | null;
             /**
              * @description Email address of the member
              * @example jane@example.com
@@ -2783,6 +2832,8 @@ export interface components {
             id: string;
             /** @description Display name of the user */
             name: string;
+            /** @description Public URL of the profile photo, or null when none is set */
+            avatarUrl: string | null;
             /** @description Email address of the user (read-only) */
             email: string;
             /** @description Notification preferences */
@@ -2808,6 +2859,28 @@ export interface components {
             name?: string;
             /** @description Notification preferences (partial update) */
             notificationPreferences?: components["schemas"]["UpdateNotificationPreferencesDto"];
+        };
+        RequestAvatarUploadDto: {
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/webp";
+            /**
+             * @description Exact byte length of the file, at most 2097152
+             * @example 120000
+             */
+            sizeBytes: number;
+        };
+        AvatarUploadUrlDto: {
+            /** @description Object key to send back to PUT /api/me/avatar once the upload succeeds */
+            key: string;
+            /** @description Short-lived URL to PUT the file to; send the same Content-Type and body length declared in the request */
+            uploadUrl: string;
+        };
+        SetAvatarDto: {
+            /** @description The key returned by the upload-url endpoint */
+            key: string;
         };
         TrainingHistoryResultDto: {
             /**
@@ -5662,6 +5735,123 @@ export interface operations {
             };
             /** @description Forbidden - Athlete, owner, or coach role required */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserController_createAvatarUploadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAvatarUploadDto"];
+            };
+        };
+        responses: {
+            /** @description Upload URL issued */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarUploadUrlDto"];
+                };
+            };
+            /** @description Unsupported content type or size out of range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserController_setAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAvatarDto"];
+            };
+        };
+        responses: {
+            /** @description Updated user profile returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileDto"];
+                };
+            };
+            /** @description The key does not belong to the caller */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserController_removeAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated user profile returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

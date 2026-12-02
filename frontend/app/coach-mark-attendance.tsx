@@ -11,7 +11,7 @@ import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { CoachSidebar } from '@/components/CoachSidebar';
-import { Text, Icon, StatusChip, Button } from '@/components/cleanink';
+import { Text, Icon, StatusChip, Button, Avatar } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
 import { ApiError, createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
@@ -29,6 +29,7 @@ type GetClassBookingsResponse = components['schemas']['GetClassBookingsResponseD
 interface AthleteSlot {
   athleteUserId: string;
   label: string;
+  avatarUrl: string | null;
   present: boolean;
 }
 
@@ -39,16 +40,9 @@ function buildSlotsFromBookings(bookings: ClassBookingItem[]): AthleteSlot[] {
   return bookings.map((b) => ({
     athleteUserId: b.athleteUserId,
     label: b.displayName,
+    avatarUrl: b.avatarUrl,
     present: true,
   }));
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
 }
 
 function formatDateTime(date: string, time: string): string {
@@ -123,9 +117,7 @@ function AthleteRow({ slot, onToggle }: AthleteRowProps) {
   return (
     <View style={styles.tableRow}>
       <View style={styles.colAthlete}>
-        <View style={styles.avatar}>
-          <Text size="label" weight="semibold" tone="muted">{getInitials(slot.label)}</Text>
-        </View>
+        <Avatar name={slot.label} url={slot.avatarUrl} size={24} />
         <Text size="meta">{slot.label}</Text>
       </View>
       <View style={styles.colStatus}>
@@ -141,9 +133,7 @@ function MobileAthleteRow({ slot, onToggle, isFirst }: AthleteRowProps & { isFir
   return (
     <View style={[mobileStyles.athleteRow, isFirst && mobileStyles.athleteRowFirst]}>
       <View style={mobileStyles.athleteNameCell}>
-        <View style={mobileStyles.avatar}>
-          <Text size="label" weight="semibold" tone="muted">{getInitials(slot.label)}</Text>
-        </View>
+        <Avatar name={slot.label} url={slot.avatarUrl} size={32} />
         <Text size="body" weight="medium">{slot.label}</Text>
       </View>
       <AttendanceToggle slot={slot} onToggle={onToggle} mobile />

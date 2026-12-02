@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
+import { Text, Icon, Button, StatusChip, Avatar } from '@/components/cleanink';
 import { Ink, Accent, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
@@ -107,11 +107,7 @@ function CoachRow({ coach, isSelected, onSelect }: CoachRowProps) {
       onPress={() => onSelect(coach.userId)}
       activeOpacity={0.7}>
       <View style={styles.colName}>
-        <View style={styles.coachAvatar}>
-          <Text size="body" weight="semibold" tone="muted">
-            {displayName.charAt(0).toUpperCase()}
-          </Text>
-        </View>
+        <Avatar name={displayName} url={coach.avatarUrl} size={36} />
         <View style={styles.coachNameText}>
           <Text size="body" weight="semibold" numberOfLines={1}>{displayName}</Text>
         </View>
@@ -500,11 +496,7 @@ function CoachCard({ coach, onChangeStatus, isChangingStatus }: CoachCardProps) 
   return (
     <View style={styles.coachCard}>
       <View style={styles.coachCardTop}>
-        <View style={styles.coachAvatar}>
-          <Text size="body" weight="semibold" tone="muted">
-            {displayName.charAt(0).toUpperCase()}
-          </Text>
-        </View>
+        <Avatar name={displayName} url={coach.avatarUrl} size={36} />
         <View style={styles.coachCardInfo}>
           <Text size="body" weight="semibold" numberOfLines={1}>{displayName}</Text>
           <Text size="meta" tone="muted" numberOfLines={1}>{coach.email}</Text>

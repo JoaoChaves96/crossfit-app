@@ -13,3 +13,5 @@ export { PasswordField } from './PasswordField';
 export type { PasswordFieldProps } from './PasswordField';
 export { SelectField } from './SelectField';
 export type { SelectItem, SelectFetchState, SelectFieldProps } from './SelectField';
+export { Avatar, getInitials } from './Avatar';
+export type { AvatarProps } from './Avatar';

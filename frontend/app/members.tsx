@@ -12,7 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { Text, Icon, StatusChip } from '@/components/cleanink';
+import { Text, Icon, StatusChip, Avatar } from '@/components/cleanink';
 import { Accent, Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
@@ -28,14 +28,6 @@ type GymMember = components['schemas']['GymMemberItemDto'];
 type GetGymMembersResponse = components['schemas']['GetGymMembersResponseDto'];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
 
 function formatJoinedDate(isoDate: string): string {
   const date = new Date(isoDate);
@@ -108,9 +100,7 @@ function MemberRow({ member, isAlternate, onPress }: MemberRowProps) {
       onPress={onPress}
       activeOpacity={0.7}>
       <View style={[styles.colName, styles.colNameRow]}>
-        <View style={styles.avatar}>
-          <Text size="meta" weight="bold" tone="muted">{getInitials(member.name)}</Text>
-        </View>
+        <Avatar name={member.name} url={member.avatarUrl} size={32} />
         <Text size="body" weight="semibold" tone="strong" style={styles.nameText} numberOfLines={1}>
           {member.name}
         </Text>
@@ -163,9 +153,7 @@ function MemberCard({ member, onPress }: MemberCardProps) {
       onPress={onPress}
       activeOpacity={0.7}>
       <View style={styles.memberCardTop}>
-        <View style={styles.avatar}>
-          <Text size="meta" weight="bold" tone="muted">{getInitials(member.name)}</Text>
-        </View>
+        <Avatar name={member.name} url={member.avatarUrl} size={32} />
         <View style={styles.memberCardInfo}>
           <Text size="body" weight="semibold" tone="strong" numberOfLines={1}>{member.name}</Text>
           <Text size="meta" tone="muted" numberOfLines={1}>{member.email}</Text>
