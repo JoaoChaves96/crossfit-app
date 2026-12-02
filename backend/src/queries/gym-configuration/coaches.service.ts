@@ -5,6 +5,7 @@ import { GymStaffEntity } from '../../domain/gym-staff/entities/gym-staff.entity
 import { UserEntity } from '../../domain/user/entities/user.entity';
 import { ClassEntity } from '../../domain/class/entities/class.entity';
 import { ClassTypeEntity } from '../../domain/class-type/entities/class-type.entity';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { CoachListItemDto } from './dto/coach-list-item.dto';
 import { GetCoachesResponseDto } from './dto/get-coaches-response.dto';
 
@@ -78,6 +79,7 @@ export class CoachesQueryService {
           id: staff.id,
           userId: staff.userId,
           name: user?.name ?? '',
+          avatarUrl: toAvatarUrl(user?.avatarKey),
           email: user?.email ?? '',
           role: staff.role,
           status: staff.status,

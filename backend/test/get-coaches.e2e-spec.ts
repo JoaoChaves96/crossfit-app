@@ -253,6 +253,7 @@ describe('GET /api/gyms/:gymId/configuration/coaches', () => {
           'id',
           'userId',
           'name',
+          'avatarUrl',
           'email',
           'role',
           'status',

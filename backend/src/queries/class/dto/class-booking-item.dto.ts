@@ -26,6 +26,13 @@ export class ClassBookingItemDto {
   displayName: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Public URL of the person\'s profile photo, or null when none is set',
+  })
+  avatarUrl: string | null;
+
+  @ApiProperty({
     enum: ['booked', 'waitlisted'],
     example: 'booked',
     description: 'Current status of the booking',

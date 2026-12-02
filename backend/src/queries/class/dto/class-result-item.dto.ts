@@ -26,6 +26,13 @@ export class ClassResultItemDto {
   userName: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Public URL of the person\'s profile photo, or null when none is set',
+  })
+  avatarUrl: string | null;
+
+  @ApiProperty({
     enum: ['time', 'reps', 'weight', 'rounds', 'note'],
     example: 'time',
     description: 'Type of metric logged',

@@ -3,6 +3,7 @@ import { ClassRepository } from '../../repositories/class.repository';
 import { ResultRepository } from '../../repositories/result.repository';
 import { UserService } from '../../domain/user/user.service';
 import { GetMyClassResultResponseDto } from './dto/get-my-class-result-response.dto';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { ClassResultItemDto } from './dto/class-result-item.dto';
 import { notFound } from '../../http/exceptions';
 
@@ -63,6 +64,7 @@ export class GetMyClassResultService {
       id: resultEntity.id,
       userId: resultEntity.userId,
       userName: user ? user.name : resultEntity.userId,
+      avatarUrl: toAvatarUrl(user?.avatarKey),
       metricType: resultEntity.metricType,
       value: resultEntity.value,
       unit: resultEntity.unit,

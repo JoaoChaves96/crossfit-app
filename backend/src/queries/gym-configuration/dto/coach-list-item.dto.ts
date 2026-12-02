@@ -17,6 +17,13 @@ export class CoachListItemDto {
   name: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Public URL of the person\'s profile photo, or null when none is set',
+  })
+  avatarUrl: string | null;
+
+  @ApiProperty({
     example: 'coach@example.com',
     description: 'Email address of the coach',
   })

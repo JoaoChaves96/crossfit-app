@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserService } from '../../domain/user/user.service';
+import { toUserProfileDto } from './user-profile.mapper';
 import { UserProfileDto } from './dto/user-profile.dto';
 
 @Injectable()
@@ -13,12 +14,6 @@ export class GetUserProfileService {
       throw new NotFoundException(`User ${userId} not found`);
     }
 
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      notificationPreferences: user.notificationPreferences,
-      createdAt: user.createdAt,
-    };
+    return toUserProfileDto(user);
   }
 }

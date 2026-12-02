@@ -40,6 +40,8 @@ import { InviteController } from '../api/invite/invite.controller';
 import { HealthController } from '../api/health/health.controller';
 import { GetUserProfileService } from '../queries/user/get-user-profile.service';
 import { GetUserGymsService } from '../queries/user/get-user-gyms.service';
+import { StorageModule } from '../infrastructure/storage/storage.module';
+import { AvatarService } from '../commands/user/avatar.service';
 import { UpdateUserProfileHandler } from '../commands/user/handlers/update-user-profile.handler';
 import { UserModule } from '../domain/user/user.module';
 import { PersonalRecordModule } from '../domain/personal-record/personal-record.module';
@@ -56,6 +58,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
 @Module({
   imports: [
     CqrsModule,
+    StorageModule,
     ClassModule,
     GymStaffModule,
     GymConfigurationModule,
@@ -114,6 +117,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     GetUserProfileService,
     GetUserGymsService,
     UpdateUserProfileHandler,
+    AvatarService,
     ListMovementsService,
     ListPersonalRecordsService,
     GetMovementHistoryService,

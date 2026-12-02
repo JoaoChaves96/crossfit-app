@@ -39,7 +39,9 @@ describe('UpdateUserProfileHandler', () => {
       getUserById: jest.fn(),
       saveUser: jest.fn(),
     };
-    handler = new UpdateUserProfileHandler(userService as unknown as UserService);
+    handler = new UpdateUserProfileHandler(
+      userService as unknown as UserService,
+    );
   });
 
   it('throws NotFoundException when the user does not exist', async () => {

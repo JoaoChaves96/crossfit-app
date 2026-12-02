@@ -7,6 +7,7 @@ import { ClassRepository } from '../../repositories/class.repository';
 import { ResultRepository } from '../../repositories/result.repository';
 import { GymStaffService } from '../../domain/gym-staff/gym-staff.service';
 import { UserService } from '../../domain/user/user.service';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GetClassResultsResponseDto } from './dto/get-class-results-response.dto';
 import { ClassResultItemDto } from './dto/class-result-item.dto';
 
@@ -82,6 +83,7 @@ export class GetClassResultsService {
           id: result.id,
           userId: result.userId,
           userName: user ? user.name : result.userId,
+          avatarUrl: toAvatarUrl(user?.avatarKey),
           metricType: result.metricType,
           value: result.value,
           unit: result.unit,

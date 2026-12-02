@@ -100,6 +100,7 @@ describe('GymMembersQueryService', () => {
       id: 'gm-1',
       userId: 'user-1',
       name: 'Jane Doe',
+      avatarUrl: null,
       email: 'jane@example.com',
       status: 'active',
       joinedAt: new Date('2026-01-15T10:00:00.000Z'),
@@ -110,6 +111,16 @@ describe('GymMembersQueryService', () => {
       autoRoll: true,
       autoRollCount: 3,
     });
+  });
+
+  it('exposes the member\'s avatar as a public URL', async () => {
+    const membership = buildMembership();
+    membership.user.avatarKey = 'avatars/u/a.jpg';
+    membershipFind.mockResolvedValue([membership]);
+
+    const result = await service.getMembersByGym('gym-1');
+
+    expect(result.members[0].avatarUrl).toMatch(/\/avatars\/u\/a\.jpg$/);
   });
 
   it('reports a plan expiring inside seven days as expiring', async () => {

@@ -7,6 +7,7 @@ import { ClassRepository } from '../../repositories/class.repository';
 import { BookingRepository } from '../../repositories/booking.repository';
 import { GymStaffService } from '../../domain/gym-staff/gym-staff.service';
 import { UserService } from '../../domain/user/user.service';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GetClassBookingsResponseDto } from './dto/get-class-bookings-response.dto';
 import { ClassBookingItemDto } from './dto/class-booking-item.dto';
 
@@ -118,6 +119,7 @@ export class GetClassBookingsService {
           bookingId: booking.id,
           athleteUserId: booking.userId,
           displayName,
+          avatarUrl: toAvatarUrl(user?.avatarKey),
           status: booking.status as 'booked' | 'waitlisted',
           waitlistPosition:
             booking.status === 'waitlisted'

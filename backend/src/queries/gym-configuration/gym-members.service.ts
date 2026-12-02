@@ -4,6 +4,7 @@ import { In, Repository } from 'typeorm';
 import { GymMembershipEntity } from '../../domain/gym-membership/entities/gym-membership.entity';
 import { AthleteMembershipPlanEntity } from '../../domain/athlete-membership-plan/entities/athlete-membership-plan.entity';
 import { effectiveExpiresAt } from '../../domain/athlete-membership-plan/billing-cycle';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GymMemberItemDto } from './dto/gym-member-item.dto';
 import { GetGymMembersResponseDto } from './dto/get-gym-members-response.dto';
 
@@ -48,6 +49,7 @@ export class GymMembersQueryService {
         id: membership.id,
         userId: membership.userId,
         name: membership.user.name,
+        avatarUrl: toAvatarUrl(membership.user.avatarKey),
         email: membership.user.email,
         status: membership.status,
         joinedAt: membership.joinedAt,

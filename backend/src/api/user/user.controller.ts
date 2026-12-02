@@ -1,4 +1,13 @@
-import { Controller, Get, Patch, Body, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Put,
+  Post,
+  Delete,
+  Body,
+  UseGuards,
+} from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
@@ -18,6 +27,10 @@ import { UserProfileDto } from '../../queries/user/dto/user-profile.dto';
 import { GetUserGymsService } from '../../queries/user/get-user-gyms.service';
 import { GetUserGymsResponseDto } from '../../queries/user/dto/user-gyms-response.dto';
 import { UpdateUserProfileDto } from '../../commands/user/dto/update-user-profile.dto';
+import { AvatarService } from '../../commands/user/avatar.service';
+import { RequestAvatarUploadDto } from '../../commands/user/dto/request-avatar-upload.dto';
+import { AvatarUploadUrlDto } from '../../commands/user/dto/avatar-upload-url.dto';
+import { SetAvatarDto } from '../../commands/user/dto/set-avatar.dto';
 import { UpdateUserProfileCommand } from '../../commands/user/update-user-profile.command';
 
 @Controller('/api/me')
@@ -30,6 +43,7 @@ export class UserController {
     private readonly getUserProfileService: GetUserProfileService,
     private readonly getUserGymsService: GetUserGymsService,
     private readonly commandBus: CommandBus,
+    private readonly avatarService: AvatarService,
   ) {}
 
   /**
@@ -75,9 +89,15 @@ export class UserController {
     description:
       'Every gym the authenticated user is actively attached to, as staff or as a member. Crosses all gyms (user-scoped endpoint); more than one entry is what makes the gym switcher appear.',
   })
-  @ApiResponse({ status: 200, description: 'Gyms returned', type: GetUserGymsResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Gyms returned',
+    type: GetUserGymsResponseDto,
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async getUserGyms(@CurrentUser() userId: string): Promise<GetUserGymsResponseDto> {
+  async getUserGyms(
+    @CurrentUser() userId: string,
+  ): Promise<GetUserGymsResponseDto> {
     return this.getUserGymsService.getGyms(userId);
   }
 
@@ -139,5 +159,74 @@ export class UserController {
         dto.notificationPreferences,
       ),
     );
+  }
+  @Post('/avatar/upload-url')
+  @Role(['athlete', 'owner', 'coach'])
+  @UserScoped()
+  @ApiOperation({
+    summary: 'Get a URL to upload a profile photo to',
+    description:
+      'Returns a short-lived presigned PUT URL and the object key. Upload the file straight to the URL, then confirm with PUT /api/me/avatar. JPEG or WebP, at most 2 MB; the declared size is enforced by the signature.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Upload URL issued',
+    type: AvatarUploadUrlDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Unsupported content type or size out of range',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  createAvatarUploadUrl(
+    @CurrentUser() userId: string,
+    @Body() dto: RequestAvatarUploadDto,
+  ): Promise<AvatarUploadUrlDto> {
+    return this.avatarService.createUploadUrl(
+      userId,
+      dto.contentType,
+      dto.sizeBytes,
+    );
+  }
+
+  @Put('/avatar')
+  @Role(['athlete', 'owner', 'coach'])
+  @UserScoped()
+  @ApiOperation({
+    summary: 'Set the profile photo',
+    description:
+      'Confirms an uploaded photo by its key. The key must have been issued to the caller. The previous photo is deleted. The photo belongs to the user and shows in every gym.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Updated user profile returned',
+    type: UserProfileDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'The key does not belong to the caller',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  setAvatar(
+    @CurrentUser() userId: string,
+    @Body() dto: SetAvatarDto,
+  ): Promise<UserProfileDto> {
+    return this.avatarService.setAvatar(userId, dto.key);
+  }
+
+  @Delete('/avatar')
+  @Role(['athlete', 'owner', 'coach'])
+  @UserScoped()
+  @ApiOperation({ summary: 'Remove the profile photo' })
+  @ApiResponse({
+    status: 200,
+    description: 'Updated user profile returned',
+    type: UserProfileDto,
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  removeAvatar(@CurrentUser() userId: string): Promise<UserProfileDto> {
+    return this.avatarService.removeAvatar(userId);
   }
 }

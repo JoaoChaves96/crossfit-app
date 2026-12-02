@@ -24,6 +24,10 @@ export class UserEntity {
   @Column('varchar')
   name: string;
 
+  /** Object key of the profile photo in storage; null means no photo. Belongs to the user, not to any gym. */
+  @Column('varchar', { nullable: true })
+  avatarKey: string | null;
+
   @Column({
     type: 'varchar',
     enum: ['active', 'inactive', 'pending'],
