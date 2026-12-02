@@ -1,4 +1,11 @@
-import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryColumn,
+  Column,
+  OneToMany,
+  Check,
+  Unique,
+} from 'typeorm';
 import { PersonalRecordEntity } from './personal-record.entity';
 
 /**
@@ -7,6 +14,18 @@ import { PersonalRecordEntity } from './personal-record.entity';
  * Seeded once during migration and never mutated.
  */
 @Entity('movements')
+// The constraints below are what the PersonalRecords migration builds. Naming them
+// here is what keeps `schema:check` quiet: synchronize drops any constraint the
+// entity does not declare.
+@Unique('UQ_movements_name', ['name'])
+@Check(
+  'CK_movements_category',
+  `"category" IN ('weightlifting', 'girls', 'heroes')`,
+)
+@Check(
+  'CK_movements_scoreType',
+  `"scoreType" IN ('load', 'time', 'rounds_reps')`,
+)
 export class MovementEntity {
   @PrimaryColumn('uuid')
   id: string;

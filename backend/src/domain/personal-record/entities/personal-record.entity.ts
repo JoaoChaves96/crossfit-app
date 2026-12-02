@@ -3,11 +3,13 @@ import {
   PrimaryColumn,
   Column,
   ManyToOne,
+  JoinColumn,
   CreateDateColumn,
   Index,
   Check,
 } from 'typeorm';
 import { MovementEntity } from './movement.entity';
+import { UserEntity } from '../../user/entities/user.entity';
 
 /**
  * PersonalRecordEntity: A single logged personal record.
@@ -22,11 +24,25 @@ import { MovementEntity } from './movement.entity';
 @Entity('personal_records')
 @Index('IDX_personal_records_user_movement', ['userId', 'movementId'])
 @Index('IDX_personal_records_user_logged_desc', ['userId', 'loggedAt'])
-@Check(`"reps" IS NULL OR ("reps" >= 1 AND "reps" <= 10)`)
-@Check(`"weightKg" IS NULL OR "weightKg" > 0`)
-@Check(`"timeSeconds" IS NULL OR "timeSeconds" > 0`)
-@Check(`"rounds" IS NULL OR "rounds" >= 0`)
-@Check(`"reps" IS NULL OR "reps" >= 0`)
+// Named to match the PersonalRecords migration exactly; see MovementEntity.
+@Check(
+  'CK_personal_records_reps',
+  `"reps" IS NULL OR ("reps" >= 1 AND "reps" <= 10)`,
+)
+@Check('CK_personal_records_weightKg', `"weightKg" IS NULL OR "weightKg" > 0`)
+@Check(
+  'CK_personal_records_timeSeconds',
+  `"timeSeconds" IS NULL OR "timeSeconds" > 0`,
+)
+@Check('CK_personal_records_rounds', `"rounds" IS NULL OR "rounds" >= 0`)
+@Check(
+  'CK_personal_records_repsInFinal',
+  `"repsInFinal" IS NULL OR "repsInFinal" >= 0`,
+)
+@Check(
+  'CK_personal_records_scaling',
+  `"scaling" IS NULL OR "scaling" IN ('rx', 'scaled')`,
+)
 export class PersonalRecordEntity {
   @PrimaryColumn('uuid')
   id: string;
@@ -78,6 +94,20 @@ export class PersonalRecordEntity {
   loggedAt: Date;
 
   // Relationships
-  @ManyToOne(() => MovementEntity, (movement) => movement.records)
+  @ManyToOne(() => MovementEntity, (movement) => movement.records, {
+    onDelete: 'NO ACTION',
+  })
+  @JoinColumn({
+    name: 'movementId',
+    foreignKeyConstraintName: 'FK_personal_records_movement',
+  })
   movement: MovementEntity;
+
+  // A user's records go with the user; the migration's FK cascades, so say so here.
+  @ManyToOne(() => UserEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({
+    name: 'userId',
+    foreignKeyConstraintName: 'FK_personal_records_user',
+  })
+  user: UserEntity;
 }

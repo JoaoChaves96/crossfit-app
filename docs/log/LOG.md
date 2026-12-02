@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-02
 
+- **Schema drift fixed.** The PersonalRecords migration built named constraints, a unique name, a cascading user FK and `gen_random_uuid()` ids that the entities never declared (19 statements of drift, red CI since 11-30). The entities now declare them, and migration `DropRecordIdDefaults` removes the two id defaults. The old fifth `@Check` tested `reps` where `repsInFinal` was meant.
+
 - **Coach sees results again.** `43c71e4` redirected coaches off `/class-management` and left them no results view (journey 09 went red in CI). `coach-class-details` now renders the `ResultsPanel`, and journey 09 reads it there. Still red in CI: backend `Schema drift` on `personal_records` and `movements`, since 11-30.
 
 ## 2026-12-01
