@@ -51,6 +51,18 @@ environment for a production-ready one.
       Deferred from Task 3: the record is a grey cloud today because Fly terminates TLS itself
       and proxying it without Full (strict) would have downgraded the hop. Doing it properly
       buys DDoS absorption and hides the origin address.
+- [ ] **Create the R2 bucket for profile photos: dev and staging now, production when it exists.** Profile photos
+      (`docs/DECISIONS.md`, "A Profile Photo Belongs To The User And Lives In Public R2") need
+      `STORAGE_DRIVER=r2` and: a bucket, a public custom domain (for example `img.boxops.dev`) set
+      as `R2_PUBLIC_BASE_URL`, an API token scoped to that bucket, and a CORS rule allowing `PUT`
+      from the web origin (`app.boxops.dev`, plus localhost for the dev bucket). Set
+      `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` and
+      `R2_PUBLIC_BASE_URL` as Fly secrets. If the bucket was created with the EU jurisdiction (not just
+      the location hint), also set `R2_JURISDICTION=eu`: without it every upload is a 403 that looks
+      like a bad token. ✅ Dev bucket done and verified 2026-12-02 (upload, replace, remove, CORS);
+      staging still open. Then upload one photo for real: nothing has yet. Production has no name, domain or
+      Fly app yet, so its bucket, domain, token and secrets are created when it does, with its own
+      token (never the staging one).
 - [x] **The class lifecycle state machine was enforced by the application alone.** ✅ 2026-11-28 —
       `classes.state` is a plain `varchar` (TypeORM's `enum:` is metadata only), so any direct SQL
       write could put a class into a state the state machine forbids. `CK_classes_state` now makes

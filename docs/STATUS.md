@@ -19,6 +19,7 @@ they disagree, and history lives in `docs/log/`.**
 | Attendance and results | Mark attendance, log and edit results, personal training history | `ClassResultsController`, `AthleteController` (`athletes/me/history`); `coach-mark-attendance`, `log-results`, `(tabs)/training-history` |
 | Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
 | Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly | `GymMembersController`, `membership-renewal.scheduler.ts`; `members` |
+| Profile photos | Set, replace or remove a photo (JPEG or WebP, resized to 512px, uploaded straight to Cloudflare R2); it belongs to the user, shows in every gym, and falls back to initials. Shown on the profile and on the member, coach, class-roster, attendance and results lists | `UserController` (`/api/me/avatar`), `infrastructure/storage/`; `(tabs)/profile`, `components/cleanink/Avatar` |
 | Owner schedule | Week view with a date range and booked counts | `GymScheduleController`; `schedule-dashboard` |
 | Personal records | Athletes log lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes benchmark results (time or rounds+reps, RX or scaled, note), as a logbook feed with PRs marked, a whiteboard page per benchmark and a ladder per lift, each with a trend chart over time; per athlete, not per gym; athlete-only | `PersonalRecordController` (`/api/athletes/me/records`); `(tabs)/records`, `movements`, `record-detail` |
 | Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
@@ -43,6 +44,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
+- **Profile photos: dev bucket verified (2026-12-02), staging not yet.** Staging still needs its bucket and Fly secrets (`docs/dev/PRE_PROD_CHECKLIST.md`); until then it runs `STORAGE_DRIVER=fake` and the screen offers a photo that cannot be stored. Production has no bucket.
 - **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
 
 ## Where to look

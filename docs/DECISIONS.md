@@ -40,6 +40,7 @@ appended to the end of their area and added to the index.
 | The Product Is Named BoxOps, Never CrossFit Box | Product and domain | 2026-08-22 | active |
 | The Renewal Scheduler Stays Server-Local | Product and domain | 2026-11-28 | active |
 | Personal Records Belong To The Athlete, Not To A Gym | Product and domain | 2026-11-30 | active |
+| A Profile Photo Belongs To The User And Lives In Public R2 | Product and domain | 2026-12-02 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -682,6 +683,31 @@ at one gym could be shown at another, so the visibility rule must be decided bef
 
 **Relationship to other entries:** a deliberate, narrow exception to the Multi-Tenant Isolation invariant
 in `CLAUDE.md`; every other entity stays gym-scoped.
+
+## A Profile Photo Belongs To The User And Lives In Public R2 (2026-12-02)
+
+**Decision:** A profile photo is a field of the **User** (`users.avatarKey`), not of any gym membership, so the
+same photo shows in every gym the user belongs to. Photos are stored in **Cloudflare R2** in a **public**
+bucket, one bucket per environment, under `avatars/{userId}/{uuid}.{jpg|webp}`. The API never receives the
+file: it issues a short-lived presigned PUT URL whose signature fixes the content type and exact byte length
+(JPEG or WebP, at most 2 MB), the client uploads straight to R2, then confirms with the key. The server builds
+every key itself and accepts a key back only if it sits under the caller's own `avatars/{userId}/` prefix. The
+client shrinks every photo to a 512px JPEG before upload. Tests and offline work use a fake storage driver
+(`STORAGE_DRIVER=fake`, the default); real R2 is `STORAGE_DRIVER=r2` and refuses to boot if any R2 setting is
+missing.
+
+**Rationale:** R2 is already inside the Cloudflare account, is S3-compatible, charges nothing for egress, and
+its free tier (about 10 GB) holds roughly 50,000 avatars. Fly volumes tie data to one machine and Neon would
+store image bytes in the database. A public bucket keeps reads on the CDN with no signing; the owner accepted
+that an avatar URL is readable by anyone who has it. Keys end in a random UUID, so a URL is not guessable from
+a user id alone.
+
+**Revisit when** photos must be hidden from non-members (that needs signed read URLs), when uploads need
+moderation, or when a file type beyond JPEG and WebP is wanted.
+
+**Relationship to other entries:** like *Personal Records Belong To The Athlete*, a narrow exception to the
+Multi-Tenant Isolation invariant: the photo is a fact about the person and crosses gyms by design. Every
+other entity stays gym-scoped.
 
 # Area: Auth and security
 
