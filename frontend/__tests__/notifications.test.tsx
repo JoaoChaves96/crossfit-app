@@ -136,6 +136,23 @@ describe('NotificationsScreen', () => {
     expect(screen.getByText('Second')).toBeTruthy();
   });
 
+  it('renders an announcement with the gym name and the full message', () => {
+    const body = 'Open box Friday at noon: bench press class, so no benches.';
+    mockUseNotifications.mockReturnValue(
+      defaultHookReturn({
+        notifications: [
+          makeNotification({ id: 'a1', type: 'announcement', title: 'Iron Box', body }),
+        ],
+        unreadCount: 1,
+      }),
+    );
+
+    render(<NotificationsScreen />);
+
+    expect(screen.getByText('Iron Box')).toBeTruthy();
+    expect(screen.getByText(body)).toBeTruthy();
+  });
+
   it('shows empty state when no notifications', () => {
     mockUseNotifications.mockReturnValue(defaultHookReturn());
 

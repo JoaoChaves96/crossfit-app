@@ -24,6 +24,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconName> = {
   class_changed: 'edit',
   class_cancelled: 'close',
   class_reminder: 'time',
+  announcement: 'mail',
 };
 
 function getTimeAgo(dateString: string): string {

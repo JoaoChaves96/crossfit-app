@@ -27,6 +27,7 @@ describe('OwnerSidebar', () => {
         'coaches',
         'plans',
         'invites',
+        'announcements',
         'settings',
         'profile',
       ]);

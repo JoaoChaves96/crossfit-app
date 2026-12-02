@@ -18,7 +18,8 @@ export type NotificationType =
   | 'waitlist_promoted'
   | 'class_cancelled'
   | 'class_changed'
-  | 'class_reminder';
+  | 'class_reminder'
+  | 'announcement';
 
 export interface Notification {
   id: string;

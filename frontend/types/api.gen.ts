@@ -608,6 +608,26 @@ export interface paths {
         patch: operations["GymMembersController_setMembershipAutoRoll"];
         trace?: never;
     };
+    "/api/gyms/{gymId}/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an announcement to the gym
+         * @description Sends a plain-text message as a notification to every active member and active coach of the gym (the author excluded). It cannot be edited or taken back. Gym owners only.
+         */
+        post: operations["AnnouncementsController_postAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gyms/{gymId}/profile": {
         parameters: {
             query?: never;
@@ -2700,6 +2720,20 @@ export interface components {
              * @example false
              */
             autoRoll: boolean;
+        };
+        PostAnnouncementRequestDto: {
+            /**
+             * @description Plain text sent to every active member and coach of the gym. Surrounding whitespace is trimmed; it cannot be edited or taken back afterwards.
+             * @example Open box on Friday at noon: we run a bench press class at the same time, so the benches will not be available.
+             */
+            message: string;
+        };
+        PostAnnouncementResponseDto: {
+            /**
+             * @description How many people were notified: active members and active coaches of the gym, excluding the author.
+             * @example 42
+             */
+            recipientCount: number;
         };
         GymProfileDto: {
             /**
@@ -5489,6 +5523,54 @@ export interface operations {
             };
             /** @description Membership or active plan not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnnouncementsController_postAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostAnnouncementRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Announcement sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostAnnouncementResponseDto"];
+                };
+            };
+            /** @description message empty or over 1000 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required, wrong gym, or gym suspended */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
