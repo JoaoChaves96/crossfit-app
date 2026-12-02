@@ -20,6 +20,7 @@ they disagree, and history lives in `docs/log/`.**
 | Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
 | Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly | `GymMembersController`, `membership-renewal.scheduler.ts`; `members` |
 | Profile photos | Set, replace or remove a photo (JPEG or WebP, resized to 512px, uploaded straight to Cloudflare R2); it belongs to the user, shows in every gym, and falls back to initials. Shown on the profile and on the member, coach, class-roster, attendance and results lists | `UserController` (`/api/me/avatar`), `infrastructure/storage/`; `(tabs)/profile`, `components/cleanink/Avatar` |
+| Announcements | An owner sends a plain-text message (up to 1000 characters) to every active member and coach of the gym, as a notification each. Nothing is stored, so it can't be edited or taken back | `AnnouncementsController` (`/api/gyms/:gymId/announcements`); `announcements` |
 | Owner schedule | Week view with a date range and booked counts | `GymScheduleController`; `schedule-dashboard` |
 | Personal records | Athletes log lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes benchmark results (time or rounds+reps, RX or scaled, note), as a logbook feed with PRs marked, a whiteboard page per benchmark and a ladder per lift, each with a trend chart over time; per athlete, not per gym; athlete-only | `PersonalRecordController` (`/api/athletes/me/records`); `(tabs)/records`, `movements`, `record-detail` |
 | Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
@@ -31,7 +32,7 @@ Class and gym changes are tenant-scoped everywhere: every query and mutation is 
 Present in `docs/product/PRODUCT.md` scope but absent from the code (each checked by search on 2026-11-29):
 
 - **Payments:** paying membership fees, invoices, payment history, overdue tracking, revenue summaries. Plans are assigned by the owner; no money moves.
-- **Announcements** to gym members.
+- **Announcements, beyond v1:** a sent history, retracting or editing one, targeting by role or plan, scheduling.
 - **QR-code join.** Joining is by invite link only.
 - **Opening hours and amenities** on the gym profile (a logo URL exists).
 - **Social login.** A `socialLoginId` column exists on users; there is no flow.

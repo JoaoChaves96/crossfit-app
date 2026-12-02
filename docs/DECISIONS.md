@@ -41,6 +41,7 @@ appended to the end of their area and added to the index.
 | The Renewal Scheduler Stays Server-Local | Product and domain | 2026-11-28 | active |
 | Personal Records Belong To The Athlete, Not To A Gym | Product and domain | 2026-11-30 | active |
 | A Profile Photo Belongs To The User And Lives In Public R2 | Product and domain | 2026-12-02 | active |
+| Announcements Are Notification-Only, Owner-Sent, And Cannot Be Retracted | Product and domain | 2026-12-02 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -708,6 +709,27 @@ moderation, or when a file type beyond JPEG and WebP is wanted.
 **Relationship to other entries:** like *Personal Records Belong To The Athlete*, a narrow exception to the
 Multi-Tenant Isolation invariant: the photo is a fact about the person and crosses gyms by design. Every
 other entity stays gym-scoped.
+
+## Announcements Are Notification-Only, Owner-Sent, And Cannot Be Retracted (2026-12-02)
+
+A gym owner can send a plain-text message (1 to 1000 characters) to the whole gym. It is delivered as one
+`announcement` notification per **active member and active coach** of that gym, the author excluded, and
+nothing else is stored: there is no announcements table, no board, no edit and no delete. A correction is a new
+announcement. Only owners post, through `POST /api/gyms/:gymId/announcements`, and a suspended gym cannot.
+Announcements ignore the per-user `notificationPreferences`, which opt out of automated events, not of the
+owner talking to the gym. The notification title is the gym's name, so a member of two gyms can tell the source.
+
+**Rationale:** this pulls forward a feature `MVP_SCREENS.md` had deferred to Phase 2, in its smallest form. The
+motivating case is a short, time-sensitive heads-up ("open box Friday at noon, no benches"), which needs a ping
+more than a board. The owner judged that a follow-up announcement does the same job for members as retracting
+one, so the table, the list and the delete endpoint were not worth building.
+
+**Revisit when** an owner needs a sent history, a way to retract, targeting by role or plan, or scheduling.
+Adding the table later would not link to notifications already sent.
+
+**Relationship to other entries:** supersedes the deferral of announcements in `MVP_SCREENS.md`,
+`DATA_MODEL.md` and `COMMAND_MODEL.md` (`PostAnnouncement`); Phase 2 keeps whatever those documents still
+defer (a board, edit, delete). Push stays out of MVP scope, so delivery is the in-app list only.
 
 # Area: Auth and security
 
