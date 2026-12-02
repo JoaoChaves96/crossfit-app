@@ -26,6 +26,7 @@ import {
   type ClassState,
 } from '@/components/class-management/classStates';
 import { StateBadge } from '@/components/class-management/ClassHeader';
+import { ResultsPanel } from '@/components/class-management/ResultsPanel';
 import { useClassTransition } from '@/components/class-management/useClassTransition';
 import { styles, mobileStyles } from '@/screen-styles/coach-class-details.styles';
 
@@ -34,6 +35,8 @@ import { styles, mobileStyles } from '@/screen-styles/coach-class-details.styles
 type AddOrEditProgrammingResponse = components['schemas']['AddOrEditProgrammingResponseDto'];
 type GetClassProgrammingResponse = components['schemas']['GetClassProgrammingResponseDto'];
 type ClassDetail = components['schemas']['ClassScheduleItemDto'];
+type ClassResultItem = components['schemas']['ClassResultItemDto'];
+type GetClassResultsResponse = components['schemas']['GetClassResultsResponseDto'];
 
 /** Minimum visible height of the auto-growing programming input, in px. */
 const PROGRAMMING_INPUT_MIN_HEIGHT = 140;
@@ -128,6 +131,20 @@ export default function CoachClassDetailsScreen() {
   const [classLoadError, setClassLoadError] = useState<string | null>(null);
   const [isProgrammingLoading, setIsProgrammingLoading] = useState(true);
   const [existingProgramming, setExistingProgramming] = useState<GetClassProgrammingResponse | null>(null);
+
+  // The class's logged results. Coaches view them here — the owner screen they
+  // used to borrow redirects coaches away (USER_JOURNEYS: coach can view results).
+  const [results, setResults] = useState<ClassResultItem[]>([]);
+
+  useEffect(() => {
+    if (!token || !currentGymId || !classId) return;
+    createApiClient({ token })
+      .get<GetClassResultsResponse>(`/api/gyms/${currentGymId}/classes/${classId}/results`)
+      .then((data) => setResults(data.results ?? []))
+      .catch(() => {
+        // Non-fatal, like programming: the panel shows its empty state.
+      });
+  }, [token, currentGymId, classId]);
 
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -486,6 +503,8 @@ export default function CoachClassDetailsScreen() {
                 <View style={ms.separator} />
                 {programmingBody(ms)}
               </View>
+
+              <ResultsPanel results={results} />
             </View>
           </ScrollView>
       </SafeScreen>
@@ -560,6 +579,7 @@ export default function CoachClassDetailsScreen() {
               </View>
               <View style={styles.separator} />
               {programmingBody(styles)}
+              <ResultsPanel results={results} />
             </ScrollView>
           </View>
         </View>

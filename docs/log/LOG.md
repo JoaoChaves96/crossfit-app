@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-02
+
+- **Coach sees results again.** `43c71e4` redirected coaches off `/class-management` and left them no results view (journey 09 went red in CI). `coach-class-details` now renders the `ResultsPanel`, and journey 09 reads it there. Still red in CI: backend `Schema drift` on `personal_records` and `movements`, since 11-30.
+
 ## 2026-12-01
 
 - **Suspended banner.** `GET /api/me/gyms` now carries each gym's `status`; `GymSuspendedBanner` sits above the root `Stack` for every role and shows only when the current gym is not `active`. Seen live on desktop and mobile. Left open: on native the bar sits under the status bar with no inset.

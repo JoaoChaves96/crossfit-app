@@ -254,3 +254,48 @@ describe('CoachClassDetailsScreen — loading the class itself', () => {
     expect(screen.queryByTestId('class-transition-btn')).toBeNull();
   });
 });
+
+describe('CoachClassDetailsScreen — results', () => {
+  it('shows the results logged for the class, so a coach can view them', async () => {
+    const mockApi = createMockApiClient();
+    mockApi.get.mockImplementation(async (url: string) => {
+      if (url.endsWith('/programming')) {
+        return { content: null, loggable: false, lastUpdatedAt: null };
+      }
+      if (url.endsWith('/results')) {
+        return {
+          results: [
+            {
+              id: 'r1',
+              userId: 'u1',
+              userName: 'Ada Athlete',
+              metricType: 'time',
+              value: '300',
+              unit: 'seconds',
+              notes: null,
+              loggedAt: '2026-08-07T10:00:00.000Z',
+              editedAt: null,
+            },
+          ],
+        };
+      }
+      return { ...CLASS_DETAIL, state: 'completed' };
+    });
+    (createApiClient as jest.Mock).mockReturnValue(mockApi);
+    (useLocalSearchParams as jest.Mock).mockReturnValue(buildParams('completed'));
+
+    render(
+      <AuthContext.Provider value={AUTH_CONTEXT}>
+        <GymContext.Provider value={GYM_CONTEXT}>
+          <CoachClassDetailsScreen />
+        </GymContext.Provider>
+      </AuthContext.Provider>
+    );
+    await act(async () => {});
+
+    expect(mockApi.get).toHaveBeenCalledWith(`/api/gyms/${GYM_ID}/classes/${CLASS_ID}/results`);
+    expect(screen.getByTestId('results-panel')).toBeTruthy();
+    expect(screen.getByText('Ada Athlete')).toBeTruthy();
+    expect(screen.getByText('1 logged')).toBeTruthy();
+  });
+});

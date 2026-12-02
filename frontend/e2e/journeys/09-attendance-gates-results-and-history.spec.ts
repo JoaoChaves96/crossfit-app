@@ -188,10 +188,10 @@ test('attendance decides who can log a result, and the result reaches history an
     await expect(b.getByTestId(`training-history-card-${cls.id}`)).toHaveCount(0);
 
     // ── The coach sees A's result on the class, and only A's ────────────────
-    // Scoped to the Results panel: on desktop the Bookings roster is on screen
-    // at the same time and carries BOTH names, so an unscoped name check would
-    // pass no matter what the results contain.
-    await page.goto(`/class-management?classId=${cls.id}`);
+    // The coach's own class screen, not /class-management: that one is the owner
+    // screen and redirects a coach here. Scoped to the Results panel so the check
+    // reads what the results contain, not any name that happens to be on screen.
+    await page.goto(`/coach-class-details?classId=${cls.id}`);
     const resultsPanel = page.getByTestId('results-panel');
     await expect(resultsPanel).toContainText(athleteA.name, { timeout: 20_000 });
     await expect(resultsPanel).toContainText(`${RESULT_DISPLAY} min`);
