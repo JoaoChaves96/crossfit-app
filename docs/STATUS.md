@@ -44,7 +44,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
-- **Profile photos: dev bucket verified (2026-12-02), staging not yet.** Staging still needs its bucket and Fly secrets (`docs/dev/PRE_PROD_CHECKLIST.md`); until then it runs `STORAGE_DRIVER=fake` and the screen offers a photo that cannot be stored. Production has no bucket.
+- **Profile photos on production:** dev and staging are verified with real uploads (2026-12-02); production has no bucket, domain or token until it exists (`docs/dev/PRE_PROD_CHECKLIST.md`).
 - **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
 
 ## Where to look

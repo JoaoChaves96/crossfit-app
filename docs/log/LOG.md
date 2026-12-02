@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-02
 
+- **Profile photos verified on staging.** A real upload, replace and remove works on `app.boxops.dev` against the staging R2 bucket; the checklist item is ticked for dev and staging, and production keeps its own open item.
+
 - **Profile photos.** A photo belongs to the user and lives in public Cloudflare R2, uploaded straight from the client through a presigned URL; shown on the profile and on every member, coach, roster, attendance and results list (`2893fcc`, `19987b1`). Dev bucket verified live; staging needs its Fly secrets and a deploy. An EU-jurisdiction bucket needs `R2_JURISDICTION=eu`, or every upload is a 403 that looks like a bad token.
 
 - **Schema drift fixed.** The PersonalRecords migration built named constraints, a unique name, a cascading user FK and `gen_random_uuid()` ids that the entities never declared (19 statements of drift, red CI since 11-30). The entities now declare them, and migration `DropRecordIdDefaults` removes the two id defaults. The old fifth `@Check` tested `reps` where `repsInFinal` was meant.
