@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { createApiClient } from '@/utils/api-client';
 import type { components } from '@/types/api.gen';
@@ -34,6 +35,7 @@ const FILTERS: Record<string, Category | undefined> = {
 };
 
 export default function RecordsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
 
@@ -47,6 +49,12 @@ export default function RecordsScreen() {
   const [catalogue, setCatalogue] = useState<Movement[]>([]);
 
   const category = FILTERS[filter];
+  const filterLabels: Record<string, string> = {
+    All: t('tabs.records.filterAll'),
+    Lifts: t('tabs.records.filterLifts'),
+    Girls: t('tabs.records.filterGirls'),
+    Heroes: t('tabs.records.filterHeroes'),
+  };
 
   const fetchPage = useCallback(
     async (before: string | null) => {
@@ -68,11 +76,11 @@ export default function RecordsScreen() {
       setItems(page.items);
       setNextBefore(page.nextBefore);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load your records.');
+      setError(err instanceof Error ? err.message : t('tabs.records.couldNotLoad'));
     } finally {
       setLoading(false);
     }
-  }, [token, fetchPage]);
+  }, [token, fetchPage, t]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -112,7 +120,7 @@ export default function RecordsScreen() {
   } else if (isEmptyBook) {
     body = <EmptyLogbook catalogue={catalogue} onOpen={(m) => openMovement(m.id)} />;
   } else if (items.length === 0) {
-    body = <Text testID="records-filter-empty" size="body" tone={Ink.muted}>{`Nothing logged in ${filter} yet.`}</Text>;
+    body = <Text testID="records-filter-empty" size="body" tone={Ink.muted}>{t('tabs.records.filterEmpty', { filter: filterLabels[filter] ?? filter })}</Text>;
   } else {
     body = (
       <View testID="records-feed" style={styles.groups}>
@@ -128,9 +136,9 @@ export default function RecordsScreen() {
         ))}
         {nextBefore !== null && (
           <View style={styles.moreError}>
-            {moreError && <Text testID="records-more-error" size="meta" tone={Status.danger}>Could not load more results.</Text>}
+            {moreError && <Text testID="records-more-error" size="meta" tone={Status.danger}>{t('tabs.records.couldNotLoadMore')}</Text>}
             <View style={styles.more}>
-              <Button testID="records-load-more" variant="quiet" label="Load more" loading={loadingMore} onPress={loadMore} />
+              <Button testID="records-load-more" variant="quiet" label={t('tabs.records.loadMore')} loading={loadingMore} onPress={loadMore} />
             </View>
           </View>
         )}
@@ -140,18 +148,18 @@ export default function RecordsScreen() {
 
   return (
     <ScreenShell
-      title="Records"
+      title={t('tabs.records.title')}
       headerRight={<NotificationBell />}
       action={
         <Button
           testID="records-log"
           icon="add"
-          label="Log a result"
+          label={t('tabs.records.logResult')}
           onPress={() => router.push({ pathname: RecordsRoute.movements, params: { mode: 'pick' } } as never)}
         />
       }
     >
-      <FilterChips options={Object.keys(FILTERS)} active={filter} onChange={setFilter} testIDPrefix="records-chip" />
+      <FilterChips options={Object.keys(FILTERS)} active={filter} onChange={setFilter} testIDPrefix="records-chip" labels={filterLabels} />
       {body}
       {!loading && error === null && (
         <Pressable
@@ -160,7 +168,7 @@ export default function RecordsScreen() {
           onPress={() => router.push(RecordsRoute.movements as never)}
           style={styles.quietRow}
         >
-          <Text size="body" weight="semibold" tone={Ink.muted}>Browse all movements</Text>
+          <Text size="body" weight="semibold" tone={Ink.muted}>{t('tabs.records.browse')}</Text>
           <Icon name="chevronForward" size={16} tone={Ink.faint} />
         </Pressable>
       )}

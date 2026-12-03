@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Pressable, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserGyms } from '@/hooks/useUserGyms';
 import { Icon, Text } from '@/components/cleanink';
@@ -30,6 +31,7 @@ interface GymMenuProps {
  * single-gym caller sees exactly the menu they saw before.
  */
 export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { logout } = useAuth();
@@ -62,7 +64,7 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
         style={menuStyles.selector}
         onPress={() => setOpen(true)}
         testID="gym-menu-trigger"
-        accessibilityLabel={displayName ?? 'Gym menu'}
+        accessibilityLabel={displayName ?? t('nav.gymMenu')}
       >
         {displayName ? (
           <Text weight="bold" tone="strong" tracking="snug" style={[menuStyles.gymName, nameStyle]}>
@@ -86,7 +88,7 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
                 <Text weight="semibold" size="body" tone="strong">{displayName}</Text>
               ) : null}
               <Text size="label" tone="faint" style={displayName ? menuStyles.gymRowSub : undefined}>
-                {canSwitch ? 'Current gym' : 'Your gym'}
+                {canSwitch ? t('nav.currentGym') : t('nav.yourGym')}
               </Text>
             </View>
 
@@ -125,7 +127,7 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
             >
               {/* Two Reds: destructive Log Out uses the deeper danger red, not the accent. */}
               <Icon name="logout" size={18} tone={Status.danger} />
-              <Text weight="medium" size="body" tone={Status.danger}>Log Out</Text>
+              <Text weight="medium" size="body" tone={Status.danger}>{t('common.logOut')}</Text>
             </TouchableOpacity>
           </View>
         </Pressable>

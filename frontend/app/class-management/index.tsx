@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
@@ -32,14 +33,15 @@ type GetClassResultsResponse = components['schemas']['GetClassResultsResponseDto
 
 type MobileTab = 'info' | 'bookings' | 'results' | 'programming';
 
-const MOBILE_TABS: { key: MobileTab; label: string }[] = [
-  { key: 'info', label: 'Info' },
-  { key: 'bookings', label: 'Bookings' },
-  { key: 'results', label: 'Results' },
-  { key: 'programming', label: 'Programming' },
+const MOBILE_TABS: { key: MobileTab; labelKey: string }[] = [
+  { key: 'info', labelKey: 'classes.management.tabInfo' },
+  { key: 'bookings', labelKey: 'nav.tabBookings' },
+  { key: 'results', labelKey: 'classes.results.title' },
+  { key: 'programming', labelKey: 'classes.label.programming' },
 ];
 
 export default function ClassManagement() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, user } = useAuth();
   const { currentGymId } = useGym();
@@ -74,12 +76,12 @@ export default function ClassManagement() {
       );
       setClassDetail(data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load class';
+      const msg = err instanceof Error ? err.message : t('classes.management.failedLoadClass');
       setClassError(msg);
     } finally {
       setIsLoadingClass(false);
     }
-  }, [token, currentGymId, classId]);
+  }, [token, currentGymId, classId, t]);
 
   const fetchBookings = useCallback(async () => {
     if (!token || !currentGymId || !classId) return;
@@ -92,12 +94,12 @@ export default function ClassManagement() {
       );
       setAllBookings(data.bookings ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load bookings';
+      const msg = err instanceof Error ? err.message : t('classes.management.failedLoadBookings');
       setBookingsError(msg);
     } finally {
       setIsLoadingBookings(false);
     }
-  }, [token, currentGymId, classId]);
+  }, [token, currentGymId, classId, t]);
 
   const fetchResults = useCallback(async () => {
     if (!token || !currentGymId || !classId) return;
@@ -110,12 +112,12 @@ export default function ClassManagement() {
       );
       setResults(data.results ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load results';
+      const msg = err instanceof Error ? err.message : t('classes.management.failedLoadResults');
       setResultsError(msg);
     } finally {
       setIsLoadingResults(false);
     }
-  }, [token, currentGymId, classId]);
+  }, [token, currentGymId, classId, t]);
 
   useEffect(() => {
     fetchClassDetail();
@@ -214,7 +216,7 @@ export default function ClassManagement() {
           <View style={styles.centeredFeedback}>
             <Text size="body" tone={Ink.strong} style={styles.errorText}>{classError}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={fetchClassDetail}>
-              <Text size="body" weight="medium">Retry</Text>
+              <Text size="body" weight="medium">{t('common.retry')}</Text>
             </TouchableOpacity>
           </View>
         ) : classDetail ? (
@@ -245,7 +247,7 @@ export default function ClassManagement() {
                   <>
                     <Text size="body" tone={Ink.strong} style={styles.errorText}>{bookingsError}</Text>
                     <TouchableOpacity style={styles.retryBtn} onPress={fetchBookings}>
-                      <Text size="body" weight="medium">Retry</Text>
+                      <Text size="body" weight="medium">{t('common.retry')}</Text>
                     </TouchableOpacity>
                   </>
                 ) : null}
@@ -253,7 +255,7 @@ export default function ClassManagement() {
                   <>
                     <Text size="body" tone={Ink.strong} style={styles.errorText}>{resultsError}</Text>
                     <TouchableOpacity style={styles.retryBtn} onPress={fetchResults}>
-                      <Text size="body" weight="medium">Retry</Text>
+                      <Text size="body" weight="medium">{t('common.retry')}</Text>
                     </TouchableOpacity>
                   </>
                 ) : null}
@@ -274,7 +276,7 @@ export default function ClassManagement() {
                           size="meta"
                           weight={isActive ? 'semibold' : 'regular'}
                           tone={isActive ? 'strong' : 'muted'}>
-                          {tab.label}
+                          {t(tab.labelKey)}
                         </Text>
                       </TouchableOpacity>
                     );

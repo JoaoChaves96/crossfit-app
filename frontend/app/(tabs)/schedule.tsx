@@ -17,6 +17,7 @@
  *   finish review, the verdict, and DESIGN.md.
  */
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
 import {
   View,
   FlatList,
@@ -26,6 +27,7 @@ import {
   GestureResponderEvent,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
@@ -76,14 +78,14 @@ interface EnrichedClass extends ClassScheduleItem {
 // open = muted green; booked/waitlisted = crimson wash (both are the athlete's
 // own held spot, a positive personal state); full = deeper danger red (a
 // blocking, unavailable state); lifecycle states = neutral.
-const CHIP_CONFIG: Record<CardStatus, { tone: ChipTone; label: string }> = {
-  open: { tone: 'open', label: 'Open' },
-  booked: { tone: 'accent', label: 'Booked' },
-  waitlisted: { tone: 'accent', label: 'Waitlisted' },
-  full: { tone: 'danger', label: 'Full' },
-  closed: { tone: 'neutral', label: 'Closed' },
-  in_progress: { tone: 'neutral', label: 'In Progress' },
-  completed: { tone: 'neutral', label: 'Completed' },
+const CHIP_CONFIG: Record<CardStatus, { tone: ChipTone; labelKey: string }> = {
+  open: { tone: 'open', labelKey: 'tabs.schedule.chipOpen' },
+  booked: { tone: 'accent', labelKey: 'tabs.schedule.chipBooked' },
+  waitlisted: { tone: 'accent', labelKey: 'tabs.schedule.chipWaitlisted' },
+  full: { tone: 'danger', labelKey: 'tabs.schedule.chipFull' },
+  closed: { tone: 'neutral', labelKey: 'tabs.schedule.chipClosed' },
+  in_progress: { tone: 'neutral', labelKey: 'tabs.schedule.chipInProgress' },
+  completed: { tone: 'neutral', labelKey: 'tabs.schedule.chipCompleted' },
 };
 
 // ─── Controls config ──────────────────────────────────────────────────────────
@@ -93,16 +95,12 @@ const CANONICAL_CLASS_TYPES = ['CrossFit', 'Gymnastics', 'Hyrox'] as const;
 type TimeView = 'week' | 'day';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function getSpotsText(bookedCount: number, capacity: number): string {
-  return `${bookedCount} / ${capacity} spots`;
-}
-
 // Format a "YYYY-MM-DD" schedule date into a human separator label.
 // Parses the parts explicitly to avoid UTC-vs-local off-by-one shifts.
 function formatDateLabel(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  return formatDate(date, { weekday: 'long', month: 'short', day: 'numeric' }, 'en-US');
 }
 
 /**
@@ -113,12 +111,12 @@ function formatDateLabel(iso: string): string {
  * render the previous day for anyone west of Greenwich.
  */
 function formatCutoffDate(day: string): string {
-  return new Date(`${day}T00:00:00.000Z`).toLocaleDateString('en-US', {
+  return formatDate(`${day}T00:00:00.000Z`, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
-  });
+  }, 'en-US');
 }
 
 // Group classes (already sorted by date then time) into consecutive date
@@ -187,6 +185,7 @@ function CardActionButton({
   onWaitlist,
   isCancelling,
 }: CardActionButtonProps) {
+  const { t } = useTranslation();
   const stopAndCall = (handler: () => void) => (e: GestureResponderEvent) => {
     e.stopPropagation();
     handler();
@@ -201,7 +200,7 @@ function CardActionButton({
     return (
       <Button
         variant="danger"
-        label="Cancel Booking"
+        label={t('tabs.schedule.cancelBooking')}
         loading={isCancelling}
         onPress={stopAndCall(onCancel)}
       />
@@ -212,7 +211,7 @@ function CardActionButton({
     return (
       <Button
         variant="quiet"
-        label="Leave Waitlist"
+        label={t('tabs.schedule.leaveWaitlist')}
         loading={isCancelling}
         onPress={stopAndCall(onCancel)}
       />
@@ -220,11 +219,11 @@ function CardActionButton({
   }
 
   if (status === 'full') {
-    return <Button variant="quiet" label="Join Waitlist" onPress={stopAndCall(onWaitlist)} />;
+    return <Button variant="quiet" label={t('tabs.schedule.joinWaitlist')} onPress={stopAndCall(onWaitlist)} />;
   }
 
   // open
-  return <Button variant="primary" label="Book Class" onPress={stopAndCall(onBook)} />;
+  return <Button variant="primary" label={t('tabs.schedule.bookClass')} onPress={stopAndCall(onBook)} />;
 }
 
 // ─── Class card ───────────────────────────────────────────────────────────────
@@ -236,8 +235,11 @@ interface ClassCardProps {
 }
 
 function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
+  const { t } = useTranslation();
   const isFull = item.userBookingStatus === 'full';
-  const spotsText = isFull ? 'Full · Waitlist open' : getSpotsText(item.bookedCount, item.capacity);
+  const spotsText = isFull
+    ? t('tabs.schedule.fullWaitlistOpen')
+    : t('tabs.schedule.spots', { booked: item.bookedCount, capacity: item.capacity });
 
   return (
     <Pressable testID={`athlete-class-card-${item.id}`} style={styles.card} onPress={onPress}>
@@ -251,7 +253,10 @@ function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
             {item.classTypeName}
           </Text>
         </View>
-        <StatusChip {...CHIP_CONFIG[item.userBookingStatus]} />
+        <StatusChip
+          tone={CHIP_CONFIG[item.userBookingStatus].tone}
+          label={t(CHIP_CONFIG[item.userBookingStatus].labelKey)}
+        />
       </View>
 
       {/* Quiet metadata: spots, space, coach */}
@@ -341,12 +346,13 @@ function ScheduleControls({
   onFilterChange,
   containerStyle,
 }: ScheduleControlsProps) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.controls, containerStyle]}>
       <SegmentedToggle<TimeView>
         options={[
-          { value: 'week', label: 'Week' },
-          { value: 'day', label: 'Day' },
+          { value: 'week', label: t('tabs.schedule.week') },
+          { value: 'day', label: t('tabs.schedule.day') },
         ]}
         value={timeView}
         onChange={onTimeViewChange}
@@ -357,6 +363,7 @@ function ScheduleControls({
         active={activeFilter}
         onChange={onFilterChange}
         testIDPrefix="schedule-chip"
+        labels={{ [ALL_FILTER]: t('tabs.schedule.filterAll') }}
       />
     </View>
   );
@@ -364,6 +371,7 @@ function ScheduleControls({
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function ScheduleScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
@@ -467,13 +475,13 @@ export default function ScheduleScreen() {
       setGymTimezone(scheduleResponse.timezone);
       setPlanExpiresAt(scheduleResponse.planExpiresAt ?? null);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load classes';
+      const message = err instanceof Error ? err.message : t('tabs.schedule.failedLoad');
       setError(message);
     } finally {
       hasLoadedRef.current = true;
       setIsLoading(false);
     }
-  }, [authLoading, gymLoading, token, currentGymId]);
+  }, [authLoading, gymLoading, token, currentGymId, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -492,12 +500,12 @@ export default function ScheduleScreen() {
 
   const handleCancelBooking = (classId: string, bookingId: string) => {
     showConfirm(
-      'Cancel Booking',
-      'Are you sure you want to cancel this booking?',
+      t('tabs.schedule.cancelBooking'),
+      t('tabs.schedule.cancelBookingMessage'),
       [
-        { text: 'Keep Booking', style: 'cancel', onPress: () => {} },
+        { text: t('tabs.schedule.keepBooking'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Cancel Booking',
+          text: t('tabs.schedule.cancelBooking'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -506,8 +514,8 @@ export default function ScheduleScreen() {
               await client.delete(`/api/gyms/${currentGymId}/classes/bookings/${bookingId}`);
               await fetchData();
             } catch (err) {
-              const message = err instanceof Error ? err.message : 'Failed to cancel booking';
-              showError('Cancellation Error', message);
+              const message = err instanceof Error ? err.message : t('tabs.schedule.failedCancel');
+              showError(t('tabs.schedule.cancellationError'), message);
             } finally {
               setCancellingBookingId(null);
             }
@@ -524,7 +532,7 @@ export default function ScheduleScreen() {
         {isDesktop && <DesktopTopNav />}
         <View style={styles.centeredState}>
           <Text size="body" tone={Ink.muted} style={{ textAlign: 'center' }}>
-            Please select a gym and log in to view classes.
+            {t('tabs.schedule.selectGymLogin')}
           </Text>
         </View>
       </View>
@@ -569,7 +577,7 @@ export default function ScheduleScreen() {
   const cutoffNote = planExpiresAt ? (
     <View style={styles.cutoffNote}>
       <Text size="meta" tone={Ink.faint} style={{ textAlign: 'center' }}>
-        {`Your plan covers classes through ${formatCutoffDate(planExpiresAt)}. Talk to your coach to renew.`}
+        {t('tabs.schedule.cutoffNote', { date: formatCutoffDate(planExpiresAt) })}
       </Text>
     </View>
   ) : null;
@@ -598,9 +606,9 @@ export default function ScheduleScreen() {
           <View style={styles.emptyIconCircle}>
             <Icon name="calendar" size={30} tone={Ink.faint} />
           </View>
-          <Text size="title" weight="bold" tracking="snug">No classes scheduled</Text>
+          <Text size="title" weight="bold" tracking="snug">{t('tabs.schedule.emptyTitle')}</Text>
           <Text size="body" tone={Ink.muted} style={styles.emptyDesc}>
-            There are no classes for this period. Try changing the day or adjusting your filters.
+            {t('tabs.schedule.emptyDesc')}
           </Text>
         </View>
         {cutoffNote}
@@ -627,7 +635,7 @@ export default function ScheduleScreen() {
               {dateGroups.length === 0 ? (
                 <View style={styles.filteredEmpty}>
                   <Text size="body" tone={Ink.faint} style={{ textAlign: 'center' }}>
-                    No classes match the selected filters.
+                    {t('tabs.schedule.noMatch')}
                   </Text>
                 </View>
               ) : (
@@ -694,7 +702,7 @@ export default function ScheduleScreen() {
         ListEmptyComponent={
           <View style={styles.filteredEmpty}>
             <Text size="body" tone={Ink.faint} style={{ textAlign: 'center' }}>
-              No classes match the selected filters.
+              {t('tabs.schedule.noMatch')}
             </Text>
           </View>
         }

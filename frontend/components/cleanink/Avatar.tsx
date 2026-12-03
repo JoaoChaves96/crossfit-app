@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
+import { useTranslation } from 'react-i18next';
 import { Ground } from '@/constants/design';
 import { Text } from './Text';
 
@@ -21,6 +22,7 @@ export function getInitials(name: string): string {
 
 /** The one person-circle: a photo when the user set one, initials otherwise. */
 export function Avatar({ name, url, size = 32 }: AvatarProps) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const circle = {
     width: size,
@@ -41,7 +43,7 @@ export function Avatar({ name, url, size = 32 }: AvatarProps) {
           style={{ width: size, height: size }}
           contentFit="cover"
           onError={() => setFailed(true)}
-          accessibilityLabel={`${name} photo`}
+          accessibilityLabel={t('ui.avatar.photoOf', { name })}
           testID="avatar-image"
         />
       ) : (

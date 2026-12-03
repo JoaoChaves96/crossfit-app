@@ -6,6 +6,8 @@
  * SegmentedToggle for units, and one primary crimson action. Monochrome ground,
  * drawn Ionicons, Hanken Grotesk throughout — no native chrome, no emoji.
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -47,12 +49,22 @@ type MetricType = LogResultDto['metricType'];
 type MetricUnit = LogResultDto['unit'];
 
 // --- Constants ---
-const METRIC_LABELS: Record<MetricType, string> = {
-  time: 'TIME',
-  reps: 'REPS',
-  weight: 'WEIGHT',
-  rounds: 'ROUNDS',
-  note: 'NOTE',
+const METRIC_LABEL_KEYS: Record<MetricType, string> = {
+  time: 'classes.log.metricTime',
+  reps: 'classes.log.metricReps',
+  weight: 'classes.log.metricWeight',
+  rounds: 'classes.log.metricRounds',
+  note: 'classes.log.metricNote',
+};
+
+const UNIT_LABEL_KEYS: Record<MetricUnit, string> = {
+  seconds: 'classes.log.unitSeconds',
+  minutes: 'classes.log.unitMinutes',
+  reps: 'classes.log.unitReps',
+  kg: 'classes.log.unitKg',
+  lb: 'classes.log.unitLb',
+  rounds: 'classes.log.unitRounds',
+  none: '',
 };
 
 const METRIC_UNITS: Record<MetricType, MetricUnit[]> = {
@@ -73,15 +85,6 @@ const DEFAULT_UNIT: Record<MetricType, MetricUnit> = {
 
 const ALL_METRIC_TYPES: MetricType[] = ['time', 'reps', 'weight', 'rounds', 'note'];
 
-// Metric-type chip labels are the display text; map back to the type on change.
-const METRIC_TYPE_OPTIONS = ALL_METRIC_TYPES.map((t) => METRIC_LABELS[t]);
-const METRIC_TYPE_BY_LABEL: Record<string, MetricType> = ALL_METRIC_TYPES.reduce(
-  (acc, t) => {
-    acc[METRIC_LABELS[t]] = t;
-    return acc;
-  },
-  {} as Record<string, MetricType>,
-);
 
 // --- Sub-components ---
 
@@ -94,26 +97,28 @@ function LoadingScreen() {
 }
 
 function ErrorScreen({ message, onBack }: { message: string; onBack: () => void }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.centered}>
       <Text size="body" tone={Status.danger} style={{ textAlign: 'center' }}>
         {message}
       </Text>
       <View style={{ width: 160 }}>
-        <Button variant="quiet" label="Go Back" onPress={onBack} />
+        <Button variant="quiet" label={t('classes.goBack')} onPress={onBack} />
       </View>
     </View>
   );
 }
 
 function ProgrammingSection({ content }: { content: string }) {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(true);
   const preview = content.length > 120 ? content.slice(0, 120) + '…' : content;
 
   return (
     <View style={styles.card}>
       <Text size="label" weight="semibold" tone={Ink.muted} upper>
-        Programming
+        {t('classes.label.programming')}
       </Text>
       <Text size="body" tone={Ink.muted} style={styles.progContent}>
         {collapsed ? preview : content}
@@ -121,7 +126,7 @@ function ProgrammingSection({ content }: { content: string }) {
       {content.length > 120 && (
         <TouchableOpacity onPress={() => setCollapsed((c) => !c)} activeOpacity={0.7} style={styles.progToggle}>
           <Text size="meta" weight="semibold" tone={Accent.base}>
-            {collapsed ? 'Show more' : 'Show less'}
+            {collapsed ? t('classes.log.showMore') : t('classes.log.showLess')}
           </Text>
         </TouchableOpacity>
       )}
@@ -147,13 +152,14 @@ function UnitSelector({
   selected: MetricUnit;
   onChange: (unit: MetricUnit) => void;
 }) {
+  const { t } = useTranslation();
   const units = METRIC_UNITS[metricType];
 
   if (units.length <= 1) {
     return (
       <View style={styles.unitStatic}>
         <Text size="body" weight="semibold" tone={Ink.faint}>
-          {units[0] === 'none' ? '' : units[0]}
+          {units[0] === 'none' ? '' : t(UNIT_LABEL_KEYS[units[0]])}
         </Text>
       </View>
     );
@@ -161,7 +167,7 @@ function UnitSelector({
 
   return (
     <SegmentedToggle<MetricUnit>
-      options={units.map((u) => ({ value: u, label: u }))}
+      options={units.map((u) => ({ value: u, label: t(UNIT_LABEL_KEYS[u]) }))}
       value={selected}
       onChange={onChange}
     />
@@ -171,6 +177,7 @@ function UnitSelector({
 // --- Main screen ---
 
 export default function LogResultsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
@@ -237,7 +244,7 @@ export default function LogResultsScreen() {
           setNotes(typeof myResult.notes === 'string' ? myResult.notes : '');
         }
       } catch (err) {
-        setFetchError(err instanceof Error ? err.message : 'Failed to load class data');
+        setFetchError(err instanceof Error ? err.message : i18n.t('classes.log.failedLoad'));
       } finally {
         setIsLoading(false);
       }
@@ -256,7 +263,7 @@ export default function LogResultsScreen() {
 
     const trimmedValue = metricValue.trim();
     if (metricType !== 'note' && trimmedValue === '') {
-      setSubmitError('Please enter a value for your result.');
+      setSubmitError(t('classes.log.enterValue'));
       return;
     }
 
@@ -294,7 +301,7 @@ export default function LogResultsScreen() {
 
       router.back();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to submit result');
+      setSubmitError(err instanceof Error ? err.message : t('classes.log.failedSubmit'));
     } finally {
       setIsSubmitting(false);
     }
@@ -306,15 +313,15 @@ export default function LogResultsScreen() {
     return <ErrorScreen message={fetchError} onBack={() => router.back()} />;
   }
 
-  const classTypeName = classData?.classTypeName ?? 'Class';
+  const classTypeName = classData?.classTypeName ?? t('classes.log.fallbackClass');
   const scheduledDate = classData ? formatDayMonth(classData.scheduledDate) : '';
   const hasProgramming =
     programming !== null && typeof programming.content === 'string' && programming.content.trim() !== '';
   const isLoggable = programming?.loggable ?? true;
 
-  const metricLabel = METRIC_LABELS[metricType];
+  const metricLabel = t(METRIC_LABEL_KEYS[metricType]).toUpperCase();
   const isNoteType = metricType === 'note';
-  const btnLabel = isEditMode ? 'UPDATE RESULT' : 'SAVE RESULT';
+  const btnLabel = (isEditMode ? t('classes.log.update') : t('classes.log.saveResult')).toUpperCase();
 
   // ── Shared form content ────────────────────────────────────────────────────
   const formContent = (
@@ -327,7 +334,7 @@ export default function LogResultsScreen() {
         <View style={styles.warningCard}>
           <Icon name="info" size={16} tone={Ink.muted} />
           <Text size="meta" tone={Ink.muted} style={styles.warningText}>
-            Result logging is not enabled for this class.
+            {t('classes.log.notEnabled')}
           </Text>
         </View>
       )}
@@ -335,7 +342,7 @@ export default function LogResultsScreen() {
       {/* Form section */}
       <View style={styles.card}>
         <Text size="title" weight="semibold" tracking="snug">
-          Your Result
+          {t('classes.log.yourResult')}
         </Text>
 
         {/* Edit mode indicator */}
@@ -343,7 +350,7 @@ export default function LogResultsScreen() {
           <View style={styles.editStateRow}>
             <Icon name="edit" size={14} tone={Ink.faint} />
             <Text size="meta" weight="medium" tone={Ink.faint}>
-              Edit state — result already logged
+              {t('classes.log.editState')}
             </Text>
           </View>
         )}
@@ -351,12 +358,15 @@ export default function LogResultsScreen() {
         {/* Metric type selector (only in new result mode) */}
         {!isEditMode && (
           <View style={styles.fieldGroup}>
-            <FieldLabel>METRIC TYPE</FieldLabel>
+            <FieldLabel>{t('classes.log.metricType').toUpperCase()}</FieldLabel>
             <FilterChips
               wrap
-              options={METRIC_TYPE_OPTIONS}
-              active={METRIC_LABELS[metricType]}
-              onChange={(label) => setMetricType(METRIC_TYPE_BY_LABEL[label])}
+              options={ALL_METRIC_TYPES}
+              labels={Object.fromEntries(
+                ALL_METRIC_TYPES.map((m) => [m, t(METRIC_LABEL_KEYS[m]).toUpperCase()]),
+              )}
+              active={metricType}
+              onChange={(value) => setMetricType(value as MetricType)}
             />
           </View>
         )}
@@ -377,7 +387,7 @@ export default function LogResultsScreen() {
                 onChangeText={setMetricValue}
                 onFocus={() => setFocusedField('value')}
                 onBlur={() => setFocusedField(null)}
-                placeholder="Add a note…"
+                placeholder={t('classes.log.notePlaceholder')}
                 placeholderTextColor={Ink.faint}
                 multiline
                 numberOfLines={2}
@@ -407,7 +417,7 @@ export default function LogResultsScreen() {
 
         {/* Notes field */}
         <View style={styles.notesWrap}>
-          <FieldLabel>NOTES (optional)</FieldLabel>
+          <FieldLabel>{t('classes.log.notesOptional')}</FieldLabel>
           <TextInput
             style={[
               styles.input,
@@ -418,7 +428,7 @@ export default function LogResultsScreen() {
             onChangeText={setNotes}
             onFocus={() => setFocusedField('notes')}
             onBlur={() => setFocusedField(null)}
-            placeholder="Add a note…"
+            placeholder={t('classes.log.notePlaceholder')}
             placeholderTextColor={Ink.faint}
             multiline
             numberOfLines={3}

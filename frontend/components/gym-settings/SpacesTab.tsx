@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { showAlert, showConfirm, showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
@@ -24,17 +26,18 @@ interface EmptySpacesProps {
 }
 
 function EmptySpaces({ onAddPress }: EmptySpacesProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <View style={styles.emptyIcon}>
         <Icon name="place" size={28} tone="faint" />
       </View>
-      <Text size="title" weight="semibold" tone="strong">No spaces configured yet</Text>
+      <Text size="title" weight="semibold" tone="strong">{t('owner.settings.spaces.emptyTitle')}</Text>
       <Text size="meta" tone="muted" style={styles.emptyDesc}>
-        Add your first training space to start organizing classes.
+        {t('owner.settings.spaces.emptyDesc')}
       </Text>
       <View style={styles.emptyBtnWrap}>
-        <Button testID="add-space-btn" label="Add Space" variant="primary" onPress={onAddPress} />
+        <Button testID="add-space-btn" label={t('owner.settings.spaces.add')} variant="primary" onPress={onAddPress} />
       </View>
     </View>
   );
@@ -50,25 +53,26 @@ interface SpacesTableProps {
 }
 
 function SpacesTable({ spaces, onEdit, onDelete, onAddPress }: SpacesTableProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Spaces</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('owner.settings.spaces.heading')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-space-btn" label="Add Space" variant="primary" onPress={onAddPress} />
+          <Button testID="add-space-btn" label={t('owner.settings.spaces.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
 
       <View style={styles.table}>
         <View style={styles.tableHeader}>
           <View style={styles.colName}>
-            <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
           </View>
           <View style={styles.colCapacity}>
-            <Text size="label" weight="semibold" tone="faint" upper>Base Capacity</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.spaces.colBaseCapacity')}</Text>
           </View>
           <View style={styles.colActions}>
-            <Text size="label" weight="semibold" tone="faint" upper>Actions</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.actions')}</Text>
           </View>
         </View>
 
@@ -84,7 +88,7 @@ function SpacesTable({ spaces, onEdit, onDelete, onAddPress }: SpacesTableProps)
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`space-edit-btn-${space.id}`}
-                  label="Edit"
+                  label={t('owner.common.edit')}
                   variant="quiet"
                   onPress={() => onEdit(space)}
                 />
@@ -92,7 +96,7 @@ function SpacesTable({ spaces, onEdit, onDelete, onAddPress }: SpacesTableProps)
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`space-delete-btn-${space.id}`}
-                  label="Delete"
+                  label={t('owner.common.delete')}
                   variant="danger"
                   onPress={() => onDelete(space)}
                 />
@@ -114,6 +118,7 @@ interface SpaceCardProps {
 }
 
 function SpaceCard({ space, onEdit, onDelete }: SpaceCardProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.entityCard}>
       <View style={styles.entityCardTop}>
@@ -124,7 +129,7 @@ function SpaceCard({ space, onEdit, onDelete }: SpaceCardProps) {
           <View style={styles.entityCardActionBtn}>
             <Button
               testID={`space-edit-btn-${space.id}`}
-              label="Edit"
+              label={t('owner.common.edit')}
               variant="quiet"
               onPress={() => onEdit(space)}
             />
@@ -132,14 +137,14 @@ function SpaceCard({ space, onEdit, onDelete }: SpaceCardProps) {
           <View style={styles.entityCardActionBtn}>
             <Button
               testID={`space-delete-btn-${space.id}`}
-              label="Delete"
+              label={t('owner.common.delete')}
               variant="danger"
               onPress={() => onDelete(space)}
             />
           </View>
         </View>
       </View>
-      <Text size="meta" tone="muted">Base capacity: {space.baseCapacity}</Text>
+      <Text size="meta" tone="muted">{t('owner.settings.spaces.baseCapacity', { n: space.baseCapacity })}</Text>
     </View>
   );
 }
@@ -154,12 +159,13 @@ interface SpacesCardListProps {
 }
 
 function SpacesCardList({ spaces, onEdit, onDelete, onAddPress }: SpacesCardListProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Spaces</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('owner.settings.spaces.heading')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-space-btn" label="Add Space" variant="primary" onPress={onAddPress} />
+          <Button testID="add-space-btn" label={t('owner.settings.spaces.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
       <View style={styles.spaceCardList}>
@@ -183,6 +189,7 @@ interface SpaceFormProps {
 }
 
 function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCancel }: SpaceFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [capacity, setCapacity] = useState(initialCapacity);
 
@@ -190,11 +197,11 @@ function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCan
     const trimmedName = name.trim();
     const parsedCapacity = parseInt(capacity, 10);
     if (!trimmedName) {
-      showAlert('Validation', 'Space name is required.');
+      showAlert(t('owner.common.validation'), t('owner.settings.spaces.nameRequired'));
       return;
     }
     if (isNaN(parsedCapacity) || parsedCapacity < 1) {
-      showAlert('Validation', 'Base capacity must be a positive number.');
+      showAlert(t('owner.common.validation'), t('owner.settings.spaces.capacityPositive'));
       return;
     }
     onSave(trimmedName, parsedCapacity);
@@ -202,16 +209,16 @@ function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCan
 
   return (
     <View style={styles.content}>
-      <Text size="title" weight="semibold" tone="strong">{mode === 'add' ? 'Add Space' : 'Edit Space'}</Text>
+      <Text size="title" weight="semibold" tone="strong">{mode === 'add' ? t('owner.settings.spaces.add') : t('owner.settings.spaces.formEdit')}</Text>
       <View style={styles.formCard}>
-        <Text size="body" weight="semibold" tone="strong">Space Name &amp; Capacity</Text>
+        <Text size="body" weight="semibold" tone="strong">{t('owner.settings.spaces.formSection')}</Text>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Space Name</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.spaces.spaceName')}</Text>
           <TextInput
             testID="space-name-input"
             style={styles.input}
-            placeholder="e.g. Main Floor"
+            placeholder={t('owner.settings.spaces.namePlaceholder')}
             placeholderTextColor={Ink.faint}
             value={name}
             onChangeText={setName}
@@ -220,11 +227,11 @@ function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCan
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Base Capacity</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.spaces.colBaseCapacity')}</Text>
           <TextInput
             testID="space-capacity-input"
             style={styles.input}
-            placeholder="e.g. 20"
+            placeholder={t('owner.settings.spaces.capacityPlaceholder')}
             placeholderTextColor={Ink.faint}
             value={capacity}
             onChangeText={setCapacity}
@@ -237,7 +244,7 @@ function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCan
           <View style={styles.formBtnWrap}>
             <Button
               testID="space-form-save-btn"
-              label="Save"
+              label={t('common.save')}
               variant="primary"
               onPress={handleSave}
               loading={isSaving}
@@ -246,7 +253,7 @@ function SpaceForm({ mode, initialName, initialCapacity, isSaving, onSave, onCan
           <View style={styles.formBtnWrap}>
             <Button
               testID="space-form-cancel-btn"
-              label="Cancel"
+              label={t('common.cancel')}
               variant="quiet"
               onPress={onCancel}
               disabled={isSaving}
@@ -267,6 +274,7 @@ interface SpacesTabProps {
 }
 
 export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
+  const { t } = useTranslation();
   const [spaces, setSpaces] = useState<SpaceItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -284,7 +292,7 @@ export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
       );
       setSpaces(data.spaces ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load spaces';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.spaces.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -309,12 +317,12 @@ export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
     // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
     // no-op (`static alert() {}`), so on web Delete silently did nothing.
     showConfirm(
-      'Delete Space',
-      `Are you sure you want to delete "${space.name}"?`,
+      i18n.t('owner.settings.spaces.deleteTitle'),
+      i18n.t('owner.settings.spaces.deleteMessage', { name: space.name }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
+        { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Delete',
+          text: i18n.t('owner.common.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -324,8 +332,8 @@ export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
               );
               await fetchSpaces();
             } catch (err) {
-              const msg = err instanceof Error ? err.message : 'Failed to delete space';
-              showError('Error', msg);
+              const msg = err instanceof Error ? err.message : i18n.t('owner.settings.spaces.failedDelete');
+              showError(i18n.t('owner.common.error'), msg);
             }
           },
         },
@@ -354,8 +362,8 @@ export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
       setEditingSpace(null);
       await fetchSpaces();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save space';
-      showError('Error', msg);
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.spaces.failedSave');
+      showError(i18n.t('owner.common.error'), msg);
     } finally {
       setIsSaving(false);
     }
@@ -379,7 +387,7 @@ export function SpacesTab({ gymId, token, isMobile }: SpacesTabProps) {
       <View style={styles.feedbackContainer}>
         <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.retryBtn} onPress={fetchSpaces}>
-          <Text size="body" tone="strong">Retry</Text>
+          <Text size="body" tone="strong">{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );

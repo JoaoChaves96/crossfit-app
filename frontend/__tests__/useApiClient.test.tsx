@@ -345,3 +345,17 @@ describe('useApiClient — public (unauthenticated) requests', () => {
     ).not.toThrow();
   });
 });
+
+describe('ApiError copy follows the active locale', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ApiError } = require('@/utils/api-client');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { setActiveLocale } = require('@/i18n');
+  afterEach(() => setActiveLocale('en'));
+
+  it('is English by default and Portuguese after switching', async () => {
+    expect(new ApiError(403, '').message).toBe('You do not have permission to do that.');
+    await setActiveLocale('pt-PT');
+    expect(new ApiError(403, '').message).toBe('Não tens permissão para fazer isto.');
+  });
+});

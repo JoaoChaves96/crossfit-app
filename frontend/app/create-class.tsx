@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Platform,
@@ -35,14 +37,14 @@ type GetSpacesResponse = components['schemas']['GetSpacesResponseDto'];
 type ScheduleMode = 'single' | 'recurring';
 
 // Weekday chips map to the backend's day-of-week encoding (0=Sunday … 6=Saturday).
-const WEEKDAYS: { label: string; value: number }[] = [
-  { label: 'Mon', value: 1 },
-  { label: 'Tue', value: 2 },
-  { label: 'Wed', value: 3 },
-  { label: 'Thu', value: 4 },
-  { label: 'Fri', value: 5 },
-  { label: 'Sat', value: 6 },
-  { label: 'Sun', value: 0 },
+const WEEKDAYS: { key: string; value: number }[] = [
+  { key: 'mon', value: 1 },
+  { key: 'tue', value: 2 },
+  { key: 'wed', value: 3 },
+  { key: 'thu', value: 4 },
+  { key: 'fri', value: 5 },
+  { key: 'sat', value: 6 },
+  { key: 'sun', value: 0 },
 ];
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -51,11 +53,9 @@ const TIME_PATTERN = /^\d{2}:\d{2}$/;
 // Human-readable summary of a recurring-create result. Used both for the
 // success toast-style line and the zero-created informational banner.
 function summarizeRecurring(result: CreateRecurringResponse): string {
-  const noun = result.created === 1 ? 'class' : 'classes';
-  if (result.created === 0) {
-    return `No classes were created. ${result.skippedPast} skipped (in the past) · ${result.skippedDuplicate} skipped (already scheduled). Adjust the date range or weekdays and try again.`;
-  }
-  return `Created ${result.created} ${noun} · ${result.skippedPast} skipped (past) · ${result.skippedDuplicate} skipped (already scheduled).`;
+  const counts = { created: result.created, past: result.skippedPast, dup: result.skippedDuplicate };
+  if (result.created === 0) return i18n.t('classes.create.createdNone', counts);
+  return i18n.t(result.created === 1 ? 'classes.create.createdOne' : 'classes.create.createdMany', counts);
 }
 
 interface PickerItem {
@@ -125,6 +125,7 @@ interface DateTimeFieldProps {
 }
 
 function DateTimeField({ label, mode, value, onChange, error, testID, onFocus, onBlur }: DateTimeFieldProps) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const iconName = mode === 'date' ? 'calendar' : 'time';
   const placeholder = mode === 'date' ? 'YYYY-MM-DD' : 'HH:mm';
@@ -185,7 +186,7 @@ function DateTimeField({ label, mode, value, onChange, error, testID, onFocus, o
           tone={displayValue ? 'strong' : 'faint'}
           style={{ flex: 1 }}
           numberOfLines={1}>
-          {displayValue || `Select ${label}`}
+          {displayValue || t('classes.form.select', { label })}
         </Text>
         <Icon name={iconName} size={18} tone="faint" style={styles.trailingIcon} />
       </TouchableOpacity>
@@ -216,6 +217,7 @@ interface WeekdaySelectorProps {
 }
 
 function WeekdaySelector({ label, selected, onToggle, error, testID }: WeekdaySelectorProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.fieldContainer}>
       <Text size="label" weight="semibold" tone="faint" upper>{label}</Text>
@@ -235,7 +237,7 @@ function WeekdaySelector({ label, selected, onToggle, error, testID }: WeekdaySe
                 size="meta"
                 weight={isSelected ? 'semibold' : 'medium'}
                 tone={isSelected ? Accent.on : 'muted'}>
-                {day.label}
+                {t(`datetime.weekdayShort.${day.key}`)}
               </Text>
             </TouchableOpacity>
           );
@@ -276,59 +278,60 @@ interface FormErrors {
 
 function validate(form: FormState, mode: ScheduleMode): FormErrors {
   const errors: FormErrors = {};
-  if (!form.classTypeId) errors.classTypeId = 'Class type is required';
-  if (!form.coachUserId) errors.coachUserId = 'Coach is required';
-  if (!form.spaceId) errors.spaceId = 'Space is required';
+  if (!form.classTypeId) errors.classTypeId = i18n.t('classes.form.classTypeRequired');
+  if (!form.coachUserId) errors.coachUserId = i18n.t('classes.form.coachRequired');
+  if (!form.spaceId) errors.spaceId = i18n.t('classes.form.spaceRequired');
 
   if (!form.scheduledTime.trim()) {
-    errors.scheduledTime = 'Time is required (HH:mm)';
+    errors.scheduledTime = i18n.t('classes.form.timeRequired');
   } else if (!TIME_PATTERN.test(form.scheduledTime.trim())) {
-    errors.scheduledTime = 'Use format HH:mm';
+    errors.scheduledTime = i18n.t('classes.form.useTimeFormat');
   }
 
   if (mode === 'single') {
     if (!form.scheduledDate.trim()) {
-      errors.scheduledDate = 'Date is required (YYYY-MM-DD)';
+      errors.scheduledDate = i18n.t('classes.form.dateRequired');
     } else if (!DATE_PATTERN.test(form.scheduledDate.trim())) {
-      errors.scheduledDate = 'Use format YYYY-MM-DD';
+      errors.scheduledDate = i18n.t('classes.form.useDateFormat');
     }
   } else {
     const start = form.startDate.trim();
     const end = form.endDate.trim();
     if (!start) {
-      errors.startDate = 'Start date is required (YYYY-MM-DD)';
+      errors.startDate = i18n.t('classes.form.startRequired');
     } else if (!DATE_PATTERN.test(start)) {
-      errors.startDate = 'Use format YYYY-MM-DD';
+      errors.startDate = i18n.t('classes.form.useDateFormat');
     }
     if (!end) {
-      errors.endDate = 'End date is required (YYYY-MM-DD)';
+      errors.endDate = i18n.t('classes.form.endRequired');
     } else if (!DATE_PATTERN.test(end)) {
-      errors.endDate = 'Use format YYYY-MM-DD';
+      errors.endDate = i18n.t('classes.form.useDateFormat');
     }
     if (!errors.startDate && !errors.endDate && end < start) {
-      errors.endDate = 'End date must be on or after the start date';
+      errors.endDate = i18n.t('classes.form.endBeforeStart');
     }
     if (form.weekdays.length === 0) {
-      errors.weekdays = 'Select at least one day';
+      errors.weekdays = i18n.t('classes.form.selectDay');
     }
   }
 
   if (form.capacity.trim()) {
     const cap = Number(form.capacity);
     if (isNaN(cap) || cap <= 0) {
-      errors.capacity = 'Capacity must be a positive number';
+      errors.capacity = i18n.t('classes.form.capacityPositive');
     }
   }
   if (form.duration.trim()) {
     const dur = Number(form.duration);
     if (isNaN(dur) || dur <= 0) {
-      errors.duration = 'Duration must be a positive number';
+      errors.duration = i18n.t('classes.form.durationPositive');
     }
   }
   return errors;
 }
 
 export default function CreateClassScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -399,7 +402,7 @@ export default function CreateClassScreen() {
         setClassTypesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load class types';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadTypes');
         setClassTypesFetch({ status: 'error', message });
       });
 
@@ -419,7 +422,7 @@ export default function CreateClassScreen() {
         setCoachesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load coaches';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadCoaches');
         setCoachesFetch({ status: 'error', message });
       });
 
@@ -432,7 +435,7 @@ export default function CreateClassScreen() {
         setSpacesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load spaces';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadSpaces');
         setSpacesFetch({ status: 'error', message });
       });
   }, [token, currentGymId]);
@@ -497,7 +500,7 @@ export default function CreateClassScreen() {
       router.back();
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : 'Failed to create class. Please try again.';
+        err instanceof Error ? err.message : t('classes.create.failedCreate');
       setSubmitError(message);
     } finally {
       setIsSubmitting(false);
@@ -539,9 +542,9 @@ export default function CreateClassScreen() {
               <Icon name="back" size={24} tone={Ink.strong} />
             </TouchableOpacity>
           )}
-          <Text size="screen" weight="bold">Create New Class</Text>
+          <Text size="screen" weight="bold">{t('classes.create.title')}</Text>
           <Text size="meta" tone="muted" style={styles.headerSubtitle}>
-            Schedule a new class session
+            {t('classes.create.subtitle')}
           </Text>
         </View>
 
@@ -561,7 +564,7 @@ export default function CreateClassScreen() {
                 size="meta"
                 weight={mode === 'single' ? 'semibold' : 'medium'}
                 tone={mode === 'single' ? Ink.strong : Ink.faint}>
-                Single
+                {t('classes.create.single')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -575,7 +578,7 @@ export default function CreateClassScreen() {
                 size="meta"
                 weight={mode === 'recurring' ? 'semibold' : 'medium'}
                 tone={mode === 'recurring' ? Ink.strong : Ink.faint}>
-                Recurring
+                {t('classes.create.recurring')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -586,7 +589,7 @@ export default function CreateClassScreen() {
               <View style={styles.rowItem}>
                 <DateTimeField
                   testID="create-class-date-input"
-                  label="Date"
+                  label={t('classes.label.date')}
                   mode="date"
                   value={form.scheduledDate}
                   onChange={(v) => setForm((s) => ({ ...s, scheduledDate: v }))}
@@ -598,7 +601,7 @@ export default function CreateClassScreen() {
               <View style={styles.rowItem}>
                 <DateTimeField
                   testID="create-class-time-input"
-                  label="Time"
+                  label={t('classes.label.time')}
                   mode="time"
                   value={form.scheduledTime}
                   onChange={(v) => setForm((s) => ({ ...s, scheduledTime: v }))}
@@ -615,7 +618,7 @@ export default function CreateClassScreen() {
                 <View style={styles.rowItem}>
                   <DateTimeField
                     testID="create-class-start-date-input"
-                    label="Start Date"
+                    label={t('classes.label.startDate')}
                     mode="date"
                     value={form.startDate}
                     onChange={(v) => setForm((s) => ({ ...s, startDate: v }))}
@@ -627,7 +630,7 @@ export default function CreateClassScreen() {
                 <View style={styles.rowItem}>
                   <DateTimeField
                     testID="create-class-end-date-input"
-                    label="End Date"
+                    label={t('classes.label.endDate')}
                     mode="date"
                     value={form.endDate}
                     onChange={(v) => setForm((s) => ({ ...s, endDate: v }))}
@@ -643,7 +646,7 @@ export default function CreateClassScreen() {
                 <View style={styles.rowItem}>
                   <WeekdaySelector
                     testID="create-class-weekdays"
-                    label="Repeat on"
+                    label={t('classes.form.repeatOn')}
                     selected={form.weekdays}
                     onToggle={toggleWeekday}
                     error={formErrors.weekdays}
@@ -652,7 +655,7 @@ export default function CreateClassScreen() {
                 <View style={styles.rowItem}>
                   <DateTimeField
                     testID="create-class-time-input"
-                    label="Time"
+                    label={t('classes.label.time')}
                     mode="time"
                     value={form.scheduledTime}
                     onChange={(v) => setForm((s) => ({ ...s, scheduledTime: v }))}
@@ -670,7 +673,7 @@ export default function CreateClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="create-class-class-type-picker"
-                label="Class Type"
+                label={t('classes.label.classType')}
                 items={classTypeItems}
                 selectedId={form.classTypeId}
                 onSelect={(id) => setForm((s) => ({ ...s, classTypeId: id }))}
@@ -683,7 +686,7 @@ export default function CreateClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="create-class-coach-picker"
-                label="Coach"
+                label={t('classes.label.coach')}
                 items={coachItems}
                 selectedId={form.coachUserId}
                 onSelect={(id) => setForm((s) => ({ ...s, coachUserId: id }))}
@@ -700,7 +703,7 @@ export default function CreateClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="create-class-space-picker"
-                label="Space"
+                label={t('classes.label.space')}
                 items={spaceItems}
                 selectedId={form.spaceId}
                 onSelect={(id) => setForm((s) => ({ ...s, spaceId: id }))}
@@ -713,10 +716,10 @@ export default function CreateClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="create-class-capacity-input"
-                label="Capacity"
+                label={t('classes.label.capacity')}
                 value={form.capacity}
                 onChangeText={(v) => setForm((s) => ({ ...s, capacity: v }))}
-                placeholder="e.g. 15"
+                placeholder={t('classes.form.capacityExample15')}
                 keyboardType="numeric"
                 error={formErrors.capacity}
                 onFocus={kb.onInputFocus}
@@ -730,10 +733,10 @@ export default function CreateClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="create-class-duration-input"
-                label="Duration (minutes)"
+                label={t('classes.form.durationMinutes')}
                 value={form.duration}
                 onChangeText={(v) => setForm((s) => ({ ...s, duration: v }))}
-                placeholder="e.g. 60"
+                placeholder={t('classes.form.durationExample')}
                 keyboardType="numeric"
                 error={formErrors.duration}
                 onFocus={kb.onInputFocus}
@@ -765,7 +768,7 @@ export default function CreateClassScreen() {
             <View style={[styles.btnWrap, isMobile && styles.btnWrapMobile]}>
               <Button
                 testID="create-class-cancel-btn"
-                label="Cancel"
+                label={t('common.cancel')}
                 variant="quiet"
                 onPress={() => router.back()}
                 disabled={isSubmitting}
@@ -774,7 +777,7 @@ export default function CreateClassScreen() {
             <View style={[styles.btnWrap, isMobile && styles.btnWrapMobile]}>
               <Button
                 testID="create-class-save-btn"
-                label={mode === 'recurring' ? 'Create Series' : 'Save Class'}
+                label={mode === 'recurring' ? t('classes.create.createSeries') : t('classes.create.saveClass')}
                 variant="primary"
                 onPress={handleSubmit}
                 loading={isSubmitting}

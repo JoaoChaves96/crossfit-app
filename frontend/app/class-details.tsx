@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   ScrollView,
@@ -68,13 +70,14 @@ function CapacitySection({
   capacity: number;
   bookedCount: number;
 }) {
+  const { t } = useTranslation();
   const fillRatio = capacity > 0 ? bookedCount / capacity : 0;
   const remaining = capacity - bookedCount;
   const pct = Math.round(fillRatio * 100);
 
   return (
     <View style={styles.sectionGap8}>
-      <SectionLabel text="Capacity" />
+      <SectionLabel text={t('classes.label.capacity')} />
       <View style={styles.capacityHeader}>
         <Text size="title" weight="semibold">{`${bookedCount} / ${capacity}`}</Text>
       </View>
@@ -83,7 +86,7 @@ function CapacitySection({
         <View style={[styles.capacityBarFill, { flex: fillRatio }]} />
       </View>
       <Text size="meta" tone={Ink.muted}>
-        {`${pct}% full · ${remaining} spot${remaining !== 1 ? 's' : ''} remaining`}
+        {t(remaining !== 1 ? 'classes.details.fillMany' : 'classes.details.fillOne', { pct, remaining })}
       </Text>
     </View>
   );
@@ -96,6 +99,7 @@ function BookingStatusSection({
   status: BookingStatus;
   waitlistPosition: number | null;
 }) {
+  const { t } = useTranslation();
   const isBooked = status === 'booked';
   const isWaitlisted = status === 'waitlisted';
   const isFull = status === 'full';
@@ -105,25 +109,25 @@ function BookingStatusSection({
   // Tone + short label mirror the schedule pilot's CHIP_CONFIG exactly:
   // booked/waitlisted = accent (the athlete's own held spot), full = danger.
   const chip: { tone: ChipTone; label: string } = isBooked
-    ? { tone: 'accent', label: 'Booked' }
+    ? { tone: 'accent', label: t('tabs.schedule.chipBooked') }
     : isWaitlisted
-      ? { tone: 'accent', label: 'Waitlisted' }
-      : { tone: 'danger', label: 'Full' };
+      ? { tone: 'accent', label: t('tabs.schedule.chipWaitlisted') }
+      : { tone: 'danger', label: t('tabs.schedule.chipFull') };
 
   const waitlistLabel =
     waitlistPosition != null
-      ? `WAITLIST #${waitlistPosition} – You are #${waitlistPosition} in line`
-      : 'WAITLISTED – You are on the waitlist';
+      ? t('classes.details.waitlistPosition', { position: waitlistPosition })
+      : t('classes.details.waitlisted');
   const labelText = isBooked
-    ? 'BOOKED – Confirmed'
+    ? t('classes.details.booked')
     : isFull
-      ? 'Class is full – not booked'
+      ? t('classes.details.full')
       : waitlistLabel;
   const detailTone = isFull ? Status.danger : isBooked ? Ink.strong : Ink.muted;
 
   return (
     <View style={styles.sectionGap8}>
-      <SectionLabel text="Booking Status" />
+      <SectionLabel text={t('classes.details.bookingStatus')} />
       <View style={styles.statusRow}>
         <StatusChip tone={chip.tone} label={chip.label} />
         <Text size="body" weight="semibold" tone={detailTone} style={styles.statusText}>
@@ -141,9 +145,10 @@ function ProgrammingSection({
   content: string | null;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.sectionGap10}>
-      <SectionLabel text="Programming" />
+      <SectionLabel text={t('classes.label.programming')} />
       <Text size="body" weight="semibold" tone={Ink.muted}>WOD</Text>
       <View style={styles.programBlock}>
         {isLoading ? (
@@ -152,7 +157,7 @@ function ProgrammingSection({
           <Text size="body" tone={Ink.muted} style={styles.programText}>{content}</Text>
         ) : (
           <Text size="body" tone={Ink.muted} style={styles.programText}>
-            No programming has been posted for this class yet.
+            {t('classes.details.noProgramming')}
           </Text>
         )}
       </View>
@@ -167,9 +172,10 @@ function ResultsSection({
   result: OwnResult | null;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.sectionGap10}>
-      <SectionLabel text="Recent Results" />
+      <SectionLabel text={t('classes.details.recentResults')} />
       {isLoading ? (
         <ActivityIndicator size="small" color={Ink.faint} />
       ) : result ? (
@@ -178,7 +184,7 @@ function ResultsSection({
           <Text size="body" weight="semibold">{formatResultValue(result)}</Text>
         </View>
       ) : (
-        <Text size="body" tone={Ink.muted} style={styles.programText}>You haven&apos;t logged a result for this class.</Text>
+        <Text size="body" tone={Ink.muted} style={styles.programText}>{t('classes.details.noResult')}</Text>
       )}
     </View>
   );
@@ -195,10 +201,11 @@ function LoadingScreen() {
 }
 
 function ErrorScreen({ message, onBack }: { message: string; onBack: () => void }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.centered}>
       <Text testID="class-details-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{message}</Text>
-      <Button variant="quiet" label="Go Back" onPress={onBack} />
+      <Button variant="quiet" label={t('classes.goBack')} onPress={onBack} />
     </View>
   );
 }
@@ -206,6 +213,7 @@ function ErrorScreen({ message, onBack }: { message: string; onBack: () => void 
 // --- Main screen ---
 
 export default function ClassDetailsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
@@ -245,7 +253,7 @@ export default function ClassDetailsScreen() {
 
         const found = scheduleRes.classes.find((c) => c.id === classId);
         if (!found) {
-          setFetchError('Class not found');
+          setFetchError(i18n.t('classes.details.notFound'));
           return;
         }
 
@@ -261,7 +269,7 @@ export default function ClassDetailsScreen() {
         setBookingId(booking?.id ?? null);
         setWaitlistPosition(booking?.waitlistPosition ?? null);
       } catch (err) {
-        setFetchError(err instanceof Error ? err.message : 'Failed to load class details');
+        setFetchError(err instanceof Error ? err.message : i18n.t('classes.details.failedLoad'));
       } finally {
         setIsLoading(false);
       }
@@ -332,9 +340,9 @@ export default function ClassDetailsScreen() {
       // count once so it updates deterministically rather than on next mount.
       void refreshNotifications();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to book class';
+      const msg = err instanceof Error ? err.message : t('classes.details.failedBook');
       setMutationError(msg);
-      showError('Booking Error', msg);
+      showError(t('classes.details.bookingError'), msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -343,18 +351,18 @@ export default function ClassDetailsScreen() {
   const handleCancel = () => {
     const isWaitlisted = bookingStatus === 'waitlisted';
     showConfirm(
-      isWaitlisted ? 'Leave Waitlist' : 'Cancel Booking',
+      isWaitlisted ? t('tabs.schedule.leaveWaitlist') : t('tabs.schedule.cancelBooking'),
       isWaitlisted
-        ? 'Are you sure you want to leave the waitlist?'
-        : 'Are you sure you want to cancel this booking?',
+        ? t('classes.details.leaveWaitlistMessage')
+        : t('tabs.schedule.cancelBookingMessage'),
       [
-      { text: isWaitlisted ? 'Stay on Waitlist' : 'Keep Booking', style: 'cancel', onPress: () => {} },
+      { text: isWaitlisted ? t('classes.details.stayOnWaitlist') : t('tabs.schedule.keepBooking'), style: 'cancel', onPress: () => {} },
       {
-        text: isWaitlisted ? 'Leave Waitlist' : 'Cancel Booking',
+        text: isWaitlisted ? t('tabs.schedule.leaveWaitlist') : t('tabs.schedule.cancelBooking'),
         style: 'destructive',
         onPress: async () => {
           if (!token || !currentGymId || !bookingId) {
-            showError('Error', 'Missing required information for cancellation');
+            showError(t('classes.errorTitle'), t('classes.details.missingInfo'));
             return;
           }
           setIsSubmitting(true);
@@ -373,9 +381,9 @@ export default function ClassDetailsScreen() {
             // the same path mount and foreground-resume take.
             loadAll();
           } catch (err) {
-            const msg = err instanceof Error ? err.message : 'Failed to cancel booking';
+            const msg = err instanceof Error ? err.message : t('tabs.schedule.failedCancel');
             setMutationError(msg);
-            showError('Cancellation Error', msg);
+            showError(t('tabs.schedule.cancellationError'), msg);
           } finally {
             setIsSubmitting(false);
           }
@@ -388,7 +396,7 @@ export default function ClassDetailsScreen() {
   if (fetchError || !classData) {
     return (
       <ErrorScreen
-        message={fetchError ?? 'Class not found'}
+        message={fetchError ?? t('classes.details.notFound')}
         onBack={() => router.back()}
       />
     );
@@ -409,7 +417,7 @@ export default function ClassDetailsScreen() {
     isClassPublished && (bookingStatus === 'booked' || bookingStatus === 'waitlisted');
 
   const formattedDate = `${formatShortDate(classData.scheduledDate)} · ${formatTimeRange(classData.scheduledTime, classData.duration)}`;
-  const coachLabel = `Coach: ${classData.coachName}`;
+  const coachLabel = t('classes.details.coach', { name: classData.coachName });
 
   // ── Action buttons (shared) ────────────────────────────────────────────────
   // Variants mirror the schedule pilot's CardActionButton: primary book,
@@ -420,7 +428,7 @@ export default function ClassDetailsScreen() {
         <Button
           testID="leave-waitlist-btn"
           variant="quiet"
-          label="LEAVE WAITLIST"
+          label={t('tabs.schedule.leaveWaitlist').toUpperCase()}
           loading={isSubmitting}
           onPress={handleCancel}
         />
@@ -430,7 +438,7 @@ export default function ClassDetailsScreen() {
         <Button
           testID="cancel-booking-btn"
           variant="danger"
-          label="CANCEL BOOKING"
+          label={t('tabs.schedule.cancelBooking').toUpperCase()}
           loading={isSubmitting}
           onPress={handleCancel}
         />
@@ -440,7 +448,7 @@ export default function ClassDetailsScreen() {
         <Button
           testID="book-btn"
           variant="primary"
-          label="BOOK CLASS"
+          label={t('tabs.schedule.bookClass').toUpperCase()}
           loading={isSubmitting}
           onPress={handleBook}
         />
@@ -450,7 +458,7 @@ export default function ClassDetailsScreen() {
         <Button
           testID="book-btn"
           variant="quiet"
-          label="JOIN WAITLIST"
+          label={t('tabs.schedule.joinWaitlist').toUpperCase()}
           loading={isSubmitting}
           onPress={handleBook}
         />
@@ -469,7 +477,7 @@ export default function ClassDetailsScreen() {
             {/* Back row */}
             <Pressable style={desktopStyles.backRow} onPress={() => router.back()}>
               <Icon name="back" size={20} tone={Ink.strong} />
-              <Text size="body" weight="medium" tone={Ink.muted}>Back to Schedule</Text>
+              <Text size="body" weight="medium" tone={Ink.muted}>{t('classes.details.backToSchedule')}</Text>
             </Pressable>
 
             {/* Class name */}
@@ -527,7 +535,7 @@ export default function ClassDetailsScreen() {
         <Pressable onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Icon name="back" size={24} tone={Ink.strong} />
         </Pressable>
-        <Text size="title" weight="semibold">Class Details</Text>
+        <Text size="title" weight="semibold">{t('classes.details.title')}</Text>
       </SafeScreen>
 
       {/* Scrollable content */}

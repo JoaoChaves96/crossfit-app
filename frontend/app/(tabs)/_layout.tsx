@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HapticTab } from '@/components/haptic-tab';
@@ -9,6 +10,7 @@ import { Accent, Ground, Ink, Line, Type } from '@/constants/design';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
   const insets = useSafeAreaInsets();
   // Base bar content height; the home-indicator inset (0 in Chrome, non-zero on
@@ -50,7 +52,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="schedule"
         options={{
-          title: 'Schedule',
+          title: t('nav.schedule'),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="calendar" color={color} />,
           tabBarButtonTestID: 'tab-schedule',
         }}
@@ -58,7 +60,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="my-bookings"
         options={{
-          title: 'Bookings',
+          title: t('nav.tabBookings'),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="checkmark.circle.fill" color={color} />,
           tabBarButtonTestID: 'tab-my-bookings',
         }}
@@ -66,7 +68,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="training-history"
         options={{
-          title: 'Training',
+          title: t('nav.tabTraining'),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="clock.fill" color={color} />,
           tabBarButtonTestID: 'tab-training-history',
         }}
@@ -74,7 +76,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="records"
         options={{
-          title: 'Records',
+          title: t('nav.records'),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="trophy.fill" color={color} />,
           tabBarButtonTestID: 'tab-records',
         }}
@@ -82,7 +84,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('nav.profile'),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
           tabBarButtonTestID: 'tab-profile',
         }}

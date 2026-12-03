@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { createApiClient } from '@/utils/api-client';
@@ -39,6 +40,7 @@ type Body = Extract<BodyResult, { body: unknown }>['body'];
 type Editor = { kind: 'rung'; reps: number } | { kind: 'row'; id: string } | { kind: 'log' } | null;
 
 export default function RecordDetailScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { isDesktop } = useResponsiveLayout();
@@ -58,11 +60,11 @@ export default function RecordDetailScreen() {
     try {
       setData(await createApiClient({ token }).get<MovementHistory>(`/api/athletes/me/records/movements/${movementId}/history`));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load this workout.');
+      setError(err instanceof Error ? err.message : t('records.detail.couldNotLoad'));
     } finally {
       setLoading(false);
     }
-  }, [token, movementId]);
+  }, [token, movementId, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -85,10 +87,10 @@ export default function RecordDetailScreen() {
   };
 
   const remove = (row: HistoryRow) => {
-    showConfirm('Delete this result?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel', onPress: () => undefined },
+    showConfirm(t('records.detail.deleteTitle'), t('records.detail.deleteMessage'), [
+      { text: t('common.cancel'), style: 'cancel', onPress: () => undefined },
       {
-        text: 'Delete',
+        text: t('records.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -98,7 +100,7 @@ export default function RecordDetailScreen() {
             setSaved(false);
             await load(false);
           } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Could not delete this result.');
+            setActionError(err instanceof Error ? err.message : t('records.detail.deleteError'));
           }
         },
       },
@@ -106,35 +108,35 @@ export default function RecordDetailScreen() {
   };
 
   const shell = (title: string, children: React.ReactNode, maxWidth?: number) => (
-    <ScreenShell title={title} onBack={() => router.back()} backLabel="Records" maxWidth={maxWidth}>
+    <ScreenShell title={title} onBack={() => router.back()} backLabel={t('records.backToRecords')} maxWidth={maxWidth}>
       {children}
     </ScreenShell>
   );
 
   if (loading) return shell('', <SkeletonRows />);
   if (error !== null || data === null) {
-    return shell('', <LoadError testID="record-detail-error" message={error ?? 'Could not load this workout.'} onRetry={() => load()} />);
+    return shell('', <LoadError testID="record-detail-error" message={error ?? t('records.detail.couldNotLoad')} onRetry={() => load()} />);
   }
 
   const { movement, history } = data;
   const isLift = movement.scoreType === 'load';
   const best = isLift ? bestLift(history) : bestBenchmark(movement.scoreType, history);
-  const bestText = best
-    ? `Best ${formatResult(movement.scoreType, best)}${best.scaling ? ` ${SCALING_LABEL[best.scaling]}` : ''}`
+  const bestFigure = best
+    ? `${formatResult(movement.scoreType, best)}${best.scaling ? ` ${SCALING_LABEL[best.scaling]}` : ''}`
     : null;
-  const bestFigure = bestText === null ? null : bestText.replace(/^Best /, '');
+  const bestText = bestFigure === null ? null : t('records.detail.best', { figure: bestFigure });
   const editingId = editor?.kind === 'row' ? editor.id : null;
 
   const feedback = (
     <>
-      {saved && <Text testID="record-saved" size="meta" tone={Ink.muted}>Saved</Text>}
+      {saved && <Text testID="record-saved" size="meta" tone={Ink.muted}>{t('records.detail.saved')}</Text>}
       {actionError !== null && <Text testID="record-action-error" size="meta" tone={Status.danger}>{actionError}</Text>}
     </>
   );
 
   const historyList = (
     <View style={styles.section}>
-      <Text size="title" weight="bold" tracking="snug">History</Text>
+      <Text size="title" weight="bold" tracking="snug">{t('records.detail.history')}</Text>
       <ResultHistory
         movement={movement}
         rows={history}
@@ -151,7 +153,7 @@ export default function RecordDetailScreen() {
     return shell(
       movement.name,
       <View testID="lift-page" style={styles.stack}>
-        <Text testID="record-best" size="body" tone={Ink.muted}>{bestText ?? 'Tap a rep count to log your first lift.'}</Text>
+        <Text testID="record-best" size="body" tone={Ink.muted}>{bestText ?? t('records.detail.firstLift')}</Text>
         <TrendChart scoreType={movement.scoreType} rows={history} />
         <LiftLadder
           rungs={buildLadder(history)}
@@ -171,8 +173,8 @@ export default function RecordDetailScreen() {
   const results = (
     <View testID="results" style={styles.results}>
       <View style={styles.resultsHead}>
-        <Text size="title" weight="bold" tracking="snug">Your results</Text>
-        <Text testID="record-best" size="meta" tone={Ink.muted}>{bestText ?? 'Nothing logged yet'}</Text>
+        <Text size="title" weight="bold" tracking="snug">{t('records.detail.yourResults')}</Text>
+        <Text testID="record-best" size="meta" tone={Ink.muted}>{bestText ?? t('records.detail.nothingLogged')}</Text>
       </View>
       <TrendChart scoreType={movement.scoreType} rows={history} />
       {formOpen ? (
@@ -182,7 +184,7 @@ export default function RecordDetailScreen() {
           onCancel={isDesktop ? undefined : () => setEditor(null)}
         />
       ) : (
-        editingId === null && <Button testID="record-open-form" icon="add" label="Log a result" onPress={() => open({ kind: 'log' })} />
+        editingId === null && <Button testID="record-open-form" icon="add" label={t('records.detail.logResult')} onPress={() => open({ kind: 'log' })} />
       )}
       {feedback}
       {historyList}

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Pressable,
@@ -15,7 +17,8 @@ import { Text, Icon, StatusChip, Button, Avatar } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
 import { ApiError, createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { STATE_LABEL, STATE_CHIP_TONE, type ClassState } from '@/components/class-management/classStates';
+import { formatDayMonthTime } from '@/utils/datetime';
+import { stateLabel, STATE_CHIP_TONE, type ClassState } from '@/components/class-management/classStates';
 import { styles, mobileStyles } from '@/screen-styles/coach-mark-attendance.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -45,21 +48,6 @@ function buildSlotsFromBookings(bookings: ClassBookingItem[]): AthleteSlot[] {
   }));
 }
 
-function formatDateTime(date: string, time: string): string {
-  const d = new Date(`${date}T${time}`);
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  const dayName = dayNames[d.getDay()];
-  const day = d.getDate();
-  const month = monthNames[d.getMonth()];
-  const hour = String(d.getHours()).padStart(2, '0');
-  const minute = String(d.getMinutes()).padStart(2, '0');
-  return `${dayName} ${day} ${month} · ${hour}:${minute}`;
-}
-
 // ─── Stat Card (desktop) ────────────────────────────────────────────────────
 // Monochrome: a prominent ink count over a quiet uppercase caption. No color
 // per stat — structure comes from the hairline card and tonal ground.
@@ -85,6 +73,7 @@ interface AttendanceToggleProps {
 }
 
 function AttendanceToggle({ slot, onToggle, mobile }: AttendanceToggleProps) {
+  const { t } = useTranslation();
   const s = mobile ? mobileStyles : styles;
   return (
     <Pressable
@@ -100,7 +89,7 @@ function AttendanceToggle({ slot, onToggle, mobile }: AttendanceToggleProps) {
         size={mobile ? 'body' : 'meta'}
         weight={slot.present ? 'semibold' : 'medium'}
         tone={slot.present ? 'strong' : 'faint'}>
-        {slot.present ? 'Present' : 'Absent'}
+        {slot.present ? t('classes.attendance.present') : t('classes.attendance.absent')}
       </Text>
     </Pressable>
   );
@@ -144,6 +133,7 @@ function MobileAthleteRow({ slot, onToggle, isFirst }: AthleteRowProps & { isFir
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function CoachMarkAttendanceScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -201,7 +191,7 @@ export default function CoachMarkAttendanceScreen() {
       })
       .catch((err) => {
         if (!cancelled) {
-          const msg = err instanceof Error ? err.message : 'Failed to load bookings.';
+          const msg = err instanceof Error ? err.message : i18n.t('classes.attendance.failedLoad');
           setBookingsError(msg);
         }
       })
@@ -258,18 +248,16 @@ export default function CoachMarkAttendanceScreen() {
         `/api/gyms/${currentGymId}/classes/${classId}/attendance`,
         body,
       );
-      setSuccessMessage('Attendance submitted successfully.');
+      setSuccessMessage(t('classes.attendance.submitted'));
     } catch (err) {
       // A 400 here is the lifecycle invariant: attendance requires in_progress
       // or completed. The shared 400 copy ("check your details") is wrong — the
       // coach's selections are fine, the class simply has not started.
       if (err instanceof ApiError && err.status === 400) {
-        setSubmitError(
-          'This class has not started yet. Attendance can be marked once it is in progress.',
-        );
+        setSubmitError(t('classes.attendance.notStarted'));
         return;
       }
-      const msg = err instanceof Error ? err.message : 'Failed to submit attendance.';
+      const msg = err instanceof Error ? err.message : t('classes.attendance.failedSubmit');
       setSubmitError(msg);
     } finally {
       setIsSubmitting(false);
@@ -277,8 +265,8 @@ export default function CoachMarkAttendanceScreen() {
   };
 
   const headerTitle = scheduledDate && scheduledTime
-    ? `Attendance — ${formatDateTime(scheduledDate, scheduledTime)}`
-    : classTypeName ?? 'Mark Attendance';
+    ? t('classes.attendance.headerTitle', { when: formatDayMonthTime(scheduledDate, scheduledTime) })
+    : classTypeName ?? t('classes.markAttendance');
 
   // ─── Mobile Layout ─────────────────────────────────────────────────────────
 
@@ -294,7 +282,7 @@ export default function CoachMarkAttendanceScreen() {
           <View style={ms.header}>
             <Pressable style={ms.backBtn} onPress={() => router.back()}>
               <Icon name="back" size={18} tone="muted" />
-              <Text size="body" tone="muted">Back</Text>
+              <Text size="body" tone="muted">{t('common.back')}</Text>
             </Pressable>
             <Text size="screen" weight="bold" tone="strong" numberOfLines={2}>{headerTitle}</Text>
           </View>
@@ -302,12 +290,12 @@ export default function CoachMarkAttendanceScreen() {
           {/* Subheader with Select All */}
           <View style={ms.subHeaderRow}>
             <Text size="meta" tone="muted">
-              {isLoadingBookings ? bookedCountNum : slots.length} athletes booked
+              {t('classes.athleteBookedMany', { n: isLoadingBookings ? bookedCountNum : slots.length })}
             </Text>
             {slots.length > 0 && !isLoadingBookings ? (
               <Pressable testID="select-all-btn" style={ms.selectAllBtn} onPress={handleSelectAll}>
                 <Text size="meta" weight="semibold" tone="strong">
-                  {allPresent ? 'Deselect All' : 'Select All'}
+                  {allPresent ? t('classes.attendance.deselectAll') : t('classes.attendance.selectAll')}
                 </Text>
               </Pressable>
             ) : null}
@@ -326,7 +314,7 @@ export default function CoachMarkAttendanceScreen() {
             ) : slots.length === 0 ? (
               <View style={ms.emptyState}>
                 <Text size="title" weight="semibold" tone="muted" style={{ textAlign: 'center' }}>
-                  No athletes booked for this class
+                  {t('classes.attendance.noAthletes')}
                 </Text>
               </View>
             ) : (
@@ -356,7 +344,7 @@ export default function CoachMarkAttendanceScreen() {
             {slots.length > 0 && !isLoadingBookings ? (
               <View style={ms.footerRow}>
                 <Text size="meta" tone="muted">
-                  {markedPresentCount} of {slots.length} marked present
+                  {t('classes.attendance.markedPresent', { present: markedPresentCount, total: slots.length })}
                 </Text>
               </View>
             ) : null}
@@ -365,7 +353,7 @@ export default function CoachMarkAttendanceScreen() {
             {slots.length > 0 && !isLoadingBookings && (
               <Button
                 testID="submit-attendance-btn"
-                label="Submit Attendance"
+                label={t('classes.attendance.submit')}
                 variant="primary"
                 loading={isSubmitting}
                 onPress={handleSubmit}
@@ -388,7 +376,7 @@ export default function CoachMarkAttendanceScreen() {
         <View style={styles.header}>
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
             <Icon name="back" size={18} tone="muted" />
-            <Text size="body" tone="muted">Back to Class Details</Text>
+            <Text size="body" tone="muted">{t('classes.attendance.backToDetails')}</Text>
           </Pressable>
           <View style={styles.headerTitleWrap}>
             <Text size="screen" weight="bold" tone="strong" numberOfLines={1}>{headerTitle}</Text>
@@ -400,43 +388,43 @@ export default function CoachMarkAttendanceScreen() {
         <View style={styles.infoCard}>
           {classTypeName ? (
             <View style={styles.infoItem}>
-              <Text size="label" weight="semibold" tone="faint" upper>Class Type</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.classType')}</Text>
               <Text size="body" weight="medium">{classTypeName}</Text>
             </View>
           ) : null}
           {scheduledDate && scheduledTime ? (
             <View style={styles.infoItem}>
-              <Text size="label" weight="semibold" tone="faint" upper>Date &amp; Time</Text>
-              <Text size="body" weight="medium">{formatDateTime(scheduledDate, scheduledTime)}</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.dateTime')}</Text>
+              <Text size="body" weight="medium">{formatDayMonthTime(scheduledDate, scheduledTime)}</Text>
             </View>
           ) : null}
           {spaceName ? (
             <View style={styles.infoItem}>
-              <Text size="label" weight="semibold" tone="faint" upper>Space</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.space')}</Text>
               <Text size="body" weight="medium">{spaceName}</Text>
             </View>
           ) : null}
           <View style={styles.infoItem}>
-            <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
-            <StatusChip tone={STATE_CHIP_TONE[classState]} label={STATE_LABEL[classState]} />
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.status')}</Text>
+            <StatusChip tone={STATE_CHIP_TONE[classState]} label={stateLabel(classState)} />
           </View>
         </View>
 
         {/* Summary stat cards */}
         <View style={styles.statsRow}>
-          <StatCard label="Booked" value={bookedCountNum} />
-          <StatCard label="Marked Present" value={markedPresentCount} />
-          <StatCard label="Marked Absent" value={markedAbsentCount} />
+          <StatCard label={t('classes.attendance.statBooked')} value={bookedCountNum} />
+          <StatCard label={t('classes.attendance.statPresent')} value={markedPresentCount} />
+          <StatCard label={t('classes.attendance.statAbsent')} value={markedAbsentCount} />
         </View>
 
         {/* Attendance card */}
         <View style={styles.attendanceCard}>
           {/* Section header */}
           <View style={styles.sectionHeader}>
-            <Text size="title" weight="semibold">Attendance List</Text>
+            <Text size="title" weight="semibold">{t('classes.bookings.attendanceList')}</Text>
             <StatusChip
               tone="neutral"
-              label={`${isLoadingBookings ? bookedCountNum : slots.length} booked`}
+              label={t('classes.bookings.nBooked', { n: isLoadingBookings ? bookedCountNum : slots.length })}
             />
           </View>
 
@@ -450,17 +438,17 @@ export default function CoachMarkAttendanceScreen() {
             </View>
           ) : slots.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text size="title" weight="semibold" tone="muted">No athletes booked for this class</Text>
+              <Text size="title" weight="semibold" tone="muted">{t('classes.attendance.noAthletes')}</Text>
             </View>
           ) : (
             <View style={styles.table}>
               {/* Table header */}
               <View style={styles.tableHeader}>
                 <View style={styles.colAthlete}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Athlete</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.athlete')}</Text>
                 </View>
                 <View style={styles.colStatus}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.status')}</Text>
                 </View>
               </View>
 
@@ -490,7 +478,7 @@ export default function CoachMarkAttendanceScreen() {
             <View style={styles.submitWrap}>
               <Button
                 testID="submit-attendance-btn"
-                label="Submit Attendance"
+                label={t('classes.attendance.submit')}
                 variant="primary"
                 loading={isSubmitting}
                 onPress={handleSubmit}

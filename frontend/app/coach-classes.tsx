@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   ScrollView,
@@ -15,10 +17,11 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { Text, Icon, StatusChip, Button, SegmentedToggle } from '@/components/cleanink';
 import { Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
+import { formatDayMonthTime } from '@/utils/datetime';
 import { components } from '@/types/api.gen';
 import { CoachSidebar, COACH_NAV_ITEMS } from '@/components/CoachSidebar';
 import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { STATE_LABEL, STATE_CHIP_TONE } from '@/components/class-management/classStates';
+import { stateLabel, STATE_CHIP_TONE } from '@/components/class-management/classStates';
 import { styles, mobileStyles } from '@/screen-styles/coach-classes.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -31,27 +34,12 @@ type FilterMode = 'upcoming' | 'past';
 // Explicit testIDs keep the pre-restyle `filter-*-btn` names that
 // e2e/coach.spec.ts documents, which the `{prefix}-{value}` default would
 // otherwise rename.
-const FILTER_OPTIONS: { value: FilterMode; label: string; testID: string }[] = [
-  { value: 'upcoming', label: 'Upcoming', testID: 'filter-upcoming-btn' },
-  { value: 'past', label: 'Past', testID: 'filter-past-btn' },
+const FILTER_OPTION_KEYS: { value: FilterMode; labelKey: string; testID: string }[] = [
+  { value: 'upcoming', labelKey: 'classes.coachList.upcoming', testID: 'filter-upcoming-btn' },
+  { value: 'past', labelKey: 'classes.coachList.past', testID: 'filter-past-btn' },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDateTime(date: string, time: string): string {
-  const d = new Date(`${date}T${time}`);
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  const dayName = dayNames[d.getDay()];
-  const day = d.getDate();
-  const month = monthNames[d.getMonth()];
-  const hour = d.getHours();
-  const minute = String(d.getMinutes()).padStart(2, '0');
-  return `${dayName} ${day} ${month} · ${String(hour).padStart(2, '0')}:${minute}`;
-}
 
 function formatTime(time: string): string {
   const [hourStr, minuteStr] = time.split(':');
@@ -72,7 +60,8 @@ interface ClassRowProps {
 }
 
 function ClassRow({ gymClass, onView }: ClassRowProps) {
-  const dateTimeLabel = formatDateTime(gymClass.scheduledDate, gymClass.scheduledTime);
+  const { t } = useTranslation();
+  const dateTimeLabel = formatDayMonthTime(gymClass.scheduledDate, gymClass.scheduledTime);
   const isFull = gymClass.bookedCount >= gymClass.capacity;
 
   return (
@@ -94,12 +83,12 @@ function ClassRow({ gymClass, onView }: ClassRowProps) {
         </Text>
       </View>
       <View style={styles.colStatus}>
-        <StatusChip tone={STATE_CHIP_TONE[gymClass.state]} label={STATE_LABEL[gymClass.state]} />
+        <StatusChip tone={STATE_CHIP_TONE[gymClass.state]} label={stateLabel(gymClass.state)} />
       </View>
       <View style={styles.colAction}>
         <Button
           testID={`coach-class-view-btn-${gymClass.id}`}
-          label="View"
+          label={t('classes.view')}
           variant="quiet"
           onPress={() => onView(gymClass)}
         />
@@ -116,7 +105,8 @@ interface MobileClassCardProps {
 }
 
 function MobileClassCard({ gymClass, onView }: MobileClassCardProps) {
-  const dateTimeLabel = formatDateTime(gymClass.scheduledDate, gymClass.scheduledTime);
+  const { t } = useTranslation();
+  const dateTimeLabel = formatDayMonthTime(gymClass.scheduledDate, gymClass.scheduledTime);
   const isFull = gymClass.bookedCount >= gymClass.capacity;
 
   return (
@@ -125,7 +115,7 @@ function MobileClassCard({ gymClass, onView }: MobileClassCardProps) {
         <Text size="lead" weight="bold" tone="strong">
           {formatTime(gymClass.scheduledTime)}
         </Text>
-        <StatusChip tone={STATE_CHIP_TONE[gymClass.state]} label={STATE_LABEL[gymClass.state]} />
+        <StatusChip tone={STATE_CHIP_TONE[gymClass.state]} label={stateLabel(gymClass.state)} />
       </View>
 
       <Text size="title" weight="semibold" tone="strong" numberOfLines={1}>
@@ -141,7 +131,7 @@ function MobileClassCard({ gymClass, onView }: MobileClassCardProps) {
         <View style={mobileStyles.classCardMetaRow}>
           <Icon name="people" size={16} tone="faint" />
           <Text size="meta" weight="medium" tone={isFull ? Status.danger : 'muted'}>
-            {gymClass.bookedCount} / {gymClass.capacity} booked
+            {t('classes.bookedOfCapacity', { booked: gymClass.bookedCount, capacity: gymClass.capacity })}
           </Text>
         </View>
       </View>
@@ -149,7 +139,7 @@ function MobileClassCard({ gymClass, onView }: MobileClassCardProps) {
       <View style={mobileStyles.classCardFooter}>
         <Button
           testID={`coach-class-view-btn-${gymClass.id}`}
-          label="View Details"
+          label={t('classes.viewDetails')}
           variant="quiet"
           onPress={() => onView(gymClass)}
         />
@@ -161,6 +151,8 @@ function MobileClassCard({ gymClass, onView }: MobileClassCardProps) {
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function CoachClassesScreen() {
+  const { t } = useTranslation();
+  const filterOptions = FILTER_OPTION_KEYS.map(({ value, labelKey, testID }) => ({ value, label: t(labelKey), testID }));
   const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -188,7 +180,7 @@ export default function CoachClassesScreen() {
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
       setAllClasses(sorted);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load classes.';
+      const msg = err instanceof Error ? err.message : i18n.t('classes.coachList.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -231,13 +223,13 @@ export default function CoachClassesScreen() {
     <View style={styles.emptyState}>
       <Text size="title" weight="semibold" tone="strong" style={{ textAlign: 'center' }}>
         {filterMode === 'upcoming'
-          ? 'No upcoming classes assigned'
-          : 'No past classes found'}
+          ? t('classes.coachList.emptyUpcomingTitle')
+          : t('classes.coachList.emptyPastTitle')}
       </Text>
       <Text size="body" tone="muted" style={{ textAlign: 'center' }}>
         {filterMode === 'upcoming'
-          ? 'Check back later or contact your gym owner.'
-          : 'Your past assigned classes will appear here.'}
+          ? t('classes.coachList.emptyUpcomingDesc')
+          : t('classes.coachList.emptyPastDesc')}
       </Text>
     </View>
   );
@@ -256,7 +248,7 @@ export default function CoachClassesScreen() {
         <View style={styles.centered}>
           <Text size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={fetchClasses}>
-            <Text size="body" tone="strong">Retry</Text>
+            <Text size="body" tone="strong">{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       );
@@ -282,22 +274,22 @@ export default function CoachClassesScreen() {
       <View style={styles.classesCard}>
         <View style={styles.tableHeader}>
           <View style={styles.colClassType}>
-            <Text size="label" weight="semibold" tone="faint" upper>Class Type</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.classType')}</Text>
           </View>
           <View style={styles.colDateTime}>
-            <Text size="label" weight="semibold" tone="faint" upper>Date &amp; Time</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.dateTime')}</Text>
           </View>
           <View style={styles.colSpace}>
-            <Text size="label" weight="semibold" tone="faint" upper>Space</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.space')}</Text>
           </View>
           <View style={styles.colCapacity}>
-            <Text size="label" weight="semibold" tone="faint" upper>Capacity</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.capacity')}</Text>
           </View>
           <View style={styles.colStatus}>
-            <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.status')}</Text>
           </View>
           <View style={styles.colAction}>
-            <Text size="label" weight="semibold" tone="faint" upper>Action</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.coachList.action')}</Text>
           </View>
         </View>
 
@@ -350,14 +342,14 @@ export default function CoachClassesScreen() {
 
         {/* Header */}
         <View style={styles.header}>
-          <Text size="screen" weight="bold" tone="strong">My Assigned Classes</Text>
+          <Text size="screen" weight="bold" tone="strong">{t('classes.coachList.title')}</Text>
         </View>
 
         {/* Upcoming / Past filter */}
         <View style={styles.filterRow}>
           <View style={[styles.filterToggle, isMobile && styles.filterToggleMobile]}>
             <SegmentedToggle<FilterMode>
-              options={FILTER_OPTIONS}
+              options={filterOptions}
               value={filterMode}
               onChange={setFilterMode}
             />

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/format-date';
 import { ActivityIndicator, Switch, TextInput, TouchableOpacity, View } from 'react-native';
 import { Text, Button, StatusChip } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -13,13 +15,13 @@ const INPUT_MIN_HEIGHT = 140;
 function formatLastUpdated(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-US', {
+  return formatDate(date, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  });
+  }, 'en-US');
 }
 
 interface ProgrammingPanelProps {
@@ -67,6 +69,7 @@ export function ProgrammingPanel({
     save,
   } = useClassProgramming({ token, currentGymId, classId });
 
+  const { t } = useTranslation();
   const { isMobile } = useResponsiveLayout();
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const isEditable = isProgrammingEditable(classState);
@@ -74,10 +77,10 @@ export function ProgrammingPanel({
   return (
     <View style={styles.progSection}>
       <View style={styles.listHeader}>
-        <Text size="title" weight="semibold">Programming</Text>
+        <Text size="title" weight="semibold">{t('classes.label.programming')}</Text>
         {isEditable ? (
           <View style={styles.progLoggableRow}>
-            <Text size="meta" tone="muted">Loggable</Text>
+            <Text size="meta" tone="muted">{t('classes.loggable')}</Text>
             <Switch
               testID="programming-loggable-toggle"
               value={loggable}
@@ -93,7 +96,7 @@ export function ProgrammingPanel({
             />
           </View>
         ) : (
-          <StatusChip tone="neutral" label={loggable ? 'Loggable' : 'Not loggable'} />
+          <StatusChip tone="neutral" label={loggable ? t('classes.loggable') : t('classes.notLoggable')} />
         )}
       </View>
 
@@ -109,14 +112,14 @@ export function ProgrammingPanel({
               testID="programming-retry-btn"
               style={styles.retryBtn}
               onPress={reload}>
-              <Text size="body" weight="medium">Retry</Text>
+              <Text size="body" weight="medium">{t('common.retry')}</Text>
             </TouchableOpacity>
           </View>
         ) : isEditable ? (
           /* The input and its Save button are measured as one group so the
              keyboard-follow scroll clears the button too, not just the input. */
           <View ref={keepVisibleRef} collapsable={false} style={styles.progEditGroup}>
-            <Text size="label" weight="semibold" tone="faint" upper>Programming</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.programming')}</Text>
             <TextInput
               testID="programming-content-input"
               onFocus={onInputFocus}
@@ -136,7 +139,7 @@ export function ProgrammingPanel({
                 // follow it. Unanimated so the scroll keeps pace with typing.
                 onInputGrow?.(false);
               }}
-              placeholder="Describe the workout, scaling and any notes…"
+              placeholder={t('classes.programming.placeholder')}
               placeholderTextColor={Ink.faint}
               multiline
               textAlignVertical="top"
@@ -151,10 +154,10 @@ export function ProgrammingPanel({
 
             <View style={[styles.progFooter, isMobile && styles.progFooterMobile]}>
               {didSave && !isDirty ? (
-                <Text size="meta" tone="muted">Saved</Text>
+                <Text size="meta" tone="muted">{t('classes.programming.saved')}</Text>
               ) : lastUpdatedAt ? (
                 <Text size="meta" tone="faint">
-                  Updated {formatLastUpdated(lastUpdatedAt)}
+                  {t('classes.programming.updated', { when: formatLastUpdated(lastUpdatedAt) })}
                 </Text>
               ) : (
                 <View />
@@ -162,7 +165,7 @@ export function ProgrammingPanel({
               <View style={[styles.progSaveWrap, isMobile && styles.progSaveWrapMobile]}>
                 <Button
                   testID="programming-save-btn"
-                  label="Save Programming"
+                  label={t('classes.programming.save')}
                   variant="primary"
                   loading={isSaving}
                   disabled={!isDirty}
@@ -173,16 +176,16 @@ export function ProgrammingPanel({
           </View>
         ) : (
           <>
-            <Text size="label" weight="semibold" tone="faint" upper>Programming</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.programming')}</Text>
             {savedContent ? (
               <Text testID="programming-readonly-content" size="body" style={styles.progReadonly}>
                 {savedContent}
               </Text>
             ) : (
-              <Text size="meta" tone="faint">No programming yet</Text>
+              <Text size="meta" tone="faint">{t('classes.programming.none')}</Text>
             )}
             <Text size="meta" tone="faint">
-              Programming can no longer be edited for this class.
+              {t('classes.programming.lockedForClass')}
             </Text>
           </>
         )}

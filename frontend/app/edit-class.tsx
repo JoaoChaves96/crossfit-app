@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   ScrollView,
@@ -19,7 +21,7 @@ import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
 import { trimTime } from '@/utils/datetime';
 import { components } from '@/types/api.gen';
-import { ClassState, STATE_LABEL } from '@/components/class-management/classStates';
+import { ClassState, stateLabel } from '@/components/class-management/classStates';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,11 +42,11 @@ type GetSpacesResponse = components['schemas']['GetSpacesResponseDto'];
  *
  * Keyed by every non-published state, so this map doubles as the lock predicate.
  */
-const READ_ONLY_NOTICE: Record<Exclude<ClassState, 'published'>, string> = {
-  booking_closed: 'Booking has closed, so this class can no longer be edited.',
-  in_progress: 'This class is in progress and can no longer be edited.',
-  completed: 'This class has finished and can no longer be edited.',
-  archived: 'This class is archived and can no longer be edited.',
+const READ_ONLY_NOTICE_KEY: Record<Exclude<ClassState, 'published'>, string> = {
+  booking_closed: 'classes.edit.readOnly.bookingClosed',
+  in_progress: 'classes.edit.readOnly.inProgress',
+  completed: 'classes.edit.readOnly.completed',
+  archived: 'classes.edit.readOnly.archived',
 };
 
 interface PickerItem {
@@ -158,21 +160,21 @@ function isFormDirty(form: FormState, baseline: FormState): boolean {
 function validate(form: FormState): FormErrors {
   const errors: FormErrors = {};
   if (form.scheduledDate.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(form.scheduledDate.trim())) {
-    errors.scheduledDate = 'Use format YYYY-MM-DD';
+    errors.scheduledDate = i18n.t('classes.form.useDateFormat');
   }
   if (form.scheduledTime.trim() && !/^\d{2}:\d{2}$/.test(form.scheduledTime.trim())) {
-    errors.scheduledTime = 'Use format HH:mm';
+    errors.scheduledTime = i18n.t('classes.form.useTimeFormat');
   }
   if (form.capacity.trim()) {
     const cap = Number(form.capacity);
     if (isNaN(cap) || cap <= 0) {
-      errors.capacity = 'Capacity must be a positive number';
+      errors.capacity = i18n.t('classes.form.capacityPositive');
     }
   }
   if (form.duration.trim()) {
     const dur = Number(form.duration);
     if (isNaN(dur) || dur <= 0) {
-      errors.duration = 'Duration must be a positive number';
+      errors.duration = i18n.t('classes.form.durationPositive');
     }
   }
   return errors;
@@ -206,23 +208,24 @@ function ReadOnlyClassSummary({
   spaceItems,
   onBack,
 }: ReadOnlyClassSummaryProps) {
+  const { t } = useTranslation();
   const fields: { label: string; value: string }[] = [
-    { label: 'Class Type', value: labelFor(classTypeItems, classDetail.classTypeId, classDetail.classTypeName) },
-    { label: 'Coach', value: labelFor(coachItems, classDetail.coachUserId, classDetail.coachName) },
-    { label: 'Space', value: labelFor(spaceItems, classDetail.spaceId, classDetail.spaceName) },
-    { label: 'Date', value: classDetail.scheduledDate },
-    { label: 'Time', value: trimTime(classDetail.scheduledTime) },
-    { label: 'Capacity', value: `${classDetail.bookedCount} / ${classDetail.capacity}` },
-    { label: 'Duration', value: `${classDetail.duration} min` },
+    { label: t('classes.label.classType'), value: labelFor(classTypeItems, classDetail.classTypeId, classDetail.classTypeName) },
+    { label: t('classes.label.coach'), value: labelFor(coachItems, classDetail.coachUserId, classDetail.coachName) },
+    { label: t('classes.label.space'), value: labelFor(spaceItems, classDetail.spaceId, classDetail.spaceName) },
+    { label: t('classes.label.date'), value: classDetail.scheduledDate },
+    { label: t('classes.label.time'), value: trimTime(classDetail.scheduledTime) },
+    { label: t('classes.label.capacity'), value: `${classDetail.bookedCount} / ${classDetail.capacity}` },
+    { label: t('classes.label.duration'), value: t('classes.durationMin', { n: classDetail.duration }) },
   ];
 
   return (
     <>
       <View testID="edit-class-readonly-notice" style={styles.readOnlyNotice}>
         <Text size="label" weight="semibold" tone="faint" upper>
-          {STATE_LABEL[classState]}
+          {stateLabel(classState)}
         </Text>
-        <Text size="meta" tone="muted">{READ_ONLY_NOTICE[classState]}</Text>
+        <Text size="meta" tone="muted">{t(READ_ONLY_NOTICE_KEY[classState])}</Text>
       </View>
 
       <View style={styles.readOnlyGrid}>
@@ -239,7 +242,7 @@ function ReadOnlyClassSummary({
       <View style={styles.btnWrap}>
         <Button
           testID="edit-class-back-to-class-btn"
-          label="Back"
+          label={t('common.back')}
           variant="quiet"
           onPress={onBack}
         />
@@ -251,6 +254,7 @@ function ReadOnlyClassSummary({
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function EditClassScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -299,7 +303,7 @@ export default function EditClassScreen() {
         setBaselineForm(loaded);
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load class';
+        const message = err instanceof Error ? err.message : i18n.t('classes.edit.failedLoad');
         setClassLoadState({ status: 'error', message });
       });
 
@@ -310,7 +314,7 @@ export default function EditClassScreen() {
         setClassTypesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load class types';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadTypes');
         setClassTypesFetch({ status: 'error', message });
       });
 
@@ -327,7 +331,7 @@ export default function EditClassScreen() {
         setCoachesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load coaches';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadCoaches');
         setCoachesFetch({ status: 'error', message });
       });
 
@@ -338,7 +342,7 @@ export default function EditClassScreen() {
         setSpacesFetch({ status: 'success', data: items });
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Failed to load spaces';
+        const message = err instanceof Error ? err.message : i18n.t('classes.form.failedLoadSpaces');
         setSpacesFetch({ status: 'error', message });
       });
 
@@ -376,7 +380,7 @@ export default function EditClassScreen() {
       router.push(`/class-management?classId=${classId}` as never);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : 'Failed to save changes. Please try again.';
+        err instanceof Error ? err.message : i18n.t('classes.edit.failedSave');
       setSubmitError(message);
     } finally {
       setIsSubmitting(false);
@@ -389,12 +393,12 @@ export default function EditClassScreen() {
     // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
     // no-op (`static alert() {}`), so on web Delete Class silently did nothing.
     showConfirm(
-      'Delete Class',
-      'Are you sure you want to delete this class? This action cannot be undone.',
+      i18n.t('classes.edit.deleteClass'),
+      i18n.t('classes.edit.deleteMessage'),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
+        { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Delete',
+          text: i18n.t('classes.delete'),
           style: 'destructive',
           onPress: async () => {
             setIsDeleting(true);
@@ -405,8 +409,8 @@ export default function EditClassScreen() {
               );
               router.push('/schedule-dashboard' as never);
             } catch (err: unknown) {
-              const message = err instanceof Error ? err.message : 'Failed to delete class';
-              showError('Error', message);
+              const message = err instanceof Error ? err.message : i18n.t('classes.edit.failedDelete');
+              showError(i18n.t('classes.errorTitle'), message);
             } finally {
               setIsDeleting(false);
             }
@@ -427,7 +431,7 @@ export default function EditClassScreen() {
   // state falls through to the editable form and lets the backend be the
   // authority, rather than stranding the owner on a read-only screen.
   const classState = classLoadState.status === 'success' ? classLoadState.data.state : null;
-  const lockedState = classState !== null && classState in READ_ONLY_NOTICE
+  const lockedState = classState !== null && classState in READ_ONLY_NOTICE_KEY
     ? (classState as Exclude<ClassState, 'published'>)
     : null;
   const isMutable = lockedState === null;
@@ -447,7 +451,7 @@ export default function EditClassScreen() {
       <View style={styles.centeredFeedback}>
         <Text size="body" tone={Status.danger} style={styles.errorText}>{classLoadState.message}</Text>
         <TouchableOpacity style={styles.retryBtn} onPress={fetchAllData}>
-          <Text size="body" weight="medium">Retry</Text>
+          <Text size="body" weight="medium">{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -471,7 +475,7 @@ export default function EditClassScreen() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Icon name="back" size={24} tone={Ink.strong} />
           </TouchableOpacity>
-          <Text size="screen" weight="bold">{isMutable ? 'Edit Class' : 'Class Details'}</Text>
+          <Text size="screen" weight="bold">{isMutable ? t('classes.edit.title') : t('classes.details.title')}</Text>
         </View>
 
         {/* Form card */}
@@ -492,7 +496,7 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="edit-class-class-type-picker"
-                label="Class Type"
+                label={t('classes.label.classType')}
                 items={classTypeItems}
                 selectedId={form.classTypeId}
                 onSelect={(id) => setForm((s) => ({ ...s, classTypeId: id }))}
@@ -502,7 +506,7 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="edit-class-coach-picker"
-                label="Coach"
+                label={t('classes.label.coach')}
                 items={coachItems}
                 selectedId={form.coachUserId}
                 onSelect={(id) => setForm((s) => ({ ...s, coachUserId: id }))}
@@ -516,7 +520,7 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <SelectField
                 testID="edit-class-space-picker"
-                label="Space"
+                label={t('classes.label.space')}
                 items={spaceItems}
                 selectedId={form.spaceId}
                 onSelect={(id) => setForm((s) => ({ ...s, spaceId: id }))}
@@ -526,7 +530,7 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="edit-class-date-input"
-                label="Date"
+                label={t('classes.label.date')}
                 value={form.scheduledDate}
                 onChangeText={(v) => setForm((s) => ({ ...s, scheduledDate: v }))}
                 placeholder="YYYY-MM-DD"
@@ -542,7 +546,7 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="edit-class-time-input"
-                label="Time"
+                label={t('classes.label.time')}
                 value={form.scheduledTime}
                 onChangeText={(v) => setForm((s) => ({ ...s, scheduledTime: v }))}
                 placeholder="HH:mm"
@@ -554,10 +558,10 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="edit-class-capacity-input"
-                label="Capacity"
+                label={t('classes.label.capacity')}
                 value={form.capacity}
                 onChangeText={(v) => setForm((s) => ({ ...s, capacity: v }))}
-                placeholder="e.g. 20"
+                placeholder={t('classes.form.capacityExample20')}
                 keyboardType="numeric"
                 error={formErrors.capacity}
                 onFocus={kb.onInputFocus}
@@ -571,10 +575,10 @@ export default function EditClassScreen() {
             <View style={styles.rowItem}>
               <TextField
                 testID="edit-class-duration-input"
-                label="Duration (minutes)"
+                label={t('classes.form.durationMinutes')}
                 value={form.duration}
                 onChangeText={(v) => setForm((s) => ({ ...s, duration: v }))}
-                placeholder="e.g. 60"
+                placeholder={t('classes.form.durationExample')}
                 keyboardType="numeric"
                 error={formErrors.duration}
                 onFocus={kb.onInputFocus}
@@ -601,7 +605,7 @@ export default function EditClassScreen() {
                   actually differs from the loaded class. */}
               <Button
                 testID="edit-class-save-btn"
-                label="Save Changes"
+                label={t('classes.edit.saveChanges')}
                 variant="primary"
                 onPress={handleSave}
                 loading={isSubmitting}
@@ -612,7 +616,7 @@ export default function EditClassScreen() {
                 <View style={styles.pairedItemMobile}>
                   <Button
                     testID="edit-class-cancel-btn"
-                    label="Cancel"
+                    label={t('common.cancel')}
                     variant="quiet"
                     onPress={() => router.back()}
                     disabled={isBusy}
@@ -621,7 +625,7 @@ export default function EditClassScreen() {
                 <View style={styles.pairedItemMobile}>
                   <Button
                     testID="edit-class-delete-btn"
-                    label="Delete Class"
+                    label={t('classes.edit.deleteClass')}
                     variant="danger"
                     onPress={handleDelete}
                     loading={isDeleting}
@@ -637,7 +641,7 @@ export default function EditClassScreen() {
                 <View style={styles.btnWrap}>
                   <Button
                     testID="edit-class-cancel-btn"
-                    label="Cancel"
+                    label={t('common.cancel')}
                     variant="quiet"
                     onPress={() => router.back()}
                     disabled={isBusy}
@@ -646,7 +650,7 @@ export default function EditClassScreen() {
                 <View style={styles.btnWrap}>
                   <Button
                     testID="edit-class-save-btn"
-                    label="Save Changes"
+                    label={t('classes.edit.saveChanges')}
                     variant="primary"
                     onPress={handleSave}
                     loading={isSubmitting}
@@ -660,7 +664,7 @@ export default function EditClassScreen() {
                 <View style={styles.btnWrap}>
                   <Button
                     testID="edit-class-delete-btn"
-                    label="Delete Class"
+                    label={t('classes.edit.deleteClass')}
                     variant="danger"
                     onPress={handleDelete}
                     loading={isDeleting}

@@ -1,4 +1,5 @@
 import { Alert, Platform } from 'react-native';
+import i18n from '@/i18n';
 
 /**
  * Cross-platform alert utility.
@@ -67,8 +68,8 @@ export const confirm = async (
   } else {
     return new Promise((resolve) => {
       Alert.alert(title, message, [
-        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-        { text: 'OK', onPress: () => resolve(true) },
+        { text: i18n.t('common.cancel'), onPress: () => resolve(false), style: 'cancel' },
+        { text: i18n.t('common.ok'), onPress: () => resolve(true) },
       ]);
     });
   }

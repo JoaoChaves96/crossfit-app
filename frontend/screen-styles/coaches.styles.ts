@@ -124,6 +124,8 @@ export const styles = StyleSheet.create({
   },
   colEmail: {
     width: 220,
+    flexShrink: 1,
+    minWidth: 120,
     justifyContent: 'center',
   },
   colStatus: {
@@ -132,6 +134,7 @@ export const styles = StyleSheet.create({
   },
   colClasses: {
     flex: 1,
+    minWidth: 110,
     justifyContent: 'center',
   },
   colActionsHeader: {

@@ -1,4 +1,5 @@
 import { components } from '@/types/api.gen';
+import i18n from '@/i18n';
 import { type ChipTone } from '@/components/cleanink';
 
 type ClassDetail = components['schemas']['ClassScheduleItemDto'];
@@ -25,16 +26,21 @@ export const STATE_NEXT_MAP: Record<ClassState, ClassState | null> = {
   archived: null,
 };
 
-export const STATE_LABEL: Record<ClassState, string> = {
-  published: 'Published',
-  booking_closed: 'Booking Closed',
-  in_progress: 'In Progress',
-  completed: 'Completed',
-  archived: 'Archived',
+const STATE_LABEL_KEY: Record<ClassState, string> = {
+  published: 'classes.state.published',
+  booking_closed: 'classes.state.bookingClosed',
+  in_progress: 'classes.state.inProgress',
+  completed: 'classes.state.completed',
+  archived: 'classes.state.archived',
 };
 
+/** Lifecycle label in the active language; resolved at render, never cached. */
+export function stateLabel(state: ClassState): string {
+  return i18n.t(STATE_LABEL_KEY[state]);
+}
+
 /**
- * Lifecycle chip tone — the single source of truth, paired with STATE_LABEL.
+ * Lifecycle chip tone — the single source of truth, paired with stateLabel.
  *
  * Published reads as an available/active "open" state; every sunken lifecycle
  * state (Booking Closed / In Progress / Completed / Archived) is a quiet

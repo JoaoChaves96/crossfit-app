@@ -14,6 +14,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
@@ -64,29 +66,33 @@ interface ChipConfig {
 }
 
 function getUpcomingChipConfig(
+  t: TFunction,
   bookingStatus: UserBookingItem['status'],
   classState: ClassScheduleItem['state'],
   waitlistPosition: number | null,
 ): ChipConfig {
   if (classState === 'in_progress') {
-    return { tone: 'neutral', label: 'IN PROGRESS' };
+    return { tone: 'neutral', label: t('tabs.bookings.chipInProgress') };
   }
   if (bookingStatus === 'waitlisted') {
-    const label = waitlistPosition != null ? `WAITLISTED #${waitlistPosition}` : 'WAITLISTED';
+    const label = waitlistPosition != null
+      ? t('tabs.bookings.chipWaitlistedN', { position: waitlistPosition })
+      : t('tabs.bookings.chipWaitlisted');
     return { tone: 'accent', label };
   }
-  return { tone: 'accent', label: 'BOOKED' };
+  return { tone: 'accent', label: t('tabs.bookings.chipBooked') };
 }
 
-function getPastChipConfig(classState: ClassScheduleItem['state']): ChipConfig {
+function getPastChipConfig(t: TFunction, classState: ClassScheduleItem['state']): ChipConfig {
   if (classState === 'completed') {
-    return { tone: 'open', label: 'ATTENDED' };
+    return { tone: 'open', label: t('tabs.bookings.chipAttended') };
   }
-  return { tone: 'neutral', label: 'CANCELLED' };
+  return { tone: 'neutral', label: t('tabs.bookings.chipCancelled') };
 }
 
 // ─── Card metadata (date · time / space / coach) ────────────────────────────────
 function CardMeta({ item }: { item: BookingWithClassDetails }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.cardMeta}>
       <View style={styles.detailRow}>
@@ -103,7 +109,7 @@ function CardMeta({ item }: { item: BookingWithClassDetails }) {
       ) : null}
       <View style={styles.detailRow}>
         <Icon name="coach" size={15} tone={Ink.faint} />
-        <Text size="meta" tone={Ink.muted} style={styles.detailText}>Coach {item.coachName}</Text>
+        <Text size="meta" tone={Ink.muted} style={styles.detailText}>{t('tabs.bookings.coach', { name: item.coachName })}</Text>
       </View>
     </View>
   );
@@ -118,7 +124,8 @@ interface UpcomingCardProps {
 }
 
 function UpcomingCard({ item, isCancelling, onViewDetails, onCancel }: UpcomingCardProps) {
-  const chipConfig = getUpcomingChipConfig(item.bookingStatus, item.state, item.waitlistPosition);
+  const { t } = useTranslation();
+  const chipConfig = getUpcomingChipConfig(t, item.bookingStatus, item.state, item.waitlistPosition);
   const isWaitlisted = item.bookingStatus === 'waitlisted';
 
   // Cancelling is a `published`-only action, not merely a not-in-progress one.
@@ -142,14 +149,14 @@ function UpcomingCard({ item, isCancelling, onViewDetails, onCancel }: UpcomingC
 
       <View style={styles.cardActions}>
         <View style={styles.actionItem}>
-          <Button variant="quiet" label="View Details" onPress={onViewDetails} />
+          <Button variant="quiet" label={t('tabs.bookings.viewDetails')} onPress={onViewDetails} />
         </View>
         {canCancel && (
           <View style={styles.actionItem}>
             <Button
               testID={`booking-cancel-btn-${item.id}`}
               variant={isWaitlisted ? 'quiet' : 'danger'}
-              label={isWaitlisted ? 'Leave Waitlist' : 'Cancel'}
+              label={isWaitlisted ? t('tabs.bookings.leaveWaitlist') : t('tabs.bookings.cancel')}
               loading={isCancelling}
               onPress={onCancel}
             />
@@ -169,7 +176,8 @@ interface PastCardProps {
 }
 
 function PastCard({ item, onViewDetails, onLogResult }: PastCardProps) {
-  const chipConfig = getPastChipConfig(item.state);
+  const { t } = useTranslation();
+  const chipConfig = getPastChipConfig(t, item.state);
   const attended = item.state === 'completed';
   const isCancelledCard = !attended;
 
@@ -197,25 +205,25 @@ function PastCard({ item, onViewDetails, onLogResult }: PastCardProps) {
       {attended ? (
         <View style={styles.attendedRow}>
           <Icon name="check" size={15} tone={Status.open} />
-          <Text size="meta" weight="medium" tone={Status.open}>You attended</Text>
+          <Text size="meta" weight="medium" tone={Status.open}>{t('tabs.bookings.youAttended')}</Text>
         </View>
       ) : (
         <View style={styles.attendedRow}>
-          <Text size="meta" weight="medium" tone={Ink.faint}>You did not attend</Text>
+          <Text size="meta" weight="medium" tone={Ink.faint}>{t('tabs.bookings.didNotAttend')}</Text>
         </View>
       )}
 
       {attended && (
         <View style={styles.cardActions}>
           <View style={styles.actionItem}>
-            <Button variant="quiet" label="View Details" onPress={onViewDetails} />
+            <Button variant="quiet" label={t('tabs.bookings.viewDetails')} onPress={onViewDetails} />
           </View>
           {item.state === 'completed' && (
             <View style={styles.actionItem}>
               <Button
               testID={`log-result-btn-${item.id}`}
               variant="primary"
-              label="LOG RESULT"
+              label={t('tabs.bookings.logResult')}
               onPress={onLogResult}
             />
             </View>
@@ -233,11 +241,12 @@ interface FilterToggleProps {
 }
 
 function FilterToggle({ activeTab, onTabChange }: FilterToggleProps) {
+  const { t } = useTranslation();
   return (
     <SegmentedToggle<FilterTab>
       options={[
-        { value: 'upcoming', label: 'Upcoming' },
-        { value: 'past', label: 'Past' },
+        { value: 'upcoming', label: t('tabs.bookings.upcoming') },
+        { value: 'past', label: t('tabs.bookings.past') },
       ]}
       value={activeTab}
       onChange={onTabChange}
@@ -254,6 +263,7 @@ interface EmptyStateProps {
 }
 
 function EmptyState({ title, description, onBrowseSchedule }: EmptyStateProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <View style={styles.emptyIconCircle}>
@@ -263,7 +273,7 @@ function EmptyState({ title, description, onBrowseSchedule }: EmptyStateProps) {
       <Text size="body" tone={Ink.muted} style={styles.emptyDesc}>{description}</Text>
       {onBrowseSchedule ? (
         <View style={styles.emptyButton}>
-          <Button variant="primary" label="Browse Schedule" onPress={onBrowseSchedule} />
+          <Button variant="primary" label={t('tabs.bookings.browseSchedule')} onPress={onBrowseSchedule} />
         </View>
       ) : null}
     </View>
@@ -326,6 +336,7 @@ function DesktopBookingGrid({
 
 // ─── Screen ─────────────────────────────────────────────────────────────────────
 export default function MyBookingsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
@@ -374,12 +385,12 @@ export default function MyBookingsScreen() {
 
       setBookings(enrichedBookings);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load bookings';
+      const message = err instanceof Error ? err.message : t('tabs.bookings.failedLoad');
       setError(message);
     } finally {
       setIsLoading(false);
     }
-  }, [authLoading, gymLoading, token, currentGymId]);
+  }, [authLoading, gymLoading, token, currentGymId, t]);
 
   useEffect(() => {
     fetchData();
@@ -418,14 +429,14 @@ export default function MyBookingsScreen() {
   const handleCancelBooking = (booking: BookingWithClassDetails) => {
     const isWaitlisted = booking.bookingStatus === 'waitlisted';
     showConfirm(
-      isWaitlisted ? 'Leave Waitlist' : 'Cancel Booking',
+      isWaitlisted ? t('tabs.bookings.leaveWaitlist') : t('tabs.bookings.cancelBookingTitle'),
       isWaitlisted
-        ? `Leave waitlist for ${booking.classTypeName} on ${booking.scheduledDate}?`
-        : `Cancel booking for ${booking.classTypeName} on ${booking.scheduledDate}?`,
+        ? t('tabs.bookings.leaveWaitlistMessage', { className: booking.classTypeName, date: booking.scheduledDate })
+        : t('tabs.bookings.cancelBookingMessage', { className: booking.classTypeName, date: booking.scheduledDate }),
       [
-        { text: isWaitlisted ? 'Stay on Waitlist' : 'Keep Booking', style: 'cancel', onPress: () => {} },
+        { text: isWaitlisted ? t('tabs.bookings.stayOnWaitlist') : t('tabs.bookings.keepBooking'), style: 'cancel', onPress: () => {} },
         {
-          text: isWaitlisted ? 'Leave Waitlist' : 'Cancel Booking',
+          text: isWaitlisted ? t('tabs.bookings.leaveWaitlist') : t('tabs.bookings.cancelBookingConfirm'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -436,8 +447,8 @@ export default function MyBookingsScreen() {
               );
               await fetchData();
             } catch (err) {
-              const message = err instanceof Error ? err.message : 'Failed to cancel booking';
-              showError('Cancellation Error', message);
+              const message = err instanceof Error ? err.message : t('tabs.bookings.failedCancel');
+              showError(t('tabs.bookings.cancellationError'), message);
             } finally {
               setCancellingBookingId(null);
             }
@@ -465,7 +476,7 @@ export default function MyBookingsScreen() {
         {isDesktop && <DesktopTopNav />}
         <View style={styles.centeredState}>
           <Text size="body" tone={Ink.muted} style={{ textAlign: 'center' }}>
-            Please select a gym and log in to view your bookings.
+            {t('tabs.bookings.selectGymLogin')}
           </Text>
         </View>
       </View>
@@ -502,7 +513,7 @@ export default function MyBookingsScreen() {
         <View style={desktopStyles.contentArea}>
           <View style={desktopStyles.innerWrap}>
             <View style={desktopStyles.headerRow}>
-              <Text size="screen" weight="bold" tracking="tight">My Bookings</Text>
+              <Text size="screen" weight="bold" tracking="tight">{t('tabs.bookings.title')}</Text>
               <View style={{ width: 240 }}>
                 <FilterToggle activeTab={activeTab} onTabChange={setActiveTab} />
               </View>
@@ -510,14 +521,14 @@ export default function MyBookingsScreen() {
 
             {activeTab === 'upcoming' && upcomingBookings.length === 0 ? (
               <EmptyState
-                title="No upcoming bookings"
-                description="Browse the schedule to book a class!"
+                title={t('tabs.bookings.emptyUpcomingTitle')}
+                description={t('tabs.bookings.emptyUpcomingDesc')}
                 onBrowseSchedule={handleBrowseSchedule}
               />
             ) : activeTab === 'past' && pastBookings.length === 0 ? (
               <EmptyState
-                title="No past bookings"
-                description="Your completed classes will appear here."
+                title={t('tabs.bookings.emptyPastTitle')}
+                description={t('tabs.bookings.emptyPastDesc')}
               />
             ) : (
               <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
@@ -542,7 +553,7 @@ export default function MyBookingsScreen() {
   return (
     <View style={styles.screen}>
       <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-        <Text size="screen" weight="bold" tracking="tight">My Bookings</Text>
+        <Text size="screen" weight="bold" tracking="tight">{t('tabs.bookings.title')}</Text>
         <NotificationBell />
       </SafeScreen>
 
@@ -553,14 +564,14 @@ export default function MyBookingsScreen() {
 
         {activeTab === 'upcoming' && upcomingBookings.length === 0 ? (
           <EmptyState
-            title="No upcoming bookings"
-            description="Browse the schedule to book a class!"
+            title={t('tabs.bookings.emptyUpcomingTitle')}
+            description={t('tabs.bookings.emptyUpcomingDesc')}
             onBrowseSchedule={handleBrowseSchedule}
           />
         ) : activeTab === 'past' && pastBookings.length === 0 ? (
           <EmptyState
-            title="No past bookings"
-            description="Your completed classes will appear here."
+            title={t('tabs.bookings.emptyPastTitle')}
+            description={t('tabs.bookings.emptyPastDesc')}
           />
         ) : (
           <FlatList

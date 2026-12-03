@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ink, Ground, Line, Space, Radius, Status, Elevation, Type } from '@/constants/design';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { useTranslation } from 'react-i18next';
 import { Text } from './Text';
 import { Icon } from './Icon';
 
@@ -68,6 +69,7 @@ export function SelectField({
   testID,
   style,
 }: SelectFieldProps) {
+  const { t } = useTranslation();
   const { isMobile } = useResponsiveLayout();
   const [open, setOpen] = useState(false);
   const selectedLabel = items.find((i) => i.id === selectedId)?.label ?? '';
@@ -123,7 +125,7 @@ export function SelectField({
       {fetchState.status === 'loading' && (
         <View style={[styles.inputBox, styles.inputBoxDisabled]}>
           <ActivityIndicator size="small" color={Ink.faint} />
-          <Text size="body" tone="faint" style={{ marginLeft: Space.sm }}>Loading…</Text>
+          <Text size="body" tone="faint" style={{ marginLeft: Space.sm }}>{t('common.loading')}</Text>
         </View>
       )}
 
@@ -147,7 +149,7 @@ export function SelectField({
               tone={selectedLabel ? 'strong' : 'faint'}
               style={{ flex: 1 }}
               numberOfLines={1}>
-              {selectedLabel || `Select ${label}`}
+              {selectedLabel || t('ui.selectField.select', { label })}
             </Text>
             <Icon name="chevronDown" size={18} tone="faint" style={{ marginLeft: Space.sm }} />
           </TouchableOpacity>
@@ -157,7 +159,7 @@ export function SelectField({
             <View style={styles.menu}>
               {items.length === 0 ? (
                 <View style={styles.menuItem}>
-                  <Text size="body" tone="faint">No options available</Text>
+                  <Text size="body" tone="faint">{t('ui.selectField.noOptions')}</Text>
                 </View>
               ) : (
                 <ScrollView
@@ -198,11 +200,11 @@ export function SelectField({
               <Pressable onPress={(e) => e.stopPropagation()}>
                 <View style={styles.sheetHandle} />
                 <Text size="title" weight="semibold" style={styles.sheetTitle}>
-                  {`Select ${label}`}
+                  {t('ui.selectField.select', { label })}
                 </Text>
                 {items.length === 0 ? (
                   <View style={styles.sheetItem}>
-                    <Text size="body" tone="faint">No options available</Text>
+                    <Text size="body" tone="faint">{t('ui.selectField.noOptions')}</Text>
                   </View>
                 ) : (
                   <ScrollView

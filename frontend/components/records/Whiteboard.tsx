@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Ink } from '@/constants/design';
 import { Text } from '@/components/cleanink';
 import { parseWorkout } from '@/utils/personal-records';
@@ -17,11 +18,12 @@ export function Whiteboard({
   /** The athlete's best result, e.g. "3:45 RX"; set beside the workout it belongs to. */
   best?: string | null;
 }) {
+  const { t } = useTranslation();
   const workout = parseWorkout(description);
   if (workout === null) {
     return (
       <View testID="whiteboard" style={[styles.board, styles.boardEmpty]}>
-        <Text testID="whiteboard-empty" size="body" tone={Ink.faint}>Workout text coming soon</Text>
+        <Text testID="whiteboard-empty" size="body" tone={Ink.faint}>{t('records.whiteboard.empty')}</Text>
       </View>
     );
   }
@@ -64,7 +66,7 @@ export function Whiteboard({
       </View>
       {best !== null && (
         <View testID="whiteboard-best" style={styles.best}>
-          <Text size="meta" tone={Ink.muted}>Your best</Text>
+          <Text size="meta" tone={Ink.muted}>{t('records.whiteboard.yourBest')}</Text>
           <Text size="display" weight="bold" tracking="tight" style={TABULAR}>{best}</Text>
         </View>
       )}

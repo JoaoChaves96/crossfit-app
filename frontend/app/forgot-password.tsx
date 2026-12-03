@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
@@ -13,6 +14,7 @@ type Phase = 'form' | 'sent';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -60,7 +62,7 @@ export default function ForgotPasswordScreen() {
             BoxOps
           </Text>
           <Text size="body" tone={Ink.muted} style={styles.tagline}>
-            {phase === 'form' ? 'Reset your password' : 'Check your inbox'}
+            {phase === 'form' ? t('auth.forgot.taglineForm') : t('auth.forgot.taglineSent')}
           </Text>
         </View>
 
@@ -69,19 +71,18 @@ export default function ForgotPasswordScreen() {
           {phase === 'form' ? (
             <>
               <Text size="meta" tone={Ink.muted} style={styles.sentMessage}>
-                Enter the email you sign in with and we&apos;ll send you a link to set a
-                new password.
+                {t('auth.forgot.intro')}
               </Text>
 
               {/* Email field */}
               <View style={styles.field}>
-                <Text size="meta" weight="semibold">Email</Text>
+                <Text size="meta" weight="semibold">{t('common.email')}</Text>
                 <TextInput
                   testID="forgot-email-input"
                   onFocus={kb.onInputFocus}
                   onBlur={kb.onInputBlur}
                   style={styles.input}
-                  placeholder="your@email.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   placeholderTextColor={Ink.faint}
                   value={email}
                   onChangeText={setEmail}
@@ -95,7 +96,7 @@ export default function ForgotPasswordScreen() {
               {/* The one accent on this view. */}
               <Button
                 testID="forgot-submit-btn"
-                label="Send reset link"
+                label={t('auth.forgot.submit')}
                 variant="primary"
                 onPress={handleSubmit}
                 loading={isLoading}
@@ -114,8 +115,7 @@ export default function ForgotPasswordScreen() {
                 size="body"
                 tone={Ink.muted}
                 style={styles.sentMessage}>
-                If an account exists for that address, we&apos;ve sent a reset link. It
-                expires in an hour.
+                {t('auth.forgot.sent')}
               </Text>
             </View>
           )}
@@ -123,11 +123,11 @@ export default function ForgotPasswordScreen() {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text size="body" tone={Ink.muted}>Remembered it?</Text>
+          <Text size="body" tone={Ink.muted}>{t('auth.forgot.remembered')}</Text>
           <TouchableOpacity
             testID="forgot-back-to-login"
             onPress={() => router.push('/login' as never)}>
-            <Text size="body" weight="semibold">Back to log in</Text>
+            <Text size="body" weight="semibold">{t('auth.backToLogin')}</Text>
           </TouchableOpacity>
         </View>
 

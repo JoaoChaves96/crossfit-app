@@ -235,6 +235,16 @@ describe('AuthProvider — logout', () => {
     expect(mockDeleteItemAsync).toHaveBeenCalledWith('auth_token');
   });
 
+  it('clears the cached locale', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await act(async () => { await result.current.login(validToken()); });
+
+    await act(async () => { await result.current.logout(); });
+
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('locale');
+  });
+
   it('clears token state', async () => {
     // Arrange
     const { result } = renderHook(() => useAuth(), { wrapper });

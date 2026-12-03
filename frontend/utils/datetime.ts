@@ -13,10 +13,13 @@
  * (`new Date(year, monthIndex, day)`), which never applies a timezone shift.
  */
 
-const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const MONTHS_SHORT = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+import i18n from '@/i18n';
+
+// Keys into the `datetime.*` locale block; the visible names live in the locale files.
+const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+const MONTH_KEYS = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
 ] as const;
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -40,7 +43,21 @@ function parseTime(time: string): { hours: number; minutes: number } | null {
 
 /** The short weekday label ("Mon") for a parsed date, using local-time lookup. */
 function weekdayShort(year: number, month: number, day: number): string {
-  return WEEKDAYS_SHORT[new Date(year, month - 1, day).getDay()];
+  return i18n.t(`datetime.weekdayShort.${WEEKDAY_KEYS[new Date(year, month - 1, day).getDay()]}`);
+}
+
+function monthShort(month: number): string {
+  return i18n.t(`datetime.monthShort.${MONTH_KEYS[month - 1]}`);
+}
+
+/** Clock in the active locale's own convention (24h for pt-PT), via Intl. */
+function localeClock(hours: number, minutes: number): string {
+  return new Intl.DateTimeFormat(i18n.language, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(2000, 0, 1, hours, minutes)));
 }
 
 function pad2(n: number): string {
@@ -75,27 +92,41 @@ export function formatTimeRange(time: string, duration: number): string {
 }
 
 /**
- * Formats a time as a 12h clock with meridiem.
- * "06:00:00" → "06:00 AM"; "13:30" → "01:30 PM".
- * Returns "" if the time can't be parsed.
+ * Formats a time of day for display. English: 12h clock with meridiem
+ * ("06:00:00" → "06:00 AM"; "13:30" → "01:30 PM"); other locales use their own
+ * convention via Intl (pt-PT: "13:30"). Returns "" if the time can't be parsed.
  */
 export function formatTime12h(time: string): string {
   const parsed = parseTime(time);
   if (!parsed) return '';
+  if (i18n.language !== 'en') return localeClock(parsed.hours, parsed.minutes);
   const meridiem = parsed.hours < 12 ? 'AM' : 'PM';
   const hour12 = parsed.hours % 12 === 0 ? 12 : parsed.hours % 12;
   return `${pad2(hour12)}:${pad2(parsed.minutes)} ${meridiem}`;
 }
 
 /**
- * Compact US-style short date: "Mon, Apr 21".
+ * Unpadded variant of formatTime12h for running text: "9:00 AM" in English,
+ * the locale's own clock elsewhere. Returns "" if the time can't be parsed.
+ */
+export function formatTimeOfDay(time: string): string {
+  const parsed = parseTime(time);
+  if (!parsed) return '';
+  if (i18n.language !== 'en') return localeClock(parsed.hours, parsed.minutes);
+  const period = parsed.hours >= 12 ? 'PM' : 'AM';
+  const displayHour = parsed.hours % 12 === 0 ? 12 : parsed.hours % 12;
+  return `${displayHour}:${pad2(parsed.minutes)} ${period}`;
+}
+
+/**
+ * Compact short date: "Mon, Apr 21" (English), "Seg, 21 abr" order per locale.
  * Returns "" if the date can't be parsed.
  */
 export function formatShortDate(date: string): string {
   const parsed = parseDate(date);
   if (!parsed) return '';
   const weekday = weekdayShort(parsed.year, parsed.month, parsed.day);
-  return `${weekday}, ${MONTHS_SHORT[parsed.month - 1]} ${parsed.day}`;
+  return i18n.t('datetime.shortDate', { weekday, month: monthShort(parsed.month), day: parsed.day });
 }
 
 /**
@@ -106,7 +137,22 @@ export function formatDayMonth(date: string): string {
   const parsed = parseDate(date);
   if (!parsed) return '';
   const weekday = weekdayShort(parsed.year, parsed.month, parsed.day);
-  return `${weekday} ${parsed.day} ${MONTHS_SHORT[parsed.month - 1]}`;
+  return i18n.t('datetime.dayMonth', { weekday, month: monthShort(parsed.month), day: parsed.day });
+}
+
+/** "Monday 4 May" with the full weekday name. Returns "" if the date can't be parsed. */
+export function formatLongDayMonth(date: string): string {
+  const parsed = parseDate(date);
+  if (!parsed) return '';
+  const weekday = i18n.t(
+    `datetime.weekdayLong.${WEEKDAY_KEYS[new Date(parsed.year, parsed.month - 1, parsed.day).getDay()]}`,
+  );
+  return i18n.t('datetime.dayMonth', { weekday, month: monthShort(parsed.month), day: parsed.day });
+}
+
+/** "Mon 4 May · 09:00" — a class's wall-clock date and start time. */
+export function formatDayMonthTime(date: string, time: string): string {
+  return `${formatDayMonth(date)} · ${trimTime(time)}`;
 }
 
 /**

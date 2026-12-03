@@ -1,4 +1,6 @@
 import type { components } from '@/types/api.gen';
+import i18n from '@/i18n';
+import { formatDate } from '@/utils/format-date';
 
 export type Movement = components['schemas']['MovementDto'];
 export type HistoryRow = components['schemas']['PersonalRecordHistoryRowDto'];
@@ -12,11 +14,7 @@ export const NOTE_MAX_LENGTH = 500;
 
 export const SCALING_LABEL = { rx: 'RX', scaled: 'Scaled' } as const;
 
-export const CATEGORY_LABEL: Record<Category, string> = {
-  weightlifting: 'Lifts',
-  girls: 'Girls',
-  heroes: 'Heroes',
-};
+export const categoryLabel = (c: Category): string => i18n.t(`records.category.${c}`);
 export const CATEGORY_ORDER: Category[] = ['weightlifting', 'girls', 'heroes'];
 
 // ─── Formatting ──────────────────────────────────────────────────────────────
@@ -32,7 +30,7 @@ export function formatTime(totalSeconds: number): string {
 }
 
 export function formatRoundsReps(rounds: number, repsInFinal: number | null): string {
-  const base = `${rounds} ${rounds === 1 ? 'round' : 'rounds'}`;
+  const base = i18n.t('records.roundsCount', { count: rounds });
   return repsInFinal ? `${base} + ${repsInFinal}` : base;
 }
 
@@ -65,14 +63,14 @@ function startOfWeek(d: Date): Date {
 export function relativeDate(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   const days = Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / DAY_MS);
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} days ago`;
-  return d.toLocaleDateString('en-GB', {
+  if (days <= 0) return i18n.t('records.relative.today');
+  if (days === 1) return i18n.t('records.relative.yesterday');
+  if (days < 7) return i18n.t('records.relative.daysAgo', { count: days });
+  return formatDate(d, {
     day: 'numeric',
     month: 'short',
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
-  });
+  }, 'en-GB');
 }
 
 /** "+5 kg on your last", "12 s faster"; null when the row has no delta. */
@@ -82,13 +80,13 @@ export function deltaText(item: Pick<FeedItem, 'delta' | 'deltaUnit'>): string |
   const n = Number(delta.toFixed(2));
   switch (deltaUnit) {
     case 'kg':
-      return `+${n} kg on your last`;
+      return i18n.t('records.delta.kg', { n });
     case 'seconds':
-      return `${n < 60 ? `${n} s` : formatTime(n)} faster`;
+      return i18n.t('records.delta.faster', { time: n < 60 ? `${n} s` : formatTime(n) });
     case 'rounds':
-      return `+${n} ${n === 1 ? 'round' : 'rounds'} on your last`;
+      return i18n.t('records.delta.rounds', { count: n });
     default:
-      return `+${n} ${n === 1 ? 'rep' : 'reps'} on your last`;
+      return i18n.t('records.delta.reps', { count: n });
   }
 }
 
@@ -109,13 +107,13 @@ export function groupFeed(items: FeedItem[], now: Date = new Date()): FeedGroup[
     const t = d.getTime();
     const heading =
       t >= thisWeek
-        ? 'This week'
+        ? i18n.t('records.feed.thisWeek')
         : t >= lastWeek
-          ? 'Last week'
-          : d.toLocaleDateString('en-GB', {
+          ? i18n.t('records.feed.lastWeek')
+          : formatDate(d, {
               month: 'long',
               ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
-            });
+            }, 'en-GB');
     const last = groups[groups.length - 1];
     if (last && last.heading === heading) last.items.push(item);
     else groups.push({ heading, items: [item] });
@@ -293,16 +291,16 @@ const isWhole = (s: string) => /^\d+$/.test(s.trim());
 
 function noteField(raw: string): { note?: string } | { error: string } {
   const note = raw.trim();
-  if (note.length > NOTE_MAX_LENGTH) return { error: `Note must be ${NOTE_MAX_LENGTH} characters or fewer.` };
+  if (note.length > NOTE_MAX_LENGTH) return { error: i18n.t('records.validation.noteTooLong', { max: NOTE_MAX_LENGTH }) };
   return note === '' ? {} : { note };
 }
 
 /** Request body (without movementId) for one rung of the ladder, or the first validation message. */
 export function buildLiftBody(reps: number, weight: string, rawNote: string): BodyResult {
-  if (!Number.isInteger(reps) || reps < 1 || reps > 10) return { error: 'Reps must be between 1 and 10.' };
+  if (!Number.isInteger(reps) || reps < 1 || reps > 10) return { error: i18n.t('records.validation.repsRange') };
   const kg = Number(weight.replace(',', '.'));
   if (weight.trim() === '' || !Number.isFinite(kg) || kg <= 0) {
-    return { error: 'Enter a weight in kg greater than 0.' };
+    return { error: i18n.t('records.validation.weight') };
   }
   const note = noteField(rawNote);
   if ('error' in note) return note;
@@ -318,16 +316,16 @@ export function buildBenchmarkBody(scoreType: ScoreType, v: BenchmarkValues): Bo
     const mins = v.minutes.trim() === '' ? '0' : v.minutes;
     const secs = v.seconds.trim() === '' ? '0' : v.seconds;
     if (!isWhole(mins) || !isWhole(secs) || Number(secs) > 59) {
-      return { error: 'Enter minutes and seconds (seconds 0 to 59).' };
+      return { error: i18n.t('records.validation.timeFormat') };
     }
     const timeSeconds = Number(mins) * 60 + Number(secs);
-    if (timeSeconds < 1) return { error: 'Enter a time greater than 0.' };
+    if (timeSeconds < 1) return { error: i18n.t('records.validation.timeZero') };
     return { body: { scaling: v.scaling, timeSeconds, ...note } };
   }
 
-  if (!isWhole(v.rounds)) return { error: 'Enter the number of complete rounds.' };
+  if (!isWhole(v.rounds)) return { error: i18n.t('records.validation.rounds') };
   if (v.repsInFinal.trim() !== '' && !isWhole(v.repsInFinal)) {
-    return { error: 'Reps in the final round must be a whole number.' };
+    return { error: i18n.t('records.validation.repsFinal') };
   }
   return {
     body: {

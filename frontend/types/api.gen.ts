@@ -2870,6 +2870,11 @@ export interface components {
             avatarUrl: string | null;
             /** @description Email address of the user (read-only) */
             email: string;
+            /**
+             * @description Preferred language, or null when not chosen yet
+             * @enum {string|null}
+             */
+            locale: "en" | "pt-PT" | null;
             /** @description Notification preferences */
             notificationPreferences: components["schemas"]["NotificationPreferencesDto"];
             /**
@@ -2891,6 +2896,11 @@ export interface components {
         UpdateUserProfileDto: {
             /** @description New display name for the user */
             name?: string;
+            /**
+             * @description Preferred language
+             * @enum {string}
+             */
+            locale?: "en" | "pt-PT";
             /** @description Notification preferences (partial update) */
             notificationPreferences?: components["schemas"]["UpdateNotificationPreferencesDto"];
         };
@@ -3147,6 +3157,11 @@ export interface components {
              * @example athlete@example.com
              */
             inviteeEmail: string;
+            /**
+             * @description Language of the invite email. Defaults to the inviter's language.
+             * @enum {string}
+             */
+            locale?: "en" | "pt-PT";
         };
         InviteResponseDto: {
             /**
@@ -3698,6 +3713,11 @@ export interface components {
              * @example Jane Doe
              */
             name: string;
+            /**
+             * @description Preferred language
+             * @enum {string}
+             */
+            locale?: "en" | "pt-PT";
         };
         LoginResponseDto: {
             /**

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -22,6 +23,7 @@ const MAX_LENGTH = 1000;
 
 export default function AnnouncementsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { token, user } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -49,7 +51,7 @@ export default function AnnouncementsScreen() {
       setMessage('');
       setSentCount(res.recipientCount);
     } catch {
-      showError('Announcement not sent', 'Something went wrong. Your text is still here; try again.');
+      showError(t('owner.announcements.failedTitle'), t('owner.announcements.failedMessage'));
     } finally {
       setIsSending(false);
     }
@@ -58,11 +60,11 @@ export default function AnnouncementsScreen() {
   function confirmAndSend() {
     if (!message.trim()) return;
     showConfirm(
-      'Send announcement',
-      "This sends your message to all members and coaches of your gym. It can't be taken back.",
+      t('owner.announcements.confirmTitle'),
+      t('owner.announcements.confirmMessage'),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
-        { text: 'Send', style: 'default', onPress: () => void send() },
+        { text: t('common.cancel'), style: 'cancel', onPress: () => {} },
+        { text: t('owner.announcements.send'), style: 'default', onPress: () => void send() },
       ],
     );
   }
@@ -74,7 +76,7 @@ export default function AnnouncementsScreen() {
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
-              Access denied. This screen is for gym owners only.
+              {t('owner.common.accessDeniedOwners')}
             </Text>
           </View>
         </View>
@@ -102,7 +104,7 @@ export default function AnnouncementsScreen() {
                 <Icon name="menu" size={24} tone="strong" />
               </TouchableOpacity>
             )}
-            <Text size="screen" weight="bold">Announcements</Text>
+            <Text size="screen" weight="bold">{t('nav.announcements')}</Text>
           </View>
           <View style={styles.headerActions}>{isMobile && <NotificationBell />}</View>
         </SafeScreen>
@@ -110,13 +112,12 @@ export default function AnnouncementsScreen() {
 
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text size="meta" tone="muted">
-            Write a message for your gym. Every active member and coach gets it as a
-            notification. It can’t be edited or taken back; send a new one to correct it.
+            {t('owner.announcements.intro')}
           </Text>
           <TextInput
             testID="announcement-input"
             style={styles.input}
-            placeholder="e.g. Open box Friday at noon: bench press class, so no benches."
+            placeholder={t('owner.announcements.placeholder')}
             placeholderTextColor={Ink.faint}
             value={message}
             onChangeText={(t) => {
@@ -134,7 +135,7 @@ export default function AnnouncementsScreen() {
             </Text>
             <Button
               testID="announcement-send-btn"
-              label="Send"
+              label={t('owner.announcements.send')}
               onPress={confirmAndSend}
               loading={isSending}
               disabled={!message.trim()}
@@ -142,7 +143,7 @@ export default function AnnouncementsScreen() {
           </View>
           {sentCount !== null && (
             <Text size="meta" tone="muted" testID="announcement-result">
-              {`Sent to ${sentCount} ${sentCount === 1 ? 'person' : 'people'}`}
+              {t(sentCount === 1 ? 'owner.announcements.sentOne' : 'owner.announcements.sentMany', { n: sentCount })}
             </Text>
           )}
         </ScrollView>

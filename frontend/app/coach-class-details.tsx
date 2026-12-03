@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/format-date';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,9 +21,9 @@ import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
 import { Accent, Ground, Ink, Line, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { formatDayMonth, formatTimeRange } from '@/utils/datetime';
+import { formatDayMonth, formatLongDayMonth, formatTimeRange, trimTime } from '@/utils/datetime';
 import {
-  STATE_LABEL,
+  stateLabel,
   STATE_NEXT_MAP,
   isProgrammingEditable,
   type ClassState,
@@ -48,35 +51,27 @@ function formatDateTime(date: string, time: string, duration: number): string {
 }
 
 function formatHeaderTitle(date: string, time: string): string {
-  const d = new Date(`${date}T${time}`);
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  const dayName = dayNames[d.getDay()];
-  const day = d.getDate();
-  const month = monthNames[d.getMonth()];
-  const hour = String(d.getHours()).padStart(2, '0');
-  const minute = String(d.getMinutes()).padStart(2, '0');
-  return `WOD — ${dayName} ${day} ${month} · ${hour}:${minute}`;
+  return i18n.t('classes.coachDetails.headerTitle', {
+    when: `${formatLongDayMonth(date)} · ${trimTime(time)}`,
+  });
 }
 
 function formatLastUpdated(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-US', {
+  return formatDate(date, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  });
+  }, 'en-US');
 }
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function CoachClassDetailsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -168,7 +163,7 @@ export default function CoachClassDetailsScreen() {
         // A missing or forbidden class must not render a live page of "—" and
         // enabled actions. Any other failure keeps the route-param snapshot.
         if (err.status === 404 || err.status === 403) {
-          setClassLoadError(err.message ?? 'We could not find what you were looking for.');
+          setClassLoadError(err.message ?? i18n.t('errors.notFound'));
         }
       })
       .finally(() => setIsDetailLoading(false));
@@ -206,7 +201,7 @@ export default function CoachClassDetailsScreen() {
 
     const trimmedContent = content.trim();
     if (!trimmedContent) {
-      setSubmitError('Programming cannot be empty.');
+      setSubmitError(t('classes.programming.empty'));
       return;
     }
 
@@ -229,7 +224,7 @@ export default function CoachClassDetailsScreen() {
       setLastUpdatedAt(result.lastModifiedAt);
       setDidSave(true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save programming.';
+      const msg = err instanceof Error ? err.message : t('classes.coachDetails.failedSave');
       setSubmitError(msg);
     } finally {
       setIsSubmitting(false);
@@ -271,7 +266,7 @@ export default function CoachClassDetailsScreen() {
           <Text testID="coach-class-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>
             {classLoadError}
           </Text>
-          <Button variant="quiet" label="Go Back" onPress={() => router.back()} />
+          <Button variant="quiet" label={t('classes.goBack')} onPress={() => router.back()} />
         </View>
       </SafeScreen>
     );
@@ -279,7 +274,7 @@ export default function CoachClassDetailsScreen() {
 
   const headerTitle = scheduledDate && scheduledTime
     ? formatHeaderTitle(scheduledDate, scheduledTime)
-    : classTypeName ?? 'Class Details';
+    : classTypeName ?? t('classes.details.title');
   const durationMinutes = duration ? parseInt(duration, 10) : 0;
   const formattedDateTime = scheduledDate && scheduledTime
     ? formatDateTime(scheduledDate, scheduledTime, durationMinutes)
@@ -292,10 +287,10 @@ export default function CoachClassDetailsScreen() {
   // ─── Info fields (shared between layouts) ──────────────────────────────────
 
   const infoItems: { label: string; value: string }[] = [
-    { label: 'CLASS TYPE', value: classTypeName ?? '—' },
-    { label: 'DATE & TIME', value: formattedDateTime },
-    { label: 'SPACE', value: spaceName ?? '—' },
-    { label: 'CAPACITY', value: `${bookedCountNum} / ${capacityNum} booked` },
+    { label: t('classes.label.classType').toUpperCase(), value: classTypeName ?? '—' },
+    { label: t('classes.label.dateTime').toUpperCase(), value: formattedDateTime },
+    { label: t('classes.label.space').toUpperCase(), value: spaceName ?? '—' },
+    { label: t('classes.label.capacity').toUpperCase(), value: t('classes.bookedOfCapacity', { booked: bookedCountNum, capacity: capacityNum }) },
   ];
 
   // ─── Loggable toggle (shared) ──────────────────────────────────────────────
@@ -305,7 +300,7 @@ export default function CoachClassDetailsScreen() {
   const loggableToggle = (s: typeof styles | typeof mobileStyles) =>
     canEditProgramming ? (
       <View style={s.loggableRow}>
-        <Text size="meta" tone="muted">Loggable</Text>
+        <Text size="meta" tone="muted">{t('classes.loggable')}</Text>
         <Switch
           value={loggable}
           onValueChange={setLoggable}
@@ -320,7 +315,7 @@ export default function CoachClassDetailsScreen() {
         />
       </View>
     ) : (
-      <StatusChip tone="neutral" label={loggable ? 'Loggable' : 'Not loggable'} />
+      <StatusChip tone="neutral" label={loggable ? t('classes.loggable') : t('classes.notLoggable')} />
     );
 
   // ─── Programming display + edit form (shared) ──────────────────────────────
@@ -333,16 +328,16 @@ export default function CoachClassDetailsScreen() {
         </View>
       ) : displayedProgramming !== null ? (
         <View style={s.fieldBlock}>
-          <Text size="label" weight="semibold" tone="faint" upper>Programming</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.programming')}</Text>
           <View testID="programming-wod-content" style={s.wodContent}>
             <Text size="body">{displayedProgramming}</Text>
           </View>
         </View>
       ) : (
         <View style={s.fieldBlock}>
-          <Text size="label" weight="semibold" tone="faint" upper>Programming</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.programming')}</Text>
           <View style={s.emptyProgramming}>
-            <Text size="body" tone="faint">No programming added yet.</Text>
+            <Text size="body" tone="faint">{t('classes.coachDetails.noProgramming')}</Text>
           </View>
         </View>
       )}
@@ -352,7 +347,7 @@ export default function CoachClassDetailsScreen() {
           the read-only WOD content above is the whole story. */}
       {!canEditProgramming ? (
         <Text testID="programming-locked-notice" size="meta" tone="faint" style={s.lockedNotice}>
-          Programming can no longer be edited — this class is {STATE_LABEL[classState].toLowerCase()}.
+          {t('classes.programming.lockedNotice', { state: stateLabel(classState).toLowerCase() })}
         </Text>
       ) : (
         <>
@@ -364,8 +359,8 @@ export default function CoachClassDetailsScreen() {
               under the keyboard's predictive-text strip. */}
           <View ref={kb.keepVisibleRef} collapsable={false} style={s.editGroup}>
             <View style={s.fieldBlock}>
-              <Text size="title" weight="semibold">Edit Programming</Text>
-              <Text size="label" weight="semibold" tone="faint" upper>Programming</Text>
+              <Text size="title" weight="semibold">{t('classes.coachDetails.editProgramming')}</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.programming')}</Text>
               <TextInput
                 testID="programming-wod-input"
                 onFocus={kb.onInputFocus}
@@ -374,7 +369,7 @@ export default function CoachClassDetailsScreen() {
                   s.progInput,
                   { height: Math.max(PROGRAMMING_INPUT_MIN_HEIGHT, inputHeight) },
                 ]}
-                placeholder="Describe the workout, scaling and any notes…"
+                placeholder={t('classes.programming.placeholder')}
                 placeholderTextColor={Ink.faint}
                 value={content}
                 onChangeText={(t) => {
@@ -407,16 +402,16 @@ export default function CoachClassDetailsScreen() {
 
             <View style={s.progFooter}>
               {didSave ? (
-                <Text size="meta" tone="muted">Saved</Text>
+                <Text size="meta" tone="muted">{t('classes.programming.saved')}</Text>
               ) : lastUpdatedAt ? (
-                <Text size="meta" tone="faint">Updated {formatLastUpdated(lastUpdatedAt)}</Text>
+                <Text size="meta" tone="faint">{t('classes.programming.updated', { when: formatLastUpdated(lastUpdatedAt) })}</Text>
               ) : (
                 <View />
               )}
               <View style={s.saveWrap}>
                 <Button
                   testID="programming-save-btn"
-                  label="Save Programming"
+                  label={t('classes.programming.save')}
                   variant="primary"
                   loading={isSubmitting}
                   onPress={handleSaveProgramming}
@@ -451,7 +446,7 @@ export default function CoachClassDetailsScreen() {
                   onPress={() => router.back()}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                   <Icon name="back" size={18} tone="muted" />
-                  <Text size="body" tone="muted">Back</Text>
+                  <Text size="body" tone="muted">{t('common.back')}</Text>
                 </Pressable>
                 <StateBadge
                   state={classState}
@@ -478,17 +473,17 @@ export default function CoachClassDetailsScreen() {
                 <View style={ms.separator} />
 
                 <View style={ms.fieldBlock}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Booked Athletes</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('classes.coachDetails.bookedAthletes')}</Text>
                   <View style={ms.bookedRow}>
                     <Text size="body" tone="muted">
-                      {bookedCountNum} {bookedCountNum === 1 ? 'athlete' : 'athletes'} booked
+                      {t(bookedCountNum === 1 ? 'classes.athleteBookedOne' : 'classes.athleteBookedMany', { n: bookedCountNum })}
                     </Text>
                   </View>
                 </View>
 
                 <Button
                   testID="mark-attendance-nav-btn"
-                  label="Mark Attendance"
+                  label={t('classes.markAttendance')}
                   variant="quiet"
                   onPress={handleMarkAttendance}
                 />
@@ -497,7 +492,7 @@ export default function CoachClassDetailsScreen() {
               {/* Programming Panel */}
               <View style={ms.progPanel}>
                 <View style={ms.progHeader}>
-                  <Text size="title" weight="semibold">WOD Programming</Text>
+                  <Text size="title" weight="semibold">{t('classes.coachDetails.wodProgramming')}</Text>
                   {loggableToggle(ms)}
                 </View>
                 <View style={ms.separator} />
@@ -525,7 +520,7 @@ export default function CoachClassDetailsScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Icon name="back" size={18} tone="muted" />
-            <Text size="meta" tone="muted">Back to My Classes</Text>
+            <Text size="meta" tone="muted">{t('classes.coachDetails.backToMyClasses')}</Text>
           </Pressable>
           <Text size="screen" weight="bold" style={styles.headerTitle} numberOfLines={1}>{headerTitle}</Text>
           <StateBadge
@@ -540,7 +535,7 @@ export default function CoachClassDetailsScreen() {
           {/* Info Panel */}
           <View style={styles.infoPanel}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: Space.base }}>
-              <Text size="title" weight="semibold">Class Info</Text>
+              <Text size="title" weight="semibold">{t('classes.coachDetails.classInfo')}</Text>
               <View style={styles.separator} />
 
               {infoItems.map((item) => (
@@ -553,17 +548,17 @@ export default function CoachClassDetailsScreen() {
               <View style={styles.separator} />
 
               <View style={styles.fieldBlock}>
-                <Text size="label" weight="semibold" tone="faint" upper>Booked Athletes</Text>
+                <Text size="label" weight="semibold" tone="faint" upper>{t('classes.coachDetails.bookedAthletes')}</Text>
                 <View style={styles.bookedRow}>
                   <Text size="body" tone="muted">
-                    {bookedCountNum} {bookedCountNum === 1 ? 'athlete' : 'athletes'} booked
+                    {t(bookedCountNum === 1 ? 'classes.athleteBookedOne' : 'classes.athleteBookedMany', { n: bookedCountNum })}
                   </Text>
                 </View>
               </View>
 
               <Button
                 testID="mark-attendance-nav-btn"
-                label="Mark Attendance"
+                label={t('classes.markAttendance')}
                 variant="quiet"
                 onPress={handleMarkAttendance}
               />
@@ -574,7 +569,7 @@ export default function CoachClassDetailsScreen() {
           <View style={styles.progPanel}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: Space.base }}>
               <View style={styles.progHeader}>
-                <Text size="title" weight="semibold">WOD Programming</Text>
+                <Text size="title" weight="semibold">{t('classes.coachDetails.wodProgramming')}</Text>
                 {loggableToggle(styles)}
               </View>
               <View style={styles.separator} />

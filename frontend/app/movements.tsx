@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { createApiClient } from '@/utils/api-client';
 import type { components } from '@/types/api.gen';
@@ -16,9 +17,9 @@ import { ScreenShell } from '@/components/records/ScreenShell';
 import { LoadError, SkeletonRows } from '@/components/records/RecordsState';
 import { TABULAR } from '@/components/records/figures';
 import {
-  CATEGORY_LABEL,
   CATEGORY_ORDER,
   SCALING_LABEL,
+  categoryLabel,
   formatResult,
   type Movement,
 } from '@/utils/personal-records';
@@ -61,6 +62,7 @@ function MovementRow({ movement, record, divider, testID, onPress }: {
 }
 
 export default function MovementsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token } = useAuth();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -93,11 +95,11 @@ export default function MovementsScreen() {
       setRecords(r.records);
       setCounts(tally);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load the movements.');
+      setError(err instanceof Error ? err.message : t('records.movements.couldNotLoad'));
     } finally {
       setLoading(false);
     }
-  }, [token, picking]);
+  }, [token, picking, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -114,10 +116,10 @@ export default function MovementsScreen() {
           .slice(0, MOST_LOGGED_COUNT)
       : [];
   const sections = [
-    ...(mostLogged.length > 0 ? [{ key: 'most', heading: 'Most logged', list: mostLogged }] : []),
+    ...(mostLogged.length > 0 ? [{ key: 'most', heading: t('records.movements.mostLogged'), list: mostLogged }] : []),
     ...CATEGORY_ORDER.map((c) => ({
       key: c,
-      heading: CATEGORY_LABEL[c],
+      heading: categoryLabel(c),
       list: matches.filter((m) => m.category === c),
     })).filter((s) => s.list.length > 0),
   ];
@@ -125,7 +127,7 @@ export default function MovementsScreen() {
   let body: React.ReactNode;
   if (loading) body = <SkeletonRows />;
   else if (error !== null) body = <LoadError message={error} onRetry={load} />;
-  else if (sections.length === 0) body = <Text testID="movements-none" size="body" tone={Ink.muted}>{`No movement matches "${query.trim()}".`}</Text>;
+  else if (sections.length === 0) body = <Text testID="movements-none" size="body" tone={Ink.muted}>{t('records.movements.noMatch', { query: query.trim() })}</Text>;
   else {
     body = (
       <View testID="movements-list" style={styles.groups}>
@@ -144,7 +146,7 @@ export default function MovementsScreen() {
   }
 
   return (
-    <ScreenShell title={picking ? 'Log a result' : 'All movements'} onBack={() => router.back()} backLabel="Records">
+    <ScreenShell title={picking ? t('records.movements.pickTitle') : t('records.movements.allTitle')} onBack={() => router.back()} backLabel={t('records.backToRecords')}>
       <TextInput
         testID="movements-search"
         style={[styles.search, searchFocused && styles.searchFocused]}
@@ -152,7 +154,7 @@ export default function MovementsScreen() {
         onBlur={() => setSearchFocused(false)}
         value={query}
         onChangeText={setQuery}
-        placeholder="Search movements"
+        placeholder={t('records.movements.searchPlaceholder')}
         placeholderTextColor={Ink.faint}
         autoFocus={picking}
         autoCorrect={false}

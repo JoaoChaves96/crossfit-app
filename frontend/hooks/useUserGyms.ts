@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import i18n from '@/i18n';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
@@ -78,7 +79,7 @@ export function useUserGyms(): UserGymsState {
       await switchGym(gymId);
       return true;
     } catch {
-      setError('Could not switch gym.');
+      setError(i18n.t('ui.gymSwitch.failed'));
       return false;
     }
   };

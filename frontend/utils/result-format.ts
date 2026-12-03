@@ -8,6 +8,8 @@
  * designs (e.g. "08:42 · Time", "95 kg · Weight", "12 · Rounds").
  */
 
+import i18n from '@/i18n';
+
 type MetricType = 'time' | 'reps' | 'weight' | 'rounds' | 'note';
 type ResultUnit = 'seconds' | 'minutes' | 'reps' | 'kg' | 'lb' | 'rounds' | 'none';
 
@@ -18,17 +20,26 @@ export interface FormattableResult {
   unit: ResultUnit;
 }
 
-const METRIC_LABEL: Record<MetricType, string> = {
-  time: 'Time',
-  reps: 'Reps',
-  weight: 'Weight',
-  rounds: 'Rounds',
-  note: 'Note',
+const METRIC_KEY: Record<MetricType, string> = {
+  time: 'classes.log.metricTime',
+  reps: 'classes.log.metricReps',
+  weight: 'classes.log.metricWeight',
+  rounds: 'classes.log.metricRounds',
+  note: 'classes.log.metricNote',
+};
+
+const UNIT_KEY: Record<Exclude<ResultUnit, 'none'>, string> = {
+  seconds: 'classes.log.unitSeconds',
+  minutes: 'classes.log.unitMinutes',
+  reps: 'classes.log.unitReps',
+  kg: 'classes.log.unitKg',
+  lb: 'classes.log.unitLb',
+  rounds: 'classes.log.unitRounds',
 };
 
 /** Human-readable metric label ("Time", "Weight", …). */
 export function formatMetricLabel(metricType: MetricType): string {
-  return METRIC_LABEL[metricType] ?? metricType;
+  return METRIC_KEY[metricType] ? i18n.t(METRIC_KEY[metricType]) : metricType;
 }
 
 /**
@@ -64,7 +75,7 @@ export function formatResultValue(result: FormattableResult): string {
   if (unit === 'none') {
     return value;
   }
-  return `${value} ${unit}`;
+  return `${value} ${UNIT_KEY[unit] ? i18n.t(UNIT_KEY[unit]) : unit}`;
 }
 
 /**

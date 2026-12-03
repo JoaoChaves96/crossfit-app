@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Svg, { Circle, Line as SvgLine, Polyline } from 'react-native-svg';
 import { Ground, Ink, Line } from '@/constants/design';
 import { SegmentedToggle, Text } from '@/components/cleanink';
@@ -19,6 +20,7 @@ const FALLBACK_WIDTH = 280;
 
 /** Estimated 1RM (lifts) or score (benchmarks) over time; up always means better. */
 export function TrendChart({ scoreType, rows }: { scoreType: Movement['scoreType']; rows: HistoryRow[] }) {
+  const { t } = useTranslation();
   const [range, setRange] = useState<TrendRange>('All');
   const [width, setWidth] = useState(FALLBACK_WIDTH);
   const [selected, setSelected] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function TrendChart({ scoreType, rows }: { scoreType: Movement['scoreType
       testIDPrefix="trend-range"
       value={range}
       onChange={(r) => { setRange(r); setSelected(null); }}
-      options={TREND_RANGES.map((r) => ({ value: r, label: r }))}
+      options={TREND_RANGES.map((r) => ({ value: r, label: t(`records.trend.range${r}`) }))}
     />
   );
 
@@ -39,7 +41,7 @@ export function TrendChart({ scoreType, rows }: { scoreType: Movement['scoreType
       <View testID="trend" style={styles.wrap}>
         {scored.length >= 2 && chips}
         <Text testID="trend-empty" size="meta" tone={Ink.muted} style={styles.empty}>
-          {scored.length < 2 ? 'Log a couple more results to see your trend.' : 'Not enough results in this range.'}
+          {scored.length < 2 ? t('records.trend.needMore') : t('records.trend.notEnough')}
         </Text>
       </View>
     );

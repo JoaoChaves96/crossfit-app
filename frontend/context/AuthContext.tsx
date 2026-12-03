@@ -2,6 +2,7 @@ import React, { createContext, ReactNode, useEffect, useState } from 'react';
 import { storage } from '@/utils/storage';
 
 const AUTH_TOKEN_KEY = 'auth_token';
+const LOCALE_KEY = 'locale'; // owned by LocaleContext; cleared here so a signed-out device falls back to its own language
 
 export interface AuthUser {
   id: string;
@@ -82,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async (): Promise<void> => {
     await storage.removeItem(AUTH_TOKEN_KEY);
+    await storage.removeItem(LOCALE_KEY);
     setToken(null);
     setUser(null);
   };

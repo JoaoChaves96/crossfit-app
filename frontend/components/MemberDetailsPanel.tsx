@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { Ink, Space, Status } from '@/constants/design';
 import {
   Button,
@@ -49,7 +51,7 @@ function toDateInput(iso: string | null): string {
 }
 
 function errorMessage(err: unknown): string {
-  return err instanceof Error && err.message ? err.message : 'Something went wrong. Try again.';
+  return err instanceof Error && err.message ? err.message : i18n.t('owner.members.panel.genericError');
 }
 
 /**
@@ -114,6 +116,7 @@ export function nextCycleDate(expiresAt: string | null, billingCycle: 'monthly' 
 }
 
 export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetailsPanelProps) {
+  const { t } = useTranslation();
   const { isMobile } = useResponsiveLayout();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -189,7 +192,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
     const autoRollChanged = autoRoll !== member.autoRoll;
 
     if (expiryChanged && !DATE_SHAPE.test(expiryInput)) {
-      setError('Use the format YYYY-MM-DD.');
+      setError(t('owner.members.panel.dateFormat'));
       return;
     }
 
@@ -230,7 +233,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
     } finally {
       setIsSaving(false);
     }
-  }, [token, currentGymId, member, expiryInput, planId, autoRoll, onChanged, onClose]);
+  }, [token, currentGymId, member, expiryInput, planId, autoRoll, onChanged, onClose, t]);
 
   const handleStatus = useCallback(
     async (next: 'active' | 'inactive') => {
@@ -276,7 +279,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
       <View style={styles.divider} />
 
       <SelectField
-        label="Plan"
+        label={t('owner.members.panel.plan')}
         testID="member-plan-select"
         items={planItems}
         selectedId={planId}
@@ -288,12 +291,12 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
       {member.planId ? (
         <>
           <View style={styles.field}>
-            <Text size="label" weight="semibold" tone="faint" upper>Expires</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.members.panel.expires')}</Text>
             <View style={styles.expiryRow}>
               <TextInput
                 testID="member-expiry-input"
                 style={[styles.input, styles.expiryInput, error ? styles.inputError : null]}
-                placeholder="YYYY-MM-DD"
+                placeholder={t('owner.members.panel.datePlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={expiryInput}
                 onChangeText={setExpiryInput}
@@ -302,7 +305,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
               />
               <Button
                 testID="member-add-cycle-btn"
-                label="+1 cycle"
+                label={t('owner.members.panel.addCycle')}
                 variant="quiet"
                 disabled={isSaving || !currentPlan}
                 onPress={() =>
@@ -324,11 +327,11 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
 
           <View style={styles.toggleRow}>
             <View>
-              <Text size="label" weight="semibold" tone="faint" upper>Auto-renew</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('owner.members.panel.autoRenew')}</Text>
               <Text size="meta" tone="muted">
                 {member.autoRollCount > 0
-                  ? `Renewed ${member.autoRollCount}× since you last confirmed`
-                  : 'No unconfirmed renewals'}
+                  ? t('owner.members.panel.renewed', { n: member.autoRollCount })
+                  : t('owner.members.panel.noRenewals')}
               </Text>
             </View>
             <TouchableOpacity
@@ -341,13 +344,13 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
           </View>
         </>
       ) : (
-        <Text size="meta" tone="muted">No plan assigned</Text>
+        <Text size="meta" tone="muted">{t('owner.members.panel.noPlanAssigned')}</Text>
       )}
 
       {error ? (
         <Text size="meta" tone={Status.danger} style={styles.errorText}>{error}</Text>
       ) : savedAt ? (
-        <Text size="meta" tone="muted" style={styles.errorText}>Saved</Text>
+        <Text size="meta" tone="muted" style={styles.errorText}>{t('owner.members.panel.saved')}</Text>
       ) : null}
 
       <View style={styles.divider} />
@@ -355,7 +358,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
       <View style={styles.actions}>
         <Button
           testID="member-save-btn"
-          label="Save changes"
+          label={t('owner.members.panel.saveChanges')}
           variant="primary"
           onPress={handleSave}
           loading={isSaving}
@@ -363,7 +366,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
         {isSuspended ? (
           <Button
             testID="member-resume-btn"
-            label="Resume membership"
+            label={t('owner.members.panel.resume')}
             variant="quiet"
             onPress={() => handleStatus('active')}
             loading={isStatusSaving}
@@ -371,7 +374,7 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
         ) : (
           <Button
             testID="member-suspend-btn"
-            label="Suspend membership"
+            label={t('owner.members.panel.suspend')}
             variant="danger"
             onPress={() => handleStatus('inactive')}
             loading={isStatusSaving}

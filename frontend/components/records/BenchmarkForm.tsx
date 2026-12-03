@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Status } from '@/constants/design';
 import { Button, SegmentedToggle, Text } from '@/components/cleanink';
 import {
@@ -31,6 +32,7 @@ interface BenchmarkFormProps {
 
 /** RX | Scaled, a score by type, and a note; when Scaled the note comes first. */
 export function BenchmarkForm({ movement, row, onSubmit, onCancel }: BenchmarkFormProps) {
+  const { t } = useTranslation();
   const [values, setValues] = useState<BenchmarkValues>(
     row ? benchmarkFromRow(movement.scoreType, row) : EMPTY_BENCHMARK,
   );
@@ -52,7 +54,7 @@ export function BenchmarkForm({ movement, row, onSubmit, onCancel }: BenchmarkFo
       await onSubmit(built.body);
       if (!row) setValues(EMPTY_BENCHMARK);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save your result.');
+      setError(err instanceof Error ? err.message : t('records.form.saveError'));
     } finally {
       setSaving(false);
     }
@@ -62,12 +64,12 @@ export function BenchmarkForm({ movement, row, onSubmit, onCancel }: BenchmarkFo
   const noteField = (
     <Field
       testID="record-note"
-      label={scaled ? 'How did you scale it?' : 'Note'}
+      label={scaled ? t('records.form.scaleNote') : t('records.form.note')}
       value={values.note}
       onChangeText={(t) => set('note', t)}
       multiline
       maxLength={NOTE_MAX_LENGTH + 50}
-      placeholder={scaled ? 'e.g. 30/20 kg thrusters, banded pull-ups' : 'Optional'}
+      placeholder={scaled ? t('records.form.scalePlaceholder') : t('records.optional')}
     />
   );
 
@@ -77,24 +79,24 @@ export function BenchmarkForm({ movement, row, onSubmit, onCancel }: BenchmarkFo
       {scaled && noteField}
       {movement.scoreType === 'time' ? (
         <View style={styles.row}>
-          <Field testID="record-minutes" label="Minutes" value={values.minutes} onChangeText={(t) => set('minutes', t)} keyboardType="number-pad" placeholder="0" />
-          <Field testID="record-seconds" label="Seconds" value={values.seconds} onChangeText={(t) => set('seconds', t)} keyboardType="number-pad" placeholder="0" />
+          <Field testID="record-minutes" label={t('records.form.minutes')} value={values.minutes} onChangeText={(t) => set('minutes', t)} keyboardType="number-pad" placeholder="0" />
+          <Field testID="record-seconds" label={t('records.form.seconds')} value={values.seconds} onChangeText={(t) => set('seconds', t)} keyboardType="number-pad" placeholder="0" />
         </View>
       ) : (
         <View style={styles.row}>
-          <Field testID="record-rounds" label="Rounds" value={values.rounds} onChangeText={(t) => set('rounds', t)} keyboardType="number-pad" placeholder="0" />
-          <Field testID="record-reps-in-final" label="Reps in last round" value={values.repsInFinal} onChangeText={(t) => set('repsInFinal', t)} keyboardType="number-pad" placeholder="0" />
+          <Field testID="record-rounds" label={t('records.form.rounds')} value={values.rounds} onChangeText={(t) => set('rounds', t)} keyboardType="number-pad" placeholder="0" />
+          <Field testID="record-reps-in-final" label={t('records.form.repsInLast')} value={values.repsInFinal} onChangeText={(t) => set('repsInFinal', t)} keyboardType="number-pad" placeholder="0" />
         </View>
       )}
       {!scaled && noteField}
       {error !== null && <Text testID="record-form-error" size="meta" tone={Status.danger}>{error}</Text>}
       <View style={styles.actions}>
         <View style={styles.grow}>
-          <Button testID="record-save" label={row ? 'Save changes' : 'Save'} loading={saving} onPress={save} />
+          <Button testID="record-save" label={row ? t('records.form.saveChanges') : t('common.save')} loading={saving} onPress={save} />
         </View>
         {onCancel && (
           <View style={styles.cancel}>
-            <Button testID="record-cancel" variant="quiet" label="Cancel" disabled={saving} onPress={onCancel} />
+            <Button testID="record-cancel" variant="quiet" label={t('common.cancel')} disabled={saving} onPress={onCancel} />
           </View>
         )}
       </View>

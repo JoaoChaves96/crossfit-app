@@ -139,6 +139,12 @@ export const styles = StyleSheet.create({
     gap: Space.sm,
   },
   // Notifications
+  languageField: {
+    marginTop: Space.xl,
+    width: '100%',
+    // Stack the desktop floating menu above the notifications section below it.
+    zIndex: 20,
+  },
   notificationSection: {
     marginTop: Space.xl,
     width: '100%',

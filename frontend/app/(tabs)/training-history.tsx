@@ -7,6 +7,8 @@
  * lifecycle/tenant logic are preserved exactly. No emoji as UI; drawn Ionicons.
  */
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
@@ -35,11 +37,11 @@ type GetTrainingHistoryResponse = components['schemas']['GetTrainingHistoryRespo
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatScheduledAt(isoString: string): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString('en-GB', {
+  return formatDate(date, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-  });
+  }, 'en-GB');
 }
 
 // ─── Sub-components ─────────────────────────────────────────────────────────────
@@ -48,9 +50,10 @@ interface ResultDisplayProps {
 }
 
 function ResultDisplay({ result }: ResultDisplayProps) {
+  const { t } = useTranslation();
   if (result === null) {
     // Metric label reads as a quiet neutral chip — not an active selection.
-    return <StatusChip tone="neutral" label="Not Logged" />;
+    return <StatusChip tone="neutral" label={t('tabs.training.notLogged')} />;
   }
 
   return (
@@ -67,6 +70,7 @@ interface HistoryCardProps {
 }
 
 function HistoryCard({ item, onPress }: HistoryCardProps) {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity
       testID={`training-history-card-${item.classId}`}
@@ -85,7 +89,7 @@ function HistoryCard({ item, onPress }: HistoryCardProps) {
       <View style={styles.cardMeta}>
         <View style={styles.detailRow}>
           <Icon name="coach" size={15} tone={Ink.faint} />
-          <Text size="meta" tone={Ink.muted} style={styles.detailText}>Coach {item.coachName}</Text>
+          <Text size="meta" tone={Ink.muted} style={styles.detailText}>{t('tabs.training.coach', { name: item.coachName })}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -93,14 +97,15 @@ function HistoryCard({ item, onPress }: HistoryCardProps) {
 }
 
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <View style={styles.emptyIconCircle}>
         <Icon name="time" size={30} tone={Ink.faint} />
       </View>
-      <Text size="title" weight="bold" tracking="snug">No attended classes yet</Text>
+      <Text size="title" weight="bold" tracking="snug">{t('tabs.training.emptyTitle')}</Text>
       <Text size="body" tone={Ink.muted} style={styles.emptyDesc}>
-        Your completed classes will appear here.
+        {t('tabs.training.emptyDesc')}
       </Text>
     </View>
   );
@@ -108,6 +113,7 @@ function EmptyState() {
 
 // ─── Screen ─────────────────────────────────────────────────────────────────────
 export default function TrainingHistoryScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { token, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
@@ -134,12 +140,12 @@ export default function TrainingHistoryScreen() {
 
       setHistory(response.history);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load training history';
+      const message = err instanceof Error ? err.message : t('tabs.training.failedLoad');
       setError(message);
     } finally {
       setIsLoading(false);
     }
-  }, [authLoading, gymLoading, token, currentGymId]);
+  }, [authLoading, gymLoading, token, currentGymId, t]);
 
   useEffect(() => {
     fetchHistory();
@@ -165,7 +171,7 @@ export default function TrainingHistoryScreen() {
         {isDesktop && <DesktopTopNav />}
         <View style={styles.centeredState}>
           <Text size="body" tone={Ink.muted} style={{ textAlign: 'center' }}>
-            Please select a gym and log in to view your history.
+            {t('tabs.training.selectGymLogin')}
           </Text>
         </View>
       </View>
@@ -202,7 +208,7 @@ export default function TrainingHistoryScreen() {
         <View style={desktopStyles.contentArea}>
           <View style={desktopStyles.innerWrap}>
             <View style={desktopStyles.headerRow}>
-              <Text size="screen" weight="bold" tracking="tight">Training History</Text>
+              <Text size="screen" weight="bold" tracking="tight">{t('tabs.training.title')}</Text>
             </View>
             {history.length === 0 ? (
               <EmptyState />
@@ -235,7 +241,7 @@ export default function TrainingHistoryScreen() {
   return (
     <View style={styles.screen}>
       <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-        <Text size="screen" weight="bold" tracking="tight">Training History</Text>
+        <Text size="screen" weight="bold" tracking="tight">{t('tabs.training.title')}</Text>
         <NotificationBell />
       </SafeScreen>
 

@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { createApiClient } from '@/utils/api-client';
 import { showAlert, showConfirm, showError } from '@/utils/alert';
@@ -17,13 +19,8 @@ type FormMode = 'add' | 'edit' | null;
 
 const RESULT_METRICS: ResultMetric[] = ['time', 'reps', 'weight', 'rounds', 'none'];
 
-const RESULT_METRIC_LABELS: Record<ResultMetric, string> = {
-  time: 'Time',
-  reps: 'Reps',
-  weight: 'Weight',
-  rounds: 'Rounds',
-  none: 'None',
-};
+// Locale keys, resolved at render with `t(metricKey(...))`.
+const metricKey = (metric: ResultMetric) => `owner.settings.classTypes.metric.${metric}`;
 
 // ─── Empty State ─────────────────────────────────────────────────────────────
 
@@ -32,17 +29,18 @@ interface EmptyClassTypesProps {
 }
 
 function EmptyClassTypes({ onAddPress }: EmptyClassTypesProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <View style={styles.emptyIcon}>
         <Icon name="classes" size={28} tone="faint" />
       </View>
-      <Text size="title" weight="semibold" tone="strong">No class types configured yet</Text>
+      <Text size="title" weight="semibold" tone="strong">{t('owner.settings.classTypes.emptyTitle')}</Text>
       <Text size="meta" tone="muted" style={styles.emptyDesc}>
-        {"Add your first class type to start organizing your gym's programming."}
+        {t('owner.settings.classTypes.emptyDesc')}
       </Text>
       <View style={styles.emptyBtnWrap}>
-        <Button testID="add-class-type-btn" label="Add Class Type" variant="primary" onPress={onAddPress} />
+        <Button testID="add-class-type-btn" label={t('owner.settings.classTypes.add')} variant="primary" onPress={onAddPress} />
       </View>
     </View>
   );
@@ -58,28 +56,29 @@ interface ClassTypesTableProps {
 }
 
 function ClassTypesTable({ classTypes, onEdit, onDelete, onAddPress }: ClassTypesTableProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Class Types</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('owner.settings.tabs.classTypes')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-class-type-btn" label="Add Class Type" variant="primary" onPress={onAddPress} />
+          <Button testID="add-class-type-btn" label={t('owner.settings.classTypes.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
 
       <View style={styles.table}>
         <View style={styles.tableHeader}>
           <View style={styles.colName}>
-            <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
           </View>
           <View style={styles.colLoggable}>
-            <Text size="label" weight="semibold" tone="faint" upper>Loggable</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.loggable')}</Text>
           </View>
           <View style={styles.colMetric}>
-            <Text size="label" weight="semibold" tone="faint" upper>Result Metric</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.classTypes.colMetric')}</Text>
           </View>
           <View style={styles.colClassTypeActions}>
-            <Text size="label" weight="semibold" tone="faint" upper>Actions</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.actions')}</Text>
           </View>
         </View>
 
@@ -90,21 +89,21 @@ function ClassTypesTable({ classTypes, onEdit, onDelete, onAddPress }: ClassType
             </View>
             <View style={styles.colLoggable}>
               {classType.loggable ? (
-                <StatusChip tone="open" label="Yes" />
+                <StatusChip tone="open" label={t('owner.common.yes')} />
               ) : (
-                <StatusChip tone="neutral" label="No" />
+                <StatusChip tone="neutral" label={t('owner.common.no')} />
               )}
             </View>
             <View style={styles.colMetric}>
               <Text size="body" tone="strong">
-                {RESULT_METRIC_LABELS[classType.resultMetrics]}
+                {t(metricKey(classType.resultMetrics))}
               </Text>
             </View>
             <View style={styles.colClassTypeActionsRow}>
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`class-type-edit-btn-${classType.id}`}
-                  label="Edit"
+                  label={t('owner.common.edit')}
                   variant="quiet"
                   onPress={() => onEdit(classType)}
                 />
@@ -112,7 +111,7 @@ function ClassTypesTable({ classTypes, onEdit, onDelete, onAddPress }: ClassType
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`class-type-delete-btn-${classType.id}`}
-                  label="Delete"
+                  label={t('owner.common.delete')}
                   variant="danger"
                   onPress={() => onDelete(classType)}
                 />
@@ -134,6 +133,7 @@ interface ClassTypeCardProps {
 }
 
 function ClassTypeCard({ classType, onEdit, onDelete }: ClassTypeCardProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.entityCard}>
       <View style={styles.entityCardTop}>
@@ -144,7 +144,7 @@ function ClassTypeCard({ classType, onEdit, onDelete }: ClassTypeCardProps) {
           <View style={styles.entityCardActionBtn}>
             <Button
               testID={`class-type-edit-btn-${classType.id}`}
-              label="Edit"
+              label={t('owner.common.edit')}
               variant="quiet"
               onPress={() => onEdit(classType)}
             />
@@ -152,7 +152,7 @@ function ClassTypeCard({ classType, onEdit, onDelete }: ClassTypeCardProps) {
           <View style={styles.entityCardActionBtn}>
             <Button
               testID={`class-type-delete-btn-${classType.id}`}
-              label="Delete"
+              label={t('owner.common.delete')}
               variant="danger"
               onPress={() => onDelete(classType)}
             />
@@ -160,7 +160,10 @@ function ClassTypeCard({ classType, onEdit, onDelete }: ClassTypeCardProps) {
         </View>
       </View>
       <Text size="meta" tone="muted">
-        {classType.loggable ? 'Loggable' : 'Not loggable'} · Metric: {RESULT_METRIC_LABELS[classType.resultMetrics]}
+        {t('owner.settings.classTypes.metaLine', {
+          loggable: classType.loggable ? t('classes.loggable') : t('classes.notLoggable'),
+          metric: t(metricKey(classType.resultMetrics)),
+        })}
       </Text>
     </View>
   );
@@ -176,12 +179,13 @@ interface ClassTypesCardListProps {
 }
 
 function ClassTypesCardList({ classTypes, onEdit, onDelete, onAddPress }: ClassTypesCardListProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Class Types</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('owner.settings.tabs.classTypes')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-class-type-btn" label="Add Class Type" variant="primary" onPress={onAddPress} />
+          <Button testID="add-class-type-btn" label={t('owner.settings.classTypes.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
       <View style={styles.spaceCardList}>
@@ -214,6 +218,7 @@ function ClassTypeForm({
   onSave,
   onCancel,
 }: ClassTypeFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [loggable, setLoggable] = useState(initialLoggable);
   const [selectedMetric, setSelectedMetric] = useState<ResultMetric>(initialMetric);
@@ -221,7 +226,7 @@ function ClassTypeForm({
   function handleSave() {
     const trimmedName = name.trim();
     if (!trimmedName) {
-      showAlert('Validation', 'Class type name is required.');
+      showAlert(t('owner.common.validation'), t('owner.settings.classTypes.nameRequired'));
       return;
     }
     onSave(trimmedName, loggable, selectedMetric);
@@ -230,15 +235,15 @@ function ClassTypeForm({
   return (
     <View style={styles.content}>
       <Text size="title" weight="semibold" tone="strong">
-        {mode === 'add' ? 'Add Class Type' : 'Edit Class Type'}
+        {mode === 'add' ? t('owner.settings.classTypes.add') : t('owner.settings.classTypes.formEdit')}
       </Text>
       <View style={styles.classTypeFormCard}>
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
           <TextInput
             testID="class-type-name-input"
             style={styles.input}
-            placeholder="e.g. CrossFit WOD"
+            placeholder={t('owner.settings.classTypes.namePlaceholder')}
             placeholderTextColor={Ink.faint}
             value={name}
             onChangeText={setName}
@@ -247,7 +252,7 @@ function ClassTypeForm({
         </View>
 
         <View style={styles.toggleRow}>
-          <Text size="label" weight="semibold" tone="faint" upper>Loggable</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.loggable')}</Text>
           <TouchableOpacity
             style={[styles.toggleTrack, loggable && styles.toggleTrackActive]}
             onPress={() => !isSaving && setLoggable(!loggable)}
@@ -257,7 +262,7 @@ function ClassTypeForm({
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Result Metric</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.classTypes.colMetric')}</Text>
           <View style={styles.metricRow}>
             {RESULT_METRICS.map((metric) => {
               const isSelected = selectedMetric === metric;
@@ -271,7 +276,7 @@ function ClassTypeForm({
                     size="meta"
                     weight={isSelected ? 'semibold' : 'medium'}
                     tone={isSelected ? Ink.inverse : Ink.muted}>
-                    {RESULT_METRIC_LABELS[metric]}
+                    {t(metricKey(metric))}
                   </Text>
                 </TouchableOpacity>
               );
@@ -283,7 +288,7 @@ function ClassTypeForm({
           <View style={styles.formBtnWrap}>
             <Button
               testID="class-type-form-save-btn"
-              label="Save"
+              label={t('common.save')}
               variant="primary"
               onPress={handleSave}
               loading={isSaving}
@@ -292,7 +297,7 @@ function ClassTypeForm({
           <View style={styles.formBtnWrap}>
             <Button
               testID="class-type-form-cancel-btn"
-              label="Cancel"
+              label={t('common.cancel')}
               variant="quiet"
               onPress={onCancel}
               disabled={isSaving}
@@ -313,6 +318,7 @@ interface ClassTypesTabProps {
 }
 
 export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
+  const { t } = useTranslation();
   const [classTypes, setClassTypes] = useState<ClassTypeItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -330,7 +336,7 @@ export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
       );
       setClassTypes(data.classTypes ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load class types';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.classTypes.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -356,12 +362,12 @@ export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
       // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
       // no-op (`static alert() {}`), so on web Delete silently did nothing.
       showConfirm(
-        'Delete Class Type',
-        `Are you sure you want to delete "${classType.name}"?`,
+        i18n.t('owner.settings.classTypes.deleteTitle'),
+        i18n.t('owner.settings.classTypes.deleteMessage', { name: classType.name }),
         [
-          { text: 'Cancel', style: 'cancel', onPress: () => {} },
+          { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
           {
-            text: 'Delete',
+            text: i18n.t('owner.common.delete'),
             style: 'destructive',
             onPress: async () => {
               try {
@@ -376,8 +382,8 @@ export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
                 );
                 await fetchClassTypes();
               } catch (err) {
-                const msg = err instanceof Error ? err.message : 'Failed to delete class type';
-                showError('Error', msg);
+                const msg = err instanceof Error ? err.message : i18n.t('owner.settings.classTypes.failedDelete');
+                showError(i18n.t('owner.common.error'), msg);
               }
             },
           },
@@ -412,8 +418,8 @@ export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
         setEditingClassType(null);
         await fetchClassTypes();
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to save class type';
-        showError('Error', msg);
+        const msg = err instanceof Error ? err.message : i18n.t('owner.settings.classTypes.failedSave');
+        showError(i18n.t('owner.common.error'), msg);
       } finally {
         setIsSaving(false);
       }
@@ -439,7 +445,7 @@ export function ClassTypesTab({ gymId, token, isMobile }: ClassTypesTabProps) {
       <View style={styles.feedbackContainer}>
         <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.retryBtn} onPress={fetchClassTypes}>
-          <Text size="body" tone="strong">Retry</Text>
+          <Text size="body" tone="strong">{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );

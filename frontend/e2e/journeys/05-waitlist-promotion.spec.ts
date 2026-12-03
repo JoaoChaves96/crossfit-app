@@ -137,7 +137,10 @@ test('a cancellation promotes the waitlisted athlete, who sees it and is told ab
     const promotion = b.getByTestId(/^notification-item-/).filter({ hasText: "You're In!" });
     await expect(promotion).toHaveCount(1);
     await expect(promotion).toContainText(gym.classTypes.crossfit.name);
-    await expect(promotion).toContainText(day);
+    // The body renders the date in the reader's language (English here), not raw ISO.
+    await expect(promotion).toContainText(
+      new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+    );
     // Delivered unread — B is being told, not shown something they had seen.
     await expect(promotion.getByTestId(/^notification-unread-/)).toHaveCount(1);
   } finally {

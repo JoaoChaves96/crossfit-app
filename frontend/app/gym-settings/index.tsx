@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -17,14 +18,16 @@ import { PlansTab } from '@/components/gym-settings/PlansTab';
 import { ProfileTab } from '@/components/gym-settings/ProfileTab';
 
 function PlaceholderTab({ label }: { label: string }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.feedbackContainer}>
-      <Text size="body" tone="faint">{label} — Coming soon</Text>
+      <Text size="body" tone="faint">{t('owner.settings.comingSoon', { label })}</Text>
     </View>
   );
 }
 
 export default function GymSettings() {
+  const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -52,7 +55,7 @@ export default function GymSettings() {
               <Icon name="menu" size={24} tone="strong" />
             </TouchableOpacity>
           )}
-          <Text size="screen" weight="bold" tone="strong">Gym Settings</Text>
+          <Text size="screen" weight="bold" tone="strong">{t('owner.settings.title')}</Text>
           {isMobile && (
             <View style={{ marginLeft: 'auto' }}>
               <NotificationBell />
@@ -88,7 +91,7 @@ export default function GymSettings() {
               <ActivityIndicator size="large" color={Ink.strong} />
             </View>
           ) : (
-            <PlaceholderTab label="Booking Rules" />
+            <PlaceholderTab label={t('owner.settings.tabs.bookingRules')} />
           )}
         </ScrollView>
       </View>

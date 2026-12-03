@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { showAlert, showConfirm, showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
@@ -19,10 +21,7 @@ type ArchiveMembershipPlanResponse = components['schemas']['ArchiveMembershipPla
 
 type FormMode = 'add' | 'edit' | null;
 
-const BILLING_CYCLES: { value: 'monthly' | 'annual'; label: string }[] = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'annual', label: 'Annual' },
-];
+const BILLING_CYCLES: ('monthly' | 'annual')[] = ['monthly', 'annual'];
 
 function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
@@ -32,13 +31,18 @@ function parsePrice(value: string): number {
   return Math.round(parseFloat(value) * 100);
 }
 
+// Called from components that subscribe to the language, so they re-render on a switch.
 function cycleLabel(cycle: 'monthly' | 'annual'): string {
-  return cycle === 'annual' ? 'Annual' : 'Monthly';
+  return i18n.t(cycle === 'annual' ? 'owner.settings.plans.annual' : 'owner.settings.plans.monthly');
+}
+
+function membersLabel(n: number): string {
+  return i18n.t(n === 1 ? 'owner.settings.plans.membersOne' : 'owner.settings.plans.membersMany', { n });
 }
 
 function classTypeNames(ids: string[], classTypes: ClassTypeItem[]): string[] {
   return ids.map(
-    (id) => classTypes.find((classType) => classType.id === id)?.name ?? 'Unknown',
+    (id) => classTypes.find((classType) => classType.id === id)?.name ?? i18n.t('owner.settings.plans.unknown'),
   );
 }
 
@@ -49,17 +53,18 @@ interface EmptyPlansProps {
 }
 
 function EmptyPlans({ onAddPress }: EmptyPlansProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <View style={styles.emptyIcon}>
         <Icon name="members" size={28} tone="faint" />
       </View>
-      <Text size="title" weight="semibold" tone="strong">No membership plans yet</Text>
+      <Text size="title" weight="semibold" tone="strong">{t('owner.settings.plans.emptyTitle')}</Text>
       <Text size="meta" tone="muted" style={styles.emptyDesc}>
-        Add your first plan so athletes can be put on one.
+        {t('owner.settings.plans.emptyDesc')}
       </Text>
       <View style={styles.emptyBtnWrap}>
-        <Button testID="add-plan-btn" label="Add Plan" variant="primary" onPress={onAddPress} />
+        <Button testID="add-plan-btn" label={t('owner.settings.plans.add')} variant="primary" onPress={onAddPress} />
       </View>
     </View>
   );
@@ -76,34 +81,35 @@ interface PlansTableProps {
 }
 
 function PlansTable({ plans, classTypes, onEdit, onArchive, onAddPress }: PlansTableProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Plans</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('nav.plans')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-plan-btn" label="Add Plan" variant="primary" onPress={onAddPress} />
+          <Button testID="add-plan-btn" label={t('owner.settings.plans.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
 
       <View style={styles.table}>
         <View style={styles.tableHeader}>
           <View style={styles.colName}>
-            <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
           </View>
           <View style={styles.colPrice}>
-            <Text size="label" weight="semibold" tone="faint" upper>Price</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.plans.colPrice')}</Text>
           </View>
           <View style={styles.colCycle}>
-            <Text size="label" weight="semibold" tone="faint" upper>Cycle</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.plans.colCycle')}</Text>
           </View>
           <View style={styles.colClassTypes}>
-            <Text size="label" weight="semibold" tone="faint" upper>Class Types</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.tabs.classTypes')}</Text>
           </View>
           <View style={styles.colSubscribers}>
-            <Text size="label" weight="semibold" tone="faint" upper>Members</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('nav.members')}</Text>
           </View>
           <View style={styles.colActions}>
-            <Text size="label" weight="semibold" tone="faint" upper>Actions</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.actions')}</Text>
           </View>
         </View>
 
@@ -126,17 +132,17 @@ function PlansTable({ plans, classTypes, onEdit, onArchive, onAddPress }: PlansT
               ))}
             </View>
             <View style={styles.colSubscribers}>
-              <Text size="body" tone="strong">{plan.subscriberCount} members</Text>
+              <Text size="body" tone="strong">{membersLabel(plan.subscriberCount)}</Text>
             </View>
             <View style={styles.colActionsRow}>
               {plan.status === 'archived' ? (
-                <StatusChip tone="neutral" label="Archived" />
+                <StatusChip tone="neutral" label={t('owner.settings.plans.archived')} />
               ) : (
                 <>
                   <View style={styles.entityCardActionBtn}>
                     <Button
                       testID={`plan-edit-btn-${plan.id}`}
-                      label="Edit"
+                      label={t('owner.common.edit')}
                       variant="quiet"
                       onPress={() => onEdit(plan)}
                     />
@@ -144,7 +150,7 @@ function PlansTable({ plans, classTypes, onEdit, onArchive, onAddPress }: PlansT
                   <View style={styles.entityCardActionBtn}>
                     <Button
                       testID={`plan-archive-btn-${plan.id}`}
-                      label="Archive"
+                      label={t('owner.settings.plans.archive')}
                       variant="danger"
                       onPress={() => onArchive(plan)}
                     />
@@ -169,6 +175,7 @@ interface PlanCardProps {
 }
 
 function PlanCard({ plan, classTypes, onEdit, onArchive }: PlanCardProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.entityCard}>
       <View style={styles.entityCardTop}>
@@ -177,13 +184,13 @@ function PlanCard({ plan, classTypes, onEdit, onArchive }: PlanCardProps) {
         </View>
         <View style={styles.entityCardActions}>
           {plan.status === 'archived' ? (
-            <StatusChip tone="neutral" label="Archived" />
+            <StatusChip tone="neutral" label={t('owner.settings.plans.archived')} />
           ) : (
             <>
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`plan-edit-btn-${plan.id}`}
-                  label="Edit"
+                  label={t('owner.common.edit')}
                   variant="quiet"
                   onPress={() => onEdit(plan)}
                 />
@@ -191,7 +198,7 @@ function PlanCard({ plan, classTypes, onEdit, onArchive }: PlanCardProps) {
               <View style={styles.entityCardActionBtn}>
                 <Button
                   testID={`plan-archive-btn-${plan.id}`}
-                  label="Archive"
+                  label={t('owner.settings.plans.archive')}
                   variant="danger"
                   onPress={() => onArchive(plan)}
                 />
@@ -202,7 +209,7 @@ function PlanCard({ plan, classTypes, onEdit, onArchive }: PlanCardProps) {
       </View>
       <View style={styles.planCardMetaRow}>
         <Text size="meta" tone="muted">{formatPrice(plan.pricing)} · {cycleLabel(plan.billingCycle)}</Text>
-        <Text size="meta" tone="muted">{plan.subscriberCount} members</Text>
+        <Text size="meta" tone="muted">{membersLabel(plan.subscriberCount)}</Text>
       </View>
       <View style={styles.colClassTypes}>
         {classTypeNames(plan.classTypes, classTypes).map((name, idx) => (
@@ -226,12 +233,13 @@ interface PlansCardListProps {
 }
 
 function PlansCardList({ plans, classTypes, onEdit, onArchive, onAddPress }: PlansCardListProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Plans</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('nav.plans')}</Text>
         <View style={styles.addBtnWrap}>
-          <Button testID="add-plan-btn" label="Add Plan" variant="primary" onPress={onAddPress} />
+          <Button testID="add-plan-btn" label={t('owner.settings.plans.add')} variant="primary" onPress={onAddPress} />
         </View>
       </View>
       <View style={styles.planCardList}>
@@ -260,6 +268,7 @@ interface PlanFormProps {
 }
 
 function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }: PlanFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialPlan?.name ?? '');
   const [price, setPrice] = useState(initialPlan ? (initialPlan.pricing / 100).toFixed(2) : '');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>(
@@ -279,16 +288,16 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
   function handleSave() {
     const trimmedName = name.trim();
     if (!trimmedName) {
-      showAlert('Validation', 'Plan name is required.');
+      showAlert(t('owner.common.validation'), t('owner.settings.plans.nameRequired'));
       return;
     }
     const parsedPrice = parsePrice(price);
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      showAlert('Validation', 'Price must be a number.');
+      showAlert(t('owner.common.validation'), t('owner.settings.plans.priceNumber'));
       return;
     }
     if (selectedClassTypeIds.length === 0) {
-      showAlert('Validation', 'Select at least one class type.');
+      showAlert(t('owner.common.validation'), t('owner.settings.plans.selectClassType'));
       return;
     }
     onSave({
@@ -301,16 +310,16 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
 
   return (
     <View style={styles.content}>
-      <Text size="title" weight="semibold" tone="strong">{mode === 'add' ? 'Add Plan' : 'Edit Plan'}</Text>
+      <Text size="title" weight="semibold" tone="strong">{mode === 'add' ? t('owner.settings.plans.add') : t('owner.settings.plans.formEdit')}</Text>
       <View style={styles.formCard}>
-        <Text size="body" weight="semibold" tone="strong">Plan Details</Text>
+        <Text size="body" weight="semibold" tone="strong">{t('owner.settings.plans.formSection')}</Text>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Plan Name</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.plans.planName')}</Text>
           <TextInput
             testID="plan-name-input"
             style={styles.input}
-            placeholder="e.g. Unlimited"
+            placeholder={t('owner.settings.plans.namePlaceholder')}
             placeholderTextColor={Ink.faint}
             value={name}
             onChangeText={setName}
@@ -319,11 +328,11 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Price</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.plans.colPrice')}</Text>
           <TextInput
             testID="plan-price-input"
             style={styles.input}
-            placeholder="e.g. 75.50"
+            placeholder={t('owner.settings.plans.pricePlaceholder')}
             placeholderTextColor={Ink.faint}
             value={price}
             onChangeText={setPrice}
@@ -333,9 +342,9 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Billing Cycle</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.plans.billingCycle')}</Text>
           <View style={styles.metricRow}>
-            {BILLING_CYCLES.map(({ value, label }) => {
+            {BILLING_CYCLES.map((value) => {
               const isSelected = billingCycle === value;
               return (
                 <TouchableOpacity
@@ -348,7 +357,7 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
                     size="meta"
                     weight={isSelected ? 'semibold' : 'medium'}
                     tone={isSelected ? Ink.inverse : Ink.muted}>
-                    {label}
+                    {cycleLabel(value)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -357,7 +366,7 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Class Types</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.tabs.classTypes')}</Text>
           <View style={styles.metricRow}>
             {classTypes.map((classType) => {
               const isSelected = selectedClassTypeIds.includes(classType.id);
@@ -384,7 +393,7 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
           <View style={styles.formBtnWrap}>
             <Button
               testID="plan-form-save-btn"
-              label="Save"
+              label={t('common.save')}
               variant="primary"
               onPress={handleSave}
               loading={isSaving}
@@ -393,7 +402,7 @@ function PlanForm({ mode, initialPlan, classTypes, isSaving, onSave, onCancel }:
           <View style={styles.formBtnWrap}>
             <Button
               testID="plan-form-cancel-btn"
-              label="Cancel"
+              label={t('common.cancel')}
               variant="quiet"
               onPress={onCancel}
               disabled={isSaving}
@@ -414,6 +423,7 @@ interface PlansTabProps {
 }
 
 export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [classTypes, setClassTypes] = useState<ClassTypeItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -438,7 +448,7 @@ export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
       setPlans(plansData.plans ?? []);
       setClassTypes(classTypesData.classTypes ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load membership plans';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.plans.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -463,14 +473,19 @@ export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
     // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
     // no-op (`static alert() {}`), so on web Archive silently did nothing.
     showConfirm(
-      'Archive Plan',
+      i18n.t('owner.settings.plans.archiveTitle'),
       plan.subscriberCount > 0
-        ? `You have ${plan.subscriberCount} members on this plan. They keep it until it expires, but nobody new can be assigned to it.`
-        : `Archive "${plan.name}"? Nobody new can be assigned to it.`,
+        ? i18n.t(
+            plan.subscriberCount === 1
+              ? 'owner.settings.plans.archiveWithMembersOne'
+              : 'owner.settings.plans.archiveWithMembersMany',
+            { n: plan.subscriberCount },
+          )
+        : i18n.t('owner.settings.plans.archiveEmpty', { name: plan.name }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
+        { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Archive',
+          text: i18n.t('owner.settings.plans.archive'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -481,8 +496,8 @@ export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
               );
               await fetchData();
             } catch (err) {
-              const msg = err instanceof Error ? err.message : 'Failed to archive plan';
-              showError('Error', msg);
+              const msg = err instanceof Error ? err.message : i18n.t('owner.settings.plans.failedArchive');
+              showError(i18n.t('owner.common.error'), msg);
             }
           },
         },
@@ -512,8 +527,8 @@ export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
         setEditingPlan(null);
         await fetchData();
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to save plan';
-        showError('Error', msg);
+        const msg = err instanceof Error ? err.message : i18n.t('owner.settings.plans.failedSave');
+        showError(i18n.t('owner.common.error'), msg);
       } finally {
         setIsSaving(false);
       }
@@ -539,7 +554,7 @@ export function PlansTab({ gymId, token, isMobile }: PlansTabProps) {
       <View style={styles.feedbackContainer}>
         <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.retryBtn} onPress={fetchData}>
-          <Text size="body" tone="strong">Retry</Text>
+          <Text size="body" tone="strong">{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );

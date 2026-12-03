@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text, StatusChip, Avatar } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -18,10 +19,11 @@ interface BookingStatusBadgeProps {
 }
 
 function BookingStatusBadge({ status }: BookingStatusBadgeProps) {
+  const { t } = useTranslation();
   return status === 'booked' ? (
-    <StatusChip tone="open" label="Confirmed" />
+    <StatusChip tone="open" label={t('classes.bookings.confirmed')} />
   ) : (
-    <StatusChip tone="neutral" label="Waitlisted" />
+    <StatusChip tone="neutral" label={t('tabs.schedule.chipWaitlisted')} />
   );
 }
 
@@ -34,24 +36,25 @@ interface AttendanceListProps {
 }
 
 function AttendanceList({ bookings, stacked }: AttendanceListProps) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.listSection, stacked && styles.sectionStackedMobile]}>
       <View style={styles.listHeader}>
-        <Text size="title" weight="semibold">Attendance List</Text>
-        <StatusChip tone="neutral" label={`${bookings.length} booked`} />
+        <Text size="title" weight="semibold">{t('classes.bookings.attendanceList')}</Text>
+        <StatusChip tone="neutral" label={t('classes.bookings.nBooked', { n: bookings.length })} />
       </View>
       <View style={styles.table}>
         <View style={styles.tableHeader}>
           <View style={styles.tableColFill}>
-            <Text size="label" weight="semibold" tone="faint" upper>Athlete</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.athlete')}</Text>
           </View>
           <View style={styles.tableColStatus}>
-            <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.status')}</Text>
           </View>
         </View>
         {bookings.length === 0 ? (
           <View style={styles.tableEmpty}>
-            <Text size="meta" tone="faint">No booked athletes</Text>
+            <Text size="meta" tone="faint">{t('classes.bookings.noBooked')}</Text>
           </View>
         ) : (
           bookings.map((booking) => (
@@ -80,11 +83,12 @@ interface WaitlistProps {
 }
 
 function Waitlist({ bookings, stacked }: WaitlistProps) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.waitSection, stacked && styles.sectionStackedMobile]}>
       <View style={styles.listHeader}>
-        <Text size="title" weight="semibold">Waitlist</Text>
-        <StatusChip tone="neutral" label={`${bookings.length} waiting`} />
+        <Text size="title" weight="semibold">{t('classes.bookings.waitlist')}</Text>
+        <StatusChip tone="neutral" label={t('classes.bookings.nWaiting', { n: bookings.length })} />
       </View>
       <View style={styles.table}>
         <View style={styles.tableHeader}>
@@ -92,12 +96,12 @@ function Waitlist({ bookings, stacked }: WaitlistProps) {
             <Text size="label" weight="semibold" tone="faint" upper>#</Text>
           </View>
           <View style={styles.tableColFill}>
-            <Text size="label" weight="semibold" tone="faint" upper>Athlete</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.athlete')}</Text>
           </View>
         </View>
         {bookings.length === 0 ? (
           <View style={styles.tableEmpty}>
-            <Text size="meta" tone="faint">No one on waitlist</Text>
+            <Text size="meta" tone="faint">{t('classes.bookings.noWaitlist')}</Text>
           </View>
         ) : (
           bookings.map((booking) => (

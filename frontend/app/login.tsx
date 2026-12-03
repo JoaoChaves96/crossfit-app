@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ScrollView,
   TextInput,
@@ -27,6 +28,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const auth = useContext(AuthContext);
   const gym = useContext(GymContext);
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,7 +53,7 @@ export default function LoginScreen() {
     if (!auth || !gym || isLoading) return;
 
     if (!email.trim() || !password) {
-      setError('Enter your email and password.');
+      setError(t('auth.login.missingFields'));
       return;
     }
 
@@ -79,12 +81,12 @@ export default function LoginScreen() {
       routeForRole(router, role);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        setError('Wrong email or password. Please try again.');
+        setError(t('auth.login.wrongCredentials'));
       } else if (err instanceof ApiError) {
         // The api-client already maps network failure, 429 and 5xx to user copy.
         setError(err.message);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(t('errors.generic'));
       }
     } finally {
       setIsLoading(false);
@@ -108,7 +110,7 @@ export default function LoginScreen() {
             BoxOps
           </Text>
           <Text size="body" tone={Ink.muted} style={styles.tagline}>
-            Sign in to your account
+            {t('auth.login.tagline')}
           </Text>
         </View>
 
@@ -117,13 +119,13 @@ export default function LoginScreen() {
 
           {/* Email field */}
           <View style={styles.field}>
-            <Text size="meta" weight="semibold">Email</Text>
+            <Text size="meta" weight="semibold">{t('common.email')}</Text>
             <TextInput
               testID="login-email-input"
               onFocus={kb.onInputFocus}
               onBlur={kb.onInputBlur}
               style={styles.input}
-              placeholder="your@email.com"
+              placeholder={t('auth.emailPlaceholder')}
               placeholderTextColor={Ink.faint}
               value={email}
               onChangeText={(text) => {
@@ -140,7 +142,7 @@ export default function LoginScreen() {
           {/* Password field */}
           <PasswordField
             testID="login-password-input"
-            label="Password"
+            label={t('common.password')}
             value={password}
             onChangeText={(text) => {
               setPassword(text);
@@ -161,7 +163,7 @@ export default function LoginScreen() {
           {/* Submit button */}
           <Button
             testID="login-submit-btn"
-            label="Log In"
+            label={t('auth.login.submit')}
             variant="primary"
             onPress={handleSubmit}
             loading={isLoading}
@@ -173,16 +175,16 @@ export default function LoginScreen() {
             testID="login-forgot-link"
             onPress={() => router.push('/forgot-password' as never)}>
             <Text size="meta" tone={Ink.muted} style={styles.forgotLink}>
-              Forgot password?
+              {t('auth.login.forgotLink')}
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text size="body" tone={Ink.muted}>{"Don't have an account?"}</Text>
+          <Text size="body" tone={Ink.muted}>{t('auth.login.noAccount')}</Text>
           <TouchableOpacity testID="login-register-link" onPress={() => router.push('/register' as never)}>
-            <Text size="body" weight="semibold">Sign up</Text>
+            <Text size="body" weight="semibold">{t('auth.login.signUp')}</Text>
           </TouchableOpacity>
         </View>
 

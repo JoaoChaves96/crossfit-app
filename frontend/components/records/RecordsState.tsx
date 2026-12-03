@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Status } from '@/constants/design';
 import { Button, Text } from '@/components/cleanink';
 import { styles } from './RecordsState.styles';
@@ -29,11 +30,12 @@ export function SkeletonRows({ testID = 'records-skeleton' }: { testID?: string 
 }
 
 export function LoadError({ message, onRetry, testID = 'records-error' }: { message: string; onRetry: () => void; testID?: string }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.error}>
       <Text testID={testID} size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{message}</Text>
       <View style={styles.retry}>
-        <Button testID={`${testID}-retry`} variant="quiet" label="Retry" onPress={onRetry} />
+        <Button testID={`${testID}-retry`} variant="quiet" label={t('common.retry')} onPress={onRetry} />
       </View>
     </View>
   );

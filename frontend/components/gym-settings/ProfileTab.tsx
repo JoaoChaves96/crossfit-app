@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
@@ -13,7 +16,7 @@ type UpdateGymProfileDto = components['schemas']['UpdateGymProfileDto'];
 
 function formatCreatedDate(isoDate: string): string {
   const date = new Date(isoDate);
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return formatDate(date, { month: 'short', year: 'numeric' }, 'en-US');
 }
 
 function resolveDescription(value: GymProfileDto['description']): string {
@@ -28,6 +31,7 @@ interface ProfileTabProps {
 }
 
 export function ProfileTab({ gymId, token }: ProfileTabProps) {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState<GymProfileDto | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +74,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setLocation(data.location);
       setTimezone(data.timezone);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load gym profile';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.profile.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -96,8 +100,8 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setLocation(updated.location);
       setTimezone(updated.timezone);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save gym profile';
-      showError('Error', msg);
+      const msg = err instanceof Error ? err.message : i18n.t('owner.settings.profile.failedSave');
+      showError(i18n.t('owner.common.error'), msg);
     } finally {
       setIsSaving(false);
     }
@@ -116,7 +120,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       <View style={styles.feedbackContainer}>
         <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.retryBtn} onPress={fetchProfile}>
-          <Text size="body" tone="strong">Retry</Text>
+          <Text size="body" tone="strong">{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -125,10 +129,10 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   return (
     <View style={styles.content}>
       <View style={styles.sectionRow}>
-        <Text size="title" weight="semibold" tone="strong">Gym Profile</Text>
+        <Text size="title" weight="semibold" tone="strong">{t('owner.settings.profile.heading')}</Text>
         <View style={styles.profileSaveBtnWrap}>
           <Button
-            label="Save Changes"
+            label={t('profile.saveChanges')}
             variant="primary"
             onPress={handleSave}
             disabled={!isDirty}
@@ -139,10 +143,10 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
 
       <View style={styles.profileFormCard}>
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Gym Name</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.gymName')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="e.g. CrossFit Downtown"
+            placeholder={t('onboarding.gymSetup.gymNamePlaceholder')}
             placeholderTextColor={Ink.faint}
             value={name}
             onChangeText={setName}
@@ -151,10 +155,10 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Description</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.description')}</Text>
           <TextInput
             style={styles.profileDescInput}
-            placeholder="A community-driven CrossFit box..."
+            placeholder={t('owner.settings.profile.descriptionPlaceholder')}
             placeholderTextColor={Ink.faint}
             value={description}
             onChangeText={setDescription}
@@ -165,10 +169,10 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text size="label" weight="semibold" tone="faint" upper>Location</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.location')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="e.g. 123 Main St, New York, NY"
+            placeholder={t('owner.settings.profile.locationPlaceholder')}
             placeholderTextColor={Ink.faint}
             value={location}
             onChangeText={setLocation}
@@ -179,7 +183,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         {/* Lifted above the rows below so the desktop menu overlays them. */}
         <View style={styles.profileTimezoneField}>
           <SelectField
-            label="Time Zone"
+            label={t('owner.settings.profile.timeZone')}
             items={timezoneItems}
             selectedId={timezone}
             onSelect={setTimezone}
@@ -189,18 +193,18 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         </View>
 
         <View style={styles.profileInfoRow}>
-          <StatusChip tone="open" label="Active" />
+          <StatusChip tone="open" label={t('owner.common.active')} />
           {profile && (
             <Text size="meta" tone="faint">
-              Created {formatCreatedDate(profile.createdAt)}
+              {t('owner.settings.profile.created', { date: formatCreatedDate(profile.createdAt) })}
             </Text>
           )}
         </View>
 
         <View style={styles.profileLogoSection}>
-          <Text size="label" weight="semibold" tone="faint" upper>Logo</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.profile.logo')}</Text>
           <View style={styles.profileLogoPlaceholder}>
-            <Text size="meta" tone="faint" style={styles.errorText}>{'Logo upload\ncoming soon'}</Text>
+            <Text size="meta" tone="faint" style={styles.errorText}>{t('owner.settings.profile.logoSoon')}</Text>
           </View>
         </View>
       </View>

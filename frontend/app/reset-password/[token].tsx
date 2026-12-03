@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   ScrollView,
@@ -27,6 +28,7 @@ type Phase = 'loading' | 'invalid' | 'form';
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const auth = useContext(AuthContext);
+  const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token: string }>();
 
   const [phase, setPhase] = useState<Phase>('loading');
@@ -72,11 +74,11 @@ export default function ResetPasswordScreen() {
     if (isLoading) return;
 
     if (password === '' || confirm === '') {
-      setError('Enter your new password twice.');
+      setError(t('auth.reset.missingFields'));
       return;
     }
     if (password !== confirm) {
-      setError('Passwords do not match.');
+      setError(t('auth.reset.mismatch'));
       return;
     }
 
@@ -101,7 +103,7 @@ export default function ResetPasswordScreen() {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(t('errors.generic'));
       }
       setIsLoading(false);
     }
@@ -125,7 +127,7 @@ export default function ResetPasswordScreen() {
     return (
       <View style={styles.root}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <Brand tagline="Reset link unavailable" />
+          <Brand tagline={t('auth.reset.taglineInvalid')} />
 
           <View style={styles.card}>
             <View style={styles.invalidBody}>
@@ -137,14 +139,14 @@ export default function ResetPasswordScreen() {
                 size="body"
                 tone={Status.danger}
                 style={styles.invalidMessage}>
-                This reset link has expired or has already been used.
+                {t('auth.reset.invalid')}
               </Text>
             </View>
 
             {/* The one accent in this phase — the only way forward. */}
             <Button
               testID="reset-request-new-link"
-              label="Request a new link"
+              label={t('auth.reset.requestNew')}
               variant="primary"
               onPress={() => router.push('/forgot-password' as never)}
             />
@@ -166,17 +168,17 @@ export default function ResetPasswordScreen() {
         showsVerticalScrollIndicator={false}
         {...kb.scrollViewProps}>
 
-        <Brand tagline="Set a new password" />
+        <Brand tagline={t('auth.reset.taglineForm')} />
 
         <View style={styles.card}>
           <Text size="meta" tone={Ink.muted} style={styles.hint}>
-            Choose a new password. You&apos;ll be signed in straight away.
+            {t('auth.reset.hint')}
           </Text>
 
           {/* New password */}
           <PasswordField
             testID="reset-password-input"
-            label="New password"
+            label={t('auth.reset.newPassword')}
             value={password}
             onChangeText={(text) => {
               setPassword(text);
@@ -190,7 +192,7 @@ export default function ResetPasswordScreen() {
           {/* Confirm */}
           <PasswordField
             testID="reset-confirm-input"
-            label="Confirm new password"
+            label={t('auth.reset.confirmPassword')}
             value={confirm}
             onChangeText={(text) => {
               setConfirm(text);
@@ -211,7 +213,7 @@ export default function ResetPasswordScreen() {
           {/* The one accent on this view. */}
           <Button
             testID="reset-submit-btn"
-            label="Set new password"
+            label={t('auth.reset.submit')}
             variant="primary"
             onPress={handleSubmit}
             loading={isLoading}
@@ -244,10 +246,11 @@ function Brand({ tagline }: { tagline: string }) {
 }
 
 function BackToLogin({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.footer}>
       <TouchableOpacity testID="reset-back-to-login" onPress={onPress}>
-        <Text size="body" weight="semibold">Back to log in</Text>
+        <Text size="body" weight="semibold">{t('auth.backToLogin')}</Text>
       </TouchableOpacity>
     </View>
   );

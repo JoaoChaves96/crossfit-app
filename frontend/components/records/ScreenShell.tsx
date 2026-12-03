@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { Ink, Space } from '@/constants/design';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
@@ -23,6 +24,7 @@ interface ScreenShellProps {
 
 /** Desktop top nav + centred column, or mobile header + scrolling content, shared by the records screens. */
 export function ScreenShell({ title, onBack, backLabel, action, headerRight, maxWidth = 720, children }: ScreenShellProps) {
+  const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
   const safeTop = useSafeAreaTop();
 
@@ -33,9 +35,9 @@ export function ScreenShell({ title, onBack, backLabel, action, headerRight, max
         <ScrollView contentContainerStyle={desktopStyles.contentArea}>
           <View style={[desktopStyles.inner, { maxWidth }]}>
             {onBack && (
-              <Pressable testID="records-back" accessibilityLabel="Back" onPress={onBack} style={desktopStyles.backRow}>
+              <Pressable testID="records-back" accessibilityLabel={t('common.back')} onPress={onBack} style={desktopStyles.backRow}>
                 <Icon name="back" size={18} tone={Ink.muted} />
-                <Text size="meta" weight="semibold" tone={Ink.muted}>{backLabel ?? 'Back'}</Text>
+                <Text size="meta" weight="semibold" tone={Ink.muted}>{backLabel ?? t('common.back')}</Text>
               </Pressable>
             )}
             <View style={desktopStyles.titleRow}>
@@ -53,7 +55,7 @@ export function ScreenShell({ title, onBack, backLabel, action, headerRight, max
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: safeTop + Space.md }]}>
         {onBack && (
-          <Pressable testID="records-back" accessibilityLabel="Back" onPress={onBack} style={styles.backBtn}>
+          <Pressable testID="records-back" accessibilityLabel={t('common.back')} onPress={onBack} style={styles.backBtn}>
             <Icon name="back" size={22} tone={Ink.strong} />
           </Pressable>
         )}

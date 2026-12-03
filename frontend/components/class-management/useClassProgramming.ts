@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import i18n from '@/i18n';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 
@@ -68,7 +69,7 @@ export function useClassProgramming({
       setContentState(data.content ?? '');
       setLoggableState(data.loggable);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load programming';
+      const msg = err instanceof Error ? err.message : i18n.t('classes.programming.failedLoad');
       setLoadError(msg);
     } finally {
       setIsLoading(false);
@@ -95,7 +96,7 @@ export function useClassProgramming({
     if (!token || !currentGymId || !classId) return;
     const trimmed = content.trim();
     if (!trimmed) {
-      setSaveError('Programming cannot be empty.');
+      setSaveError(i18n.t('classes.programming.empty'));
       return;
     }
     setIsSaving(true);
@@ -114,7 +115,7 @@ export function useClassProgramming({
       setLastUpdatedAt(result.lastModifiedAt);
       setDidSave(true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save programming';
+      const msg = err instanceof Error ? err.message : i18n.t('classes.programming.failedSave');
       setSaveError(msg);
     } finally {
       setIsSaving(false);

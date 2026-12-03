@@ -1,4 +1,6 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/format-date';
 import {
   ActivityIndicator,
   SafeAreaView,
@@ -6,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import i18n from '@/i18n';
 import { styles } from '@/screen-styles/invite.styles';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthContext } from '@/context/AuthContext';
@@ -25,7 +28,7 @@ type AcceptInviteResponse = components['schemas']['AcceptInviteResponseDto'];
 
 function formatExpiry(iso: string): string {
   const date = new Date(iso);
-  return date.toLocaleDateString(undefined, {
+  return formatDate(date, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -33,7 +36,7 @@ function formatExpiry(iso: string): string {
 }
 
 function formatRole(role: ValidateInviteResponse['inviterRole']): string {
-  return role === 'owner' ? 'Gym Owner' : 'Coach';
+  return role === 'owner' ? i18n.t('auth.invite.roleOwner') : i18n.t('auth.invite.roleCoach');
 }
 
 function getStatusError(status: ValidateInviteResponse['status']): string | null {
@@ -44,20 +47,17 @@ function getStatusError(status: ValidateInviteResponse['status']): string | null
 }
 
 function errorTitle(kind: string): string {
-  if (kind === 'expired') return 'This invite has expired';
-  if (kind === 'revoked') return 'This invite has been revoked';
-  if (kind === 'accepted') return 'This invite has already been accepted';
-  return 'This invite is not valid';
+  if (kind === 'expired') return i18n.t('auth.invite.expiredTitle');
+  if (kind === 'revoked') return i18n.t('auth.invite.revokedTitle');
+  if (kind === 'accepted') return i18n.t('auth.invite.acceptedTitle');
+  return i18n.t('auth.invite.invalidTitle');
 }
 
 function errorDesc(kind: string): string {
-  if (kind === 'expired')
-    return 'This invite link is no longer valid. Contact your gym to request a new one.';
-  if (kind === 'revoked')
-    return 'This invite has been cancelled. Contact your gym to request a new one.';
-  if (kind === 'accepted')
-    return 'This invite has already been used to join the gym.';
-  return 'This invite link is not valid. Contact your gym to request a new one.';
+  if (kind === 'expired') return i18n.t('auth.invite.expiredDesc');
+  if (kind === 'revoked') return i18n.t('auth.invite.revokedDesc');
+  if (kind === 'accepted') return i18n.t('auth.invite.acceptedDesc');
+  return i18n.t('auth.invite.invalidDesc');
 }
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -74,13 +74,14 @@ export default function InviteAcceptanceScreen() {
   const router = useRouter();
   const auth = useContext(AuthContext);
   const gym = useGym();
+  const { t } = useTranslation();
   const { inviteToken } = useLocalSearchParams<{ inviteToken: string }>();
 
   const [state, setState] = useState<ScreenState>({ phase: 'loading' });
 
   const loadInvite = useCallback(async () => {
     if (!inviteToken) {
-      setState({ phase: 'error-fetch', message: 'Invalid invite link.' });
+      setState({ phase: 'error-fetch', message: t('auth.invite.invalidLink') });
       return;
     }
 
@@ -100,15 +101,15 @@ export default function InviteAcceptanceScreen() {
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
-        setState({ phase: 'error-fetch', message: 'Invite not found.' });
+        setState({ phase: 'error-fetch', message: t('auth.invite.notFound') });
       } else {
         setState({
           phase: 'error-fetch',
-          message: err instanceof ApiError ? err.message : 'Something went wrong. Please try again.',
+          message: err instanceof ApiError ? err.message : t('errors.generic'),
         });
       }
     }
-  }, [inviteToken]);
+  }, [inviteToken, t]);
 
   useEffect(() => {
     void loadInvite();
@@ -173,11 +174,11 @@ export default function InviteAcceptanceScreen() {
 
       routeForRole(router, result.role);
     } catch (err) {
-      let message = 'Something went wrong. Please try again.';
+      let message = t('errors.generic');
       if (err instanceof ApiError) {
-        if (err.status === 400) message = 'This invite is no longer valid.';
-        else if (err.status === 409) message = 'You are already a member of this gym.';
-        else if (err.status === 404) message = 'Invite not found.';
+        if (err.status === 400) message = t('auth.invite.noLongerValid');
+        else if (err.status === 409) message = t('auth.invite.alreadyMember');
+        else if (err.status === 404) message = t('auth.invite.notFound');
         else message = err.message;
       }
       setState({ phase: 'error-accept', message, invite });
@@ -203,10 +204,10 @@ export default function InviteAcceptanceScreen() {
       <SafeAreaView style={styles.root}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.contentWrap}>
-            <HeroSection title="Invite unavailable" subtitle="We couldn't load this invite." />
+            <HeroSection title={t('auth.invite.unavailableTitle')} subtitle={t('auth.invite.couldNotLoad')} />
           </View>
           <View style={styles.ctaSection}>
-            <ErrorBanner title="Invite not found" desc={state.message} />
+            <ErrorBanner title={t('auth.invite.notFoundTitle')} desc={state.message} />
             <BackToLoginLink onPress={handleDecline} />
           </View>
         </ScrollView>
@@ -224,19 +225,19 @@ export default function InviteAcceptanceScreen() {
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.contentWrap}>
             <HeroSection
-              title={isCoachInvite ? "You've been invited to coach" : undefined}
+              title={isCoachInvite ? t('auth.invite.invitedToCoach') : undefined}
               subtitle={
                 isCoachInvite
-                  ? `Coach at ${invite.gymName} on BoxOps`
-                  : `Join ${invite.gymName} on BoxOps`
+                  ? t('auth.invite.coachAt', { gymName: invite.gymName })
+                  : t('auth.invite.joinGym', { gymName: invite.gymName })
               }
             />
             <GymCard invite={invite} />
           </View>
           <View style={styles.ctaSection}>
-            <JoinButton onPress={() => void handleJoin(invite)} label="Try Again" />
+            <JoinButton onPress={() => void handleJoin(invite)} label={t('auth.invite.tryAgain')} />
             <DeclineButton onPress={handleDecline} />
-            <ErrorBanner title="Could not join gym" desc={message} />
+            <ErrorBanner title={t('auth.invite.couldNotJoin')} desc={message} />
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -251,7 +252,7 @@ export default function InviteAcceptanceScreen() {
       <SafeAreaView style={styles.root}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.contentWrap}>
-            <HeroSection title="Invite unavailable" subtitle={`This invite to ${invite.gymName} can no longer be used.`} />
+            <HeroSection title={t('auth.invite.unavailableTitle')} subtitle={t('auth.invite.cannotBeUsed', { gymName: invite.gymName })} />
             <GymCard invite={invite} />
           </View>
           <View style={styles.ctaSection}>
@@ -272,7 +273,7 @@ export default function InviteAcceptanceScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Ink.strong} />
           <Text size="body" tone={Ink.muted} style={styles.acceptingText}>
-            {isCoachInvite ? 'Setting you up as coach...' : 'Joining gym...'}
+            {isCoachInvite ? t('auth.invite.settingUpCoach') : t('auth.invite.joining')}
           </Text>
         </View>
       </SafeAreaView>
@@ -289,11 +290,11 @@ export default function InviteAcceptanceScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.contentWrap}>
           <HeroSection
-            title={isCoachInvite ? "You've been invited to coach" : undefined}
+            title={isCoachInvite ? t('auth.invite.invitedToCoach') : undefined}
             subtitle={
               isCoachInvite
-                ? `Coach at ${invite.gymName} on BoxOps`
-                : `Join ${invite.gymName} on BoxOps`
+                ? t('auth.invite.coachAt', { gymName: invite.gymName })
+                : t('auth.invite.joinGym', { gymName: invite.gymName })
             }
           />
           <GymCard invite={invite} />
@@ -301,7 +302,7 @@ export default function InviteAcceptanceScreen() {
         <View style={styles.ctaSection}>
           <JoinButton
             onPress={() => void handleJoin(invite)}
-            label={isCoachInvite ? 'Accept & Join as Coach' : 'Join Gym'}
+            label={isCoachInvite ? t('auth.invite.acceptCoach') : t('auth.invite.joinButton')}
           />
           <DeclineButton onPress={handleDecline} />
         </View>
@@ -314,18 +315,19 @@ export default function InviteAcceptanceScreen() {
 
 function HeroSection({
   subtitle,
-  title = "You've been invited!",
+  title,
 }: {
   subtitle: string;
   title?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.heroSection}>
       <View style={styles.heroIcon}>
         <Icon name="mail" size={30} tone={Ink.faint} />
       </View>
       <Text size="screen" weight="bold" tracking="snug" style={styles.heroTitle}>
-        {title}
+        {title ?? t('auth.invite.heroTitle')}
       </Text>
       <Text size="body" tone={Ink.muted} style={styles.heroSubtitle}>
         {subtitle}
@@ -335,6 +337,7 @@ function HeroSection({
 }
 
 function GymCard({ invite }: { invite: ValidateInviteResponse }) {
+  const { t } = useTranslation();
   const initials = invite.gymName
     .split(' ')
     .map((w) => w[0])
@@ -351,7 +354,7 @@ function GymCard({ invite }: { invite: ValidateInviteResponse }) {
         <View style={styles.gymTextGroup}>
           <Text size="title" weight="semibold" tracking="snug">{invite.gymName}</Text>
           <Text size="meta" tone={Ink.muted}>
-            {invite.gymLocation || 'Welcome to our community!'}
+            {invite.gymLocation || t('auth.invite.welcome')}
           </Text>
         </View>
       </View>
@@ -360,23 +363,23 @@ function GymCard({ invite }: { invite: ValidateInviteResponse }) {
 
       <View style={styles.inviteMeta}>
         <View style={styles.metaRow}>
-          <Text size="meta" tone={Ink.muted}>Invited by</Text>
+          <Text size="meta" tone={Ink.muted}>{t('auth.invite.invitedBy')}</Text>
           <Text size="meta" weight="medium" style={styles.metaValue}>
             {`${invite.inviterName} (${formatRole(invite.inviterRole)})`}
           </Text>
         </View>
         <View style={styles.metaRow}>
-          <Text size="meta" tone={Ink.muted}>Role</Text>
+          <Text size="meta" tone={Ink.muted}>{t('auth.invite.role')}</Text>
           <Text size="meta" weight="medium" style={styles.metaValue}>
-            {invite.role === 'coach' ? 'Coach' : 'Athlete'}
+            {invite.role === 'coach' ? t('auth.invite.roleCoach') : t('auth.invite.roleAthlete')}
           </Text>
         </View>
         <View style={styles.metaRow}>
-          <Text size="meta" tone={Ink.muted}>Invited to</Text>
+          <Text size="meta" tone={Ink.muted}>{t('auth.invite.invitedTo')}</Text>
           <Text size="meta" weight="medium" style={styles.metaValue}>{invite.inviteeEmail}</Text>
         </View>
         <View style={styles.metaRow}>
-          <Text size="meta" tone={Ink.muted}>Expires</Text>
+          <Text size="meta" tone={Ink.muted}>{t('auth.invite.expires')}</Text>
           <Text size="meta" weight="medium" style={styles.metaValue}>{formatExpiry(invite.expiresAt)}</Text>
         </View>
       </View>
@@ -389,7 +392,8 @@ function JoinButton({ onPress, label }: { onPress: () => void; label: string }) 
 }
 
 function DeclineButton({ onPress }: { onPress: () => void }) {
-  return <Button variant="quiet" label="Decline" onPress={onPress} />;
+  const { t } = useTranslation();
+  return <Button variant="quiet" label={t('auth.invite.decline')} onPress={onPress} />;
 }
 
 function ErrorBanner({ title, desc }: { title: string; desc: string }) {
@@ -402,9 +406,10 @@ function ErrorBanner({ title, desc }: { title: string; desc: string }) {
 }
 
 function BackToLoginLink({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity style={styles.backToLoginLink} onPress={onPress} activeOpacity={0.7}>
-      <Text size="body" weight="medium" tone={Ink.muted}>Back to Login</Text>
+      <Text size="body" weight="medium" tone={Ink.muted}>{t('auth.invite.backToLogin')}</Text>
     </TouchableOpacity>
   );
 }

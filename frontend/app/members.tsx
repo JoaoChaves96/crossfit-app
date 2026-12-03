@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import {
   ActivityIndicator,
   ScrollView,
@@ -31,11 +34,11 @@ type GetGymMembersResponse = components['schemas']['GetGymMembersResponseDto'];
 
 function formatJoinedDate(isoDate: string): string {
   const date = new Date(isoDate);
-  return date.toLocaleDateString('en-US', {
+  return formatDate(date, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  });
+  }, 'en-US');
 }
 
 // Deliberately does NOT delegate to formatJoinedDate. expiresAt marks the
@@ -47,38 +50,39 @@ function formatJoinedDate(isoDate: string): string {
 // covers a different field (joinedAt) with different semantics and is left
 // as-is on purpose — do not merge these into a shared helper.
 function formatExpiry(isoDate: string | null): string {
-  if (!isoDate) return 'No expiry';
+  if (!isoDate) return i18n.t('owner.members.noExpiry');
   const date = new Date(isoDate);
-  return date.toLocaleDateString('en-US', {
+  return formatDate(date, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
-  });
+  }, 'en-US');
 }
 
 // ─── Table Header Row ─────────────────────────────────────────────────────────
 
 function TableHeaderRow() {
+  const { t } = useTranslation();
   return (
     <View style={styles.hrow}>
       <View style={styles.colName}>
-        <Text size="label" weight="semibold" tone="muted" upper>NAME</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colName')}</Text>
       </View>
       <View style={styles.colEmail}>
-        <Text size="label" weight="semibold" tone="muted" upper>EMAIL</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colEmail')}</Text>
       </View>
       <View style={styles.colPlan}>
-        <Text size="label" weight="semibold" tone="muted" upper>PLAN</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colPlan')}</Text>
       </View>
       <View style={styles.colExpires}>
-        <Text size="label" weight="semibold" tone="muted" upper>EXPIRES</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colExpires')}</Text>
       </View>
       <View style={styles.colJoined}>
-        <Text size="label" weight="semibold" tone="muted" upper>JOINED</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colJoined')}</Text>
       </View>
       <View style={styles.colStatus}>
-        <Text size="label" weight="semibold" tone="muted" upper>STATUS</Text>
+        <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colStatus')}</Text>
       </View>
     </View>
   );
@@ -146,6 +150,7 @@ interface MemberCardProps {
 }
 
 function MemberCard({ member, onPress }: MemberCardProps) {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity
       testID={`member-card-${member.id}`}
@@ -160,11 +165,15 @@ function MemberCard({ member, onPress }: MemberCardProps) {
         </View>
         <StatusChip {...membershipChipProps(member.membershipStatus)} />
       </View>
-      <Text size="meta" tone="muted" style={styles.memberCardJoined}>Joined {formatJoinedDate(member.joinedAt)}</Text>
+      <Text size="meta" tone="muted" style={styles.memberCardJoined}>
+        {t('owner.members.joined', { date: formatJoinedDate(member.joinedAt) })}
+      </Text>
       <Text size="meta" tone="muted" style={styles.memberCardPlan}>
         {member.planName
-          ? `${member.planName} · ${member.expiresAt ? `Expires ${formatExpiry(member.expiresAt)}` : 'No expiry'}`
-          : 'No plan'}
+          ? member.expiresAt
+            ? t('owner.members.planExpires', { plan: member.planName, date: formatExpiry(member.expiresAt) })
+            : t('owner.members.planNoExpiry', { plan: member.planName })
+          : t('owner.members.noPlan')}
       </Text>
     </TouchableOpacity>
   );
@@ -173,16 +182,16 @@ function MemberCard({ member, onPress }: MemberCardProps) {
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyCard}>
       <View style={styles.emptyIconCircle}>
         <Icon name="people" size={28} tone="faint" />
       </View>
-      <Text size="title" weight="semibold" tone="strong">No members yet</Text>
+      <Text size="title" weight="semibold" tone="strong">{t('owner.members.emptyTitle')}</Text>
       {/* No button here — the header's Invite member is the view's one accent. */}
       <Text size="body" tone="muted" style={styles.emptyDesc}>
-        Members appear here once athletes accept an invite. Use the + button above to create a
-        link for someone.
+        {t('owner.members.emptyDesc')}
       </Text>
     </View>
   );
@@ -192,6 +201,7 @@ function EmptyState() {
 
 export default function MembersScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -216,7 +226,7 @@ export default function MembersScreen() {
       );
       setMembers(data.members ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load members';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.members.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -266,12 +276,14 @@ export default function MembersScreen() {
                 <Icon name="menu" size={24} tone="strong" />
               </TouchableOpacity>
             )}
-            <Text size="screen" weight="bold" tone="strong">Members</Text>
+            <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
             <View style={styles.countBadge}>
               <Text size="meta" weight="medium" tone="muted">
                 {isLoading
                   ? '…'
-                  : `${visibleMembers.length} ${visibleMembers.length === 1 ? 'member' : 'members'}`}
+                  : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
+                      n: visibleMembers.length,
+                    })}
               </Text>
             </View>
             {/*
@@ -285,13 +297,13 @@ export default function MembersScreen() {
             {isMobile && <NotificationBell />}
             <TouchableOpacity
               testID="members-invite-btn"
-              accessibilityLabel="Invite member"
+              accessibilityLabel={t('owner.members.invite')}
               style={[styles.inviteBtn, isMobile && styles.inviteBtnMobile]}
               onPress={() => router.push('/invites?new=1')}
               activeOpacity={0.7}>
               <Icon name="add" size={18} tone={Accent.on} />
               {!isMobile && (
-                <Text size="body" weight="semibold" tone={Accent.on}>Invite member</Text>
+                <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.members.invite')}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -300,7 +312,7 @@ export default function MembersScreen() {
             <TextInput
               testID="members-search-input"
               style={styles.searchInput}
-              placeholder="Search by name or email"
+              placeholder={t('owner.members.searchPlaceholder')}
               placeholderTextColor={Ink.faint}
               value={search}
               onChangeText={setSearch}
@@ -317,7 +329,7 @@ export default function MembersScreen() {
             <View style={styles.errorContainer}>
               <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
               <TouchableOpacity style={styles.retryBtn} onPress={fetchMembers}>
-                <Text size="body" tone="strong">Retry</Text>
+                <Text size="body" tone="strong">{t('common.retry')}</Text>
               </TouchableOpacity>
             </View>
           ) : visibleMembers.length === 0 ? (

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/cleanink';
 import { Accent, Ground, Line, Space } from '@/constants/design';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -11,14 +12,15 @@ import { GymMenu } from '@/components/GymMenu';
 // the other on mobile — so a single namespace lets a caller (a test, or anything
 // else) address "the Schedule tab" without knowing which bar is on screen.
 const NAV_ITEMS = [
-  { label: 'Schedule', path: '/(tabs)/schedule', testID: 'tab-schedule' },
-  { label: 'My Bookings', path: '/(tabs)/my-bookings', testID: 'tab-my-bookings' },
-  { label: 'Training History', path: '/(tabs)/training-history', testID: 'tab-training-history' },
-  { label: 'Records', path: '/(tabs)/records', testID: 'tab-records' },
-  { label: 'Profile', path: '/(tabs)/profile', testID: 'tab-profile' },
+  { labelKey: 'nav.schedule', path: '/(tabs)/schedule', testID: 'tab-schedule' },
+  { labelKey: 'nav.myBookings', path: '/(tabs)/my-bookings', testID: 'tab-my-bookings' },
+  { labelKey: 'nav.trainingHistory', path: '/(tabs)/training-history', testID: 'tab-training-history' },
+  { labelKey: 'nav.records', path: '/(tabs)/records', testID: 'tab-records' },
+  { labelKey: 'nav.profile', path: '/(tabs)/profile', testID: 'tab-profile' },
 ];
 
 export function DesktopTopNav() {
+  const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -49,7 +51,7 @@ export function DesktopTopNav() {
                 weight={active ? 'semibold' : 'medium'}
                 tone={active ? Accent.base : 'muted'}
               >
-                {item.label}
+                {t(item.labelKey)}
               </Text>
             </Pressable>
           );

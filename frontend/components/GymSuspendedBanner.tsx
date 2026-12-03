@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text, Icon } from '@/components/cleanink';
 import { Line, Space, Status } from '@/constants/design';
+import { useTranslation } from 'react-i18next';
 import { useUserGyms } from '@/hooks/useUserGyms';
 
 /**
@@ -14,6 +15,7 @@ import { useUserGyms } from '@/hooks/useUserGyms';
  * until the list arrives.
  */
 export function GymSuspendedBanner() {
+  const { t } = useTranslation();
   const { gyms, currentGymId } = useUserGyms();
   const status = gyms.find((gym) => gym.gymId === currentGymId)?.status;
 
@@ -23,7 +25,7 @@ export function GymSuspendedBanner() {
     <View style={styles.bar} accessibilityRole="alert" testID="gym-suspended-banner">
       <Icon name="info" size={16} tone={Status.danger} />
       <Text size="meta" tone={Status.danger} style={styles.text}>
-        This gym is suspended. You can view everything, but nothing can be changed.
+        {t('nav.gymSuspended')}
       </Text>
     </View>
   );

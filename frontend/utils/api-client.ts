@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+
 export interface ApiClientOptions {
   token?: string | null;
   baseUrl?: string;
@@ -101,28 +103,20 @@ export function createApiClient(options: ApiClientOptions) {
  * (they know which action failed) branch on `status` and write their own copy;
  * see the 409 branch in app/gym-setup.tsx.
  */
-const MESSAGE_BY_STATUS: Record<number, string> = {
-  [NETWORK_ERROR_STATUS]:
-    'Could not reach the server. Check your connection and try again.',
-  400: 'Something in that request was not valid. Please check your details and try again.',
-  401: 'Your session has expired. Please log in again.',
-  403: 'You do not have permission to do that.',
-  404: 'We could not find what you were looking for.',
-  409: 'That conflicts with something that already exists. Please refresh and try again.',
-  422: 'Something in that request was not valid. Please check your details and try again.',
-  429: 'Too many attempts. Please wait a moment and try again.',
+const ERROR_KEY_BY_STATUS: Record<number, string> = {
+  [NETWORK_ERROR_STATUS]: 'errors.network',
+  400: 'errors.badRequest',
+  401: 'errors.unauthorized',
+  403: 'errors.forbidden',
+  404: 'errors.notFound',
+  409: 'errors.conflict',
+  422: 'errors.badRequest',
+  429: 'errors.tooManyRequests',
 };
 
-const SERVER_ERROR_MESSAGE =
-  'Something went wrong on our end. Please try again in a moment.';
-
-const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
-
 function userMessageForStatus(status: number): string {
-  const mapped = MESSAGE_BY_STATUS[status];
-  if (mapped) return mapped;
-  if (status >= 500) return SERVER_ERROR_MESSAGE;
-  return GENERIC_ERROR_MESSAGE;
+  const key = ERROR_KEY_BY_STATUS[status] ?? (status >= 500 ? 'errors.server' : 'errors.generic');
+  return i18n.t(key);
 }
 
 /**

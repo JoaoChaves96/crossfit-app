@@ -1,28 +1,26 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils/format-date';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
 import { Ink } from '@/constants/design';
 import { components } from '@/types/api.gen';
 import { styles } from './class-management.styles';
-import { STATE_NEXT_MAP, STATE_LABEL, STATE_CHIP_TONE, ClassState } from './classStates';
+import { STATE_NEXT_MAP, stateLabel, STATE_CHIP_TONE, ClassState } from './classStates';
+import { formatTimeOfDay } from '@/utils/datetime';
 
 type ClassDetail = components['schemas']['ClassScheduleItemDto'];
 
 function formatDateSubtitle(scheduledDate: string, scheduledTime: string): string {
   const [year, month, day] = scheduledDate.split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  const dateStr = date.toLocaleDateString('en-US', {
+  const dateStr = formatDate(date, {
     weekday: 'long',
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  });
-  const [hourStr, minuteStr] = scheduledTime.split(':');
-  const hour = parseInt(hourStr, 10);
-  const minute = parseInt(minuteStr, 10);
-  const period = hour >= 12 ? 'PM' : 'AM';
-  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-  return `${dateStr} · ${displayHour}:${String(minute).padStart(2, '0')} ${period}`;
+  }, 'en-US');
+  return `${dateStr} · ${formatTimeOfDay(scheduledTime)}`;
 }
 
 // ─── State Badge (lifecycle chip + transition affordance) ───────────────────────
@@ -40,6 +38,7 @@ interface StateBadgeProps {
  * (DECISIONS.md → "Owners May Transition Any Class").
  */
 export function StateBadge({ state, isTransitioning, onPress }: StateBadgeProps) {
+  useTranslation(); // re-render on language change: the chip label is resolved via stateLabel()
   const nextState = STATE_NEXT_MAP[state];
   const isTerminal = nextState === null;
 
@@ -54,7 +53,7 @@ export function StateBadge({ state, isTransitioning, onPress }: StateBadgeProps)
         <ActivityIndicator size="small" color={Ink.muted} />
       ) : (
         <>
-          <StatusChip tone={STATE_CHIP_TONE[state]} label={STATE_LABEL[state]} />
+          <StatusChip tone={STATE_CHIP_TONE[state]} label={stateLabel(state)} />
           {!isTerminal && <Icon name="chevronDown" size={16} tone="faint" />}
         </>
       )}
@@ -69,15 +68,16 @@ interface InfoCardProps {
 }
 
 function InfoCard({ classDetail }: InfoCardProps) {
+  const { t } = useTranslation();
   const items: { label: string; value: string }[] = [
-    { label: 'CLASS TYPE', value: classDetail.classTypeName },
-    { label: 'COACH', value: classDetail.coachName || '—' },
-    { label: 'DURATION', value: `${classDetail.duration} min` },
+    { label: t('classes.label.classType').toUpperCase(), value: classDetail.classTypeName },
+    { label: t('classes.label.coach').toUpperCase(), value: classDetail.coachName || '—' },
+    { label: t('classes.label.duration').toUpperCase(), value: t('classes.durationMin', { n: classDetail.duration }) },
     {
-      label: 'CAPACITY',
+      label: t('classes.label.capacity').toUpperCase(),
       value: `${classDetail.bookedCount} / ${classDetail.capacity}`,
     },
-    { label: 'SPACE', value: classDetail.spaceName || '—' },
+    { label: t('classes.label.space').toUpperCase(), value: classDetail.spaceName || '—' },
   ];
 
   return (
@@ -101,6 +101,7 @@ interface ClassTitleRowProps {
 }
 
 export function ClassTitleRow({ classDetail, isTransitioning, onTransition }: ClassTitleRowProps) {
+  useTranslation(); // re-render on language change: the subtitle is formatted outside React
   return (
     <View style={styles.headerRow}>
       <View style={styles.headerLeft}>
@@ -121,12 +122,13 @@ export function ClassTitleRow({ classDetail, isTransitioning, onTransition }: Cl
 // ─── Mobile Info Card (compact 2-col) ───────────────────────────────────────────
 
 export function MobileClassInfoCard({ classDetail }: { classDetail: ClassDetail }) {
+  const { t } = useTranslation();
   const items: { label: string; value: string }[] = [
-    { label: 'CLASS TYPE', value: classDetail.classTypeName },
-    { label: 'DURATION', value: `${classDetail.duration} min` },
-    { label: 'COACH', value: classDetail.coachName || '—' },
-    { label: 'CAPACITY', value: `${classDetail.bookedCount} / ${classDetail.capacity}` },
-    { label: 'SPACE', value: classDetail.spaceName || '—' },
+    { label: t('classes.label.classType').toUpperCase(), value: classDetail.classTypeName },
+    { label: t('classes.label.duration').toUpperCase(), value: t('classes.durationMin', { n: classDetail.duration }) },
+    { label: t('classes.label.coach').toUpperCase(), value: classDetail.coachName || '—' },
+    { label: t('classes.label.capacity').toUpperCase(), value: `${classDetail.bookedCount} / ${classDetail.capacity}` },
+    { label: t('classes.label.space').toUpperCase(), value: classDetail.spaceName || '—' },
   ];
   return (
     <View style={styles.mobileInfoGrid}>
@@ -150,14 +152,15 @@ interface ClassActionsProps {
 }
 
 export function ClassActions({ onMarkAttendance, onEditClass, isMobile }: ClassActionsProps) {
+  const { t } = useTranslation();
   const btnWrap = [styles.actionBtnWrap, isMobile && styles.actionBtnWrapMobile];
   return (
     <View style={[styles.actionRow, isMobile && styles.actionRowMobile]}>
       <View style={btnWrap}>
-        <Button testID="mark-attendance-btn" label="Mark Attendance" variant="primary" onPress={onMarkAttendance} />
+        <Button testID="mark-attendance-btn" label={t('classes.markAttendance')} variant="primary" onPress={onMarkAttendance} />
       </View>
       <View style={btnWrap}>
-        <Button testID="edit-class-btn" label="Edit" variant="quiet" onPress={onEditClass} />
+        <Button testID="edit-class-btn" label={t('classes.editBtn')} variant="quiet" onPress={onEditClass} />
       </View>
     </View>
   );

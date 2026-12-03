@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { SafeScreen } from '@/components/SafeScreen';
 import { Text, Icon, type IconName } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
@@ -15,7 +16,9 @@ import { styles } from './OwnerSidebar.styles';
 // `icon` keys the Clean Ink glyph drawn beside each label.
 
 export interface OwnerNavItem {
+  /** English default; the rendered text is `t(labelKey)`. */
   label: string;
+  labelKey: string;
   key: string;
   enabled: boolean;
   route?: string;
@@ -23,16 +26,16 @@ export interface OwnerNavItem {
 }
 
 export const OWNER_NAV_ITEMS: OwnerNavItem[] = [
-  { label: 'Dashboard', key: 'dashboard', enabled: false, icon: 'dashboard' },
-  { label: 'Schedule', key: 'schedule', enabled: true, route: '/schedule-dashboard', icon: 'schedule' },
-  { label: 'Classes', key: 'classes', enabled: false, icon: 'classes' },
-  { label: 'Members', key: 'members', enabled: true, route: '/members', icon: 'members' },
-  { label: 'Coaches', key: 'coaches', enabled: true, route: '/coaches', icon: 'coach' },
-  { label: 'Plans', key: 'plans', enabled: false, icon: 'plans' },
-  { label: 'Invites', key: 'invites', enabled: true, route: '/invites', icon: 'invites' },
-  { label: 'Announcements', key: 'announcements', enabled: true, route: '/announcements', icon: 'mail' },
-  { label: 'Settings', key: 'settings', enabled: true, route: '/gym-settings', icon: 'settings' },
-  { label: 'Profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
+  { label: 'Dashboard', labelKey: 'nav.dashboard', key: 'dashboard', enabled: false, icon: 'dashboard' },
+  { label: 'Schedule', labelKey: 'nav.schedule', key: 'schedule', enabled: true, route: '/schedule-dashboard', icon: 'schedule' },
+  { label: 'Classes', labelKey: 'nav.classes', key: 'classes', enabled: false, icon: 'classes' },
+  { label: 'Members', labelKey: 'nav.members', key: 'members', enabled: true, route: '/members', icon: 'members' },
+  { label: 'Coaches', labelKey: 'nav.coaches', key: 'coaches', enabled: true, route: '/coaches', icon: 'coach' },
+  { label: 'Plans', labelKey: 'nav.plans', key: 'plans', enabled: false, icon: 'plans' },
+  { label: 'Invites', labelKey: 'nav.invites', key: 'invites', enabled: true, route: '/invites', icon: 'invites' },
+  { label: 'Announcements', labelKey: 'nav.announcements', key: 'announcements', enabled: true, route: '/announcements', icon: 'mail' },
+  { label: 'Settings', labelKey: 'nav.settings', key: 'settings', enabled: true, route: '/gym-settings', icon: 'settings' },
+  { label: 'Profile', labelKey: 'nav.profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
 ];
 
 interface OwnerSidebarProps {
@@ -47,6 +50,7 @@ interface OwnerSidebarProps {
 }
 
 export function OwnerSidebar({ activeItem, onNavigate }: OwnerSidebarProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { logout } = useAuth();
 
@@ -91,7 +95,7 @@ export function OwnerSidebar({ activeItem, onNavigate }: OwnerSidebarProps) {
               disabled={isDisabled}>
               <Icon name={item.icon} size={18} tone={tone} />
               <Text weight={isActive ? 'semibold' : 'medium'} tone={tone}>
-                {item.label}
+                {t(item.labelKey)}
               </Text>
             </Pressable>
           );
@@ -106,7 +110,7 @@ export function OwnerSidebar({ activeItem, onNavigate }: OwnerSidebarProps) {
           style={styles.logoutItem}
           onPress={handleLogout}>
           <Icon name="logout" size={18} tone={Status.danger} />
-          <Text weight="medium" tone={Status.danger}>Log Out</Text>
+          <Text weight="medium" tone={Status.danger}>{t('common.logOut')}</Text>
         </Pressable>
       </View>
     </SafeScreen>

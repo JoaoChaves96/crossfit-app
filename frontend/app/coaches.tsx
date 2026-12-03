@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import {
   ActivityIndicator,
   Clipboard,
@@ -42,11 +45,11 @@ function confirmDeactivate(displayName: string, onConfirm: () => void) {
   // no dialog, no request, no error. Reactivate calls through directly with no
   // confirm, so an owner could enable a coach but never disable one.
   showConfirm(
-    'Deactivate Coach',
-    `Are you sure you want to deactivate ${displayName}? They will no longer be assigned to new classes.`,
+    i18n.t('owner.coaches.deactivateTitle'),
+    i18n.t('owner.coaches.deactivateMessage', { name: displayName }),
     [
-      { text: 'Cancel', style: 'cancel', onPress: () => {} },
-      { text: 'Deactivate', style: 'destructive', onPress: onConfirm },
+      { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
+      { text: i18n.t('owner.coaches.deactivate'), style: 'destructive', onPress: onConfirm },
     ],
   );
 }
@@ -55,10 +58,11 @@ function confirmDeactivate(displayName: string, onConfirm: () => void) {
 // Active coaches read as an "open"/available state; inactive is a quiet neutral.
 
 function StatusBadge({ status }: { status: 'active' | 'inactive' }) {
+  const { t } = useTranslation();
   return status === 'active' ? (
-    <StatusChip tone="open" label="Active" />
+    <StatusChip tone="open" label={t('owner.common.active')} />
   ) : (
-    <StatusChip tone="neutral" label="Inactive" />
+    <StatusChip tone="neutral" label={t('owner.common.inactive')} />
   );
 }
 
@@ -97,6 +101,7 @@ interface CoachRowProps {
 }
 
 function CoachRow({ coach, isSelected, onSelect }: CoachRowProps) {
+  const { t } = useTranslation();
   const displayName = coach.name || coach.email;
   const classesLabel =
     coach.classesAssigned.length > 0 ? coach.classesAssigned.join(', ') : null;
@@ -131,7 +136,7 @@ function CoachRow({ coach, isSelected, onSelect }: CoachRowProps) {
           style={styles.viewBtn}
           onPress={() => onSelect(coach.userId)}
           activeOpacity={0.7}>
-          <Text size="body" weight="medium" tone="muted">View</Text>
+          <Text size="body" weight="medium" tone="muted">{t('owner.common.view')}</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -159,6 +164,7 @@ function PendingInviteRow({
   copiedToken,
   isRevoking,
 }: PendingInviteRowProps) {
+  const { t } = useTranslation();
   return (
     <View testID={`pending-invite-row-${invite.inviteToken}`} style={styles.pendingRow}>
       <View style={styles.colName}>
@@ -170,11 +176,11 @@ function PendingInviteRow({
         </Text>
       </View>
       <View style={styles.colStatus}>
-        <StatusChip tone="neutral" label="Pending" />
+        <StatusChip tone="neutral" label={t('owner.invites.status.pending')} />
       </View>
       <View style={styles.colClasses}>
         <Text size="meta" tone="muted" numberOfLines={1}>
-          {`Expires ${new Date(invite.expiresAt).toLocaleDateString()}`}
+          {t('owner.coaches.expires', { date: formatDate(invite.expiresAt, {}) })}
         </Text>
       </View>
       <View style={styles.colActions}>
@@ -183,7 +189,7 @@ function PendingInviteRow({
           onPress={() => onCopy(invite)}
           activeOpacity={0.7}>
           <Text size="meta" weight="medium" tone="muted">
-            {copiedToken === invite.inviteToken ? 'Copied!' : 'Copy link'}
+            {copiedToken === invite.inviteToken ? t('owner.invites.copied') : t('owner.coaches.copyLink')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -193,7 +199,7 @@ function PendingInviteRow({
           activeOpacity={0.7}
           style={styles.pendingRevokeBtn}>
           <Text size="meta" weight="medium" tone={Status.danger}>
-            Revoke
+            {t('owner.invites.revoke')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -212,6 +218,7 @@ function PendingInviteCard({
   copiedToken,
   isRevoking,
 }: PendingInviteRowProps) {
+  const { t } = useTranslation();
   return (
     <View testID={`pending-invite-row-${invite.inviteToken}`} style={styles.pendingCard}>
       <View style={styles.pendingCardTop}>
@@ -221,16 +228,16 @@ function PendingInviteCard({
         <View style={styles.pendingCardInfo}>
           <Text size="body" weight="semibold" numberOfLines={1}>{invite.inviteeEmail}</Text>
           <Text size="meta" tone="muted" numberOfLines={1}>
-            {`Expires ${new Date(invite.expiresAt).toLocaleDateString()}`}
+            {t('owner.coaches.expires', { date: formatDate(invite.expiresAt, {}) })}
           </Text>
         </View>
-        <StatusChip tone="neutral" label="Pending" />
+        <StatusChip tone="neutral" label={t('owner.invites.status.pending')} />
       </View>
       <View style={styles.pendingCardActions}>
         <View style={styles.pendingCardActionBtn}>
           <Button
             testID={`copy-invite-link-${invite.inviteToken}`}
-            label={copiedToken === invite.inviteToken ? 'Copied!' : 'Copy link'}
+            label={copiedToken === invite.inviteToken ? t('owner.invites.copied') : t('owner.coaches.copyLink')}
             variant="quiet"
             onPress={() => onCopy(invite)}
           />
@@ -238,7 +245,7 @@ function PendingInviteCard({
         <View style={styles.pendingCardActionBtn}>
           <Button
             testID={`revoke-invite-${invite.inviteToken}`}
-            label="Revoke"
+            label={t('owner.invites.revoke')}
             variant="danger"
             onPress={() => onRevoke(invite)}
             disabled={isRevoking}
@@ -258,10 +265,11 @@ interface CoachDetailPanelProps {
 }
 
 function CoachDetailPanel({ coach, onChangeStatus, isChangingStatus }: CoachDetailPanelProps) {
+  const { t } = useTranslation();
   if (coach === null) {
     return (
       <View style={styles.detailPanel}>
-        <Text size="meta" tone="faint">Select a coach to view details</Text>
+        <Text size="meta" tone="faint">{t('owner.coaches.selectCoach')}</Text>
       </View>
     );
   }
@@ -277,26 +285,26 @@ function CoachDetailPanel({ coach, onChangeStatus, isChangingStatus }: CoachDeta
 
   return (
     <View style={styles.detailPanel}>
-      <Text size="title" weight="semibold">Coach Details</Text>
+      <Text size="title" weight="semibold">{t('owner.coaches.detailsTitle')}</Text>
 
       <View style={styles.detailField}>
-        <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
         <Text size="body" weight="medium">{displayName}</Text>
       </View>
 
       <View style={styles.detailField}>
-        <Text size="label" weight="semibold" tone="faint" upper>Email</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('common.email')}</Text>
         <Text size="body" tone="muted">{coach.email}</Text>
       </View>
 
       <View style={styles.detailField}>
-        <Text size="label" weight="semibold" tone="faint" upper>Classes Assigned</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('owner.coaches.classesAssigned')}</Text>
         {coach.classesAssigned.length > 0 ? (
           coach.classesAssigned.map((className) => (
             <Text key={className} size="body">{className}</Text>
           ))
         ) : (
-          <Text size="meta" tone="faint">No classes assigned</Text>
+          <Text size="meta" tone="faint">{t('owner.coaches.noClassesAssigned')}</Text>
         )}
       </View>
 
@@ -304,14 +312,14 @@ function CoachDetailPanel({ coach, onChangeStatus, isChangingStatus }: CoachDeta
         <View style={styles.detailBtnWrap}>
           {isActive ? (
             <ActionButton
-              label="Disable"
+              label={t('owner.coaches.disable')}
               onPress={handleDisable}
               variant="deactivate"
               disabled={isChangingStatus}
             />
           ) : (
             <ActionButton
-              label="Enable"
+              label={t('owner.coaches.enable')}
               onPress={() => onChangeStatus(coach.userId, 'active')}
               variant="reactivate"
               disabled={isChangingStatus}
@@ -334,25 +342,26 @@ interface InviteModalProps {
 }
 
 function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalProps) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<InviteCoachResponse | null>(null);
-  const [copyLabel, setCopyLabel] = useState('Copy');
+  const [copied, setCopied] = useState(false);
 
   function handleClose() {
     setEmail('');
     setError(null);
     setIsSubmitting(false);
     setCreated(null);
-    setCopyLabel('Copy');
+    setCopied(false);
     onClose();
   }
 
   async function handleSubmit() {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setError('Email is required.');
+      setError(t('owner.coaches.emailRequired'));
       return;
     }
 
@@ -371,7 +380,7 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
       // modal, but keep the modal open so the owner can copy the link.
       onSuccess();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to invite coach.';
+      const msg = err instanceof Error ? err.message : t('owner.coaches.failedInvite');
       setError(msg);
     } finally {
       setIsSubmitting(false);
@@ -380,8 +389,8 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
 
   function handleCopyCreatedLink(invite: InviteCoachResponse) {
     Clipboard.setString(invite.inviteLink);
-    setCopyLabel('Copied!');
-    setTimeout(() => setCopyLabel('Copy'), 2000);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -392,18 +401,18 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
       onRequestClose={handleClose}>
       <View style={styles.overlay}>
         <View style={styles.modalCard}>
-          <Text size="lead" weight="bold">Invite Coach</Text>
+          <Text size="lead" weight="bold">{t('owner.coaches.inviteTitle')}</Text>
           <Text size="meta" tone="muted" style={styles.modalSubtitle}>
-            Enter the email address of the coach you want to invite.
+            {t('owner.coaches.inviteSubtitle')}
           </Text>
 
           <View style={styles.fieldGroup}>
-            <Text size="label" weight="semibold" tone="faint" upper>Email address</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('owner.invites.emailAddress')}</Text>
             <View style={styles.inputWrap}>
               <TextInput
                 testID="invite-coach-email-input"
                 style={styles.input}
-                placeholder="coach@example.com"
+                placeholder={t('owner.coaches.emailPlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={email}
                 onChangeText={(text) => {
@@ -432,11 +441,11 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
               */}
               {created.delivery === 'sent' ? (
                 <Text size="meta" tone="muted">
-                  {`Invite emailed to ${created.inviteeEmail}.`}
+                  {t('owner.invites.emailed', { email: created.inviteeEmail })}
                 </Text>
               ) : (
                 <Text size="meta" weight="semibold" tone="strong">
-                  We couldn&apos;t email this invite. It&apos;s still valid — send them the link yourself.
+                  {t('owner.invites.deliveryFailed')}
                 </Text>
               )}
               <View style={styles.linkRow}>
@@ -444,7 +453,7 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
                   {created.inviteLink}
                 </Text>
                 <TouchableOpacity onPress={() => handleCopyCreatedLink(created)} activeOpacity={0.7}>
-                  <Text size="meta" weight="semibold">{copyLabel}</Text>
+                  <Text size="meta" weight="semibold">{copied ? t('owner.invites.copied') : t('owner.invites.copy')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -454,7 +463,7 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
             <View style={styles.modalActionBtn}>
               <Button
                 testID="modal-cancel-btn"
-                label="Cancel"
+                label={t('common.cancel')}
                 variant="quiet"
                 onPress={handleClose}
                 disabled={isSubmitting}
@@ -463,7 +472,7 @@ function InviteModal({ visible, onClose, onSuccess, gymId, token }: InviteModalP
             <View style={styles.modalActionBtn}>
               <Button
                 testID="modal-confirm-btn"
-                label={created !== null ? 'Done' : 'Send Invite'}
+                label={created !== null ? t('owner.common.done') : t('owner.invites.send')}
                 variant="primary"
                 onPress={created !== null ? handleClose : handleSubmit}
                 loading={isSubmitting}
@@ -485,6 +494,7 @@ interface CoachCardProps {
 }
 
 function CoachCard({ coach, onChangeStatus, isChangingStatus }: CoachCardProps) {
+  const { t } = useTranslation();
   const isActive = coach.status === 'active';
   const displayName = coach.name || coach.email;
   const classesLabel = coach.classesAssigned.join(', ');
@@ -504,23 +514,23 @@ function CoachCard({ coach, onChangeStatus, isChangingStatus }: CoachCardProps) 
         <StatusBadge status={coach.status} />
       </View>
       <View style={styles.coachCardClasses}>
-        <Text size="label" weight="semibold" tone="faint" upper>Classes Assigned</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('owner.coaches.classesAssigned')}</Text>
         <Text size="body">
-          {classesLabel !== '' ? classesLabel : 'No classes assigned'}
+          {classesLabel !== '' ? classesLabel : t('owner.coaches.noClassesAssigned')}
         </Text>
       </View>
       <View style={styles.coachCardActions}>
         <View style={styles.coachCardActionBtn}>
           {isActive ? (
             <ActionButton
-              label="Deactivate"
+              label={t('owner.coaches.deactivate')}
               onPress={handleDeactivate}
               variant="deactivate"
               disabled={isChangingStatus}
             />
           ) : (
             <ActionButton
-              label="Reactivate"
+              label={t('owner.coaches.reactivate')}
               onPress={() => onChangeStatus(coach.userId, 'active')}
               variant="reactivate"
               disabled={isChangingStatus}
@@ -536,6 +546,7 @@ function CoachCard({ coach, onChangeStatus, isChangingStatus }: CoachCardProps) 
 
 export default function CoachesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -567,7 +578,7 @@ export default function CoachesScreen() {
       );
       setCoaches(data.coaches ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load coaches.';
+      const msg = err instanceof Error ? err.message : i18n.t('owner.coaches.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -607,8 +618,8 @@ export default function CoachesScreen() {
       );
       await fetchCoaches();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to update coach status.';
-      showError('Error', msg);
+      const msg = err instanceof Error ? err.message : i18n.t('owner.coaches.failedStatus');
+      showError(i18n.t('owner.common.error'), msg);
     } finally {
       setChangingStatusId(null);
     }
@@ -635,8 +646,8 @@ export default function CoachesScreen() {
       await client.delete(`/api/gyms/${currentGymId}/invites/${invite.inviteToken}`);
       await fetchPendingInvites();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to revoke invite.';
-      showError('Error', msg);
+      const msg = err instanceof Error ? err.message : i18n.t('owner.coaches.failedRevoke');
+      showError(i18n.t('owner.common.error'), msg);
     } finally {
       setRevokingToken(null);
     }
@@ -672,10 +683,10 @@ export default function CoachesScreen() {
               </TouchableOpacity>
             )}
             <View style={styles.headerTitleWrap}>
-              <Text size="screen" weight="bold">Coaches</Text>
+              <Text size="screen" weight="bold">{t('nav.coaches')}</Text>
               {!isMobile && (
                 <Text size="meta" tone="muted">
-                  {'Manage your gym\'s coaching staff'}
+                  {t('owner.coaches.subtitle')}
                 </Text>
               )}
             </View>
@@ -696,7 +707,7 @@ export default function CoachesScreen() {
               style={styles.createBtn}
               onPress={() => setModalVisible(true)}>
               <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on}>Invite Coach</Text>
+              <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.coaches.inviteTitle')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -710,7 +721,7 @@ export default function CoachesScreen() {
           <View style={styles.centered}>
             <Text size="body" tone={Ink.strong} style={styles.errorText}>{error}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={fetchCoaches}>
-              <Text size="body" weight="medium">Retry</Text>
+              <Text size="body" weight="medium">{t('common.retry')}</Text>
             </TouchableOpacity>
           </View>
         ) : coaches.length === 0 && pendingInvites.length === 0 ? (
@@ -718,12 +729,12 @@ export default function CoachesScreen() {
             <View style={styles.emptyIconCircle}>
               <Icon name="coach" size={28} tone="faint" />
             </View>
-            <Text size="title" weight="semibold">No coaches yet</Text>
+            <Text size="title" weight="semibold">{t('owner.coaches.emptyTitle')}</Text>
             <Text size="meta" tone="muted">
-              Invite your first coach to get started
+              {t('owner.coaches.emptyDesc')}
             </Text>
             <View style={styles.emptyBtnWrap}>
-              <Button label="Invite Coach" variant="primary" onPress={() => setModalVisible(true)} />
+              <Button label={t('owner.coaches.inviteTitle')} variant="primary" onPress={() => setModalVisible(true)} />
             </View>
           </View>
         ) : isMobile ? (
@@ -754,18 +765,18 @@ export default function CoachesScreen() {
               {/* Table header */}
               <View style={styles.tableHeader}>
                 <View style={styles.colName}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
                 </View>
                 <View style={styles.colEmail}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Email</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('common.email')}</Text>
                 </View>
                 <View style={styles.colStatus}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.status')}</Text>
                 </View>
                 <View style={styles.colClasses}>
-                  <Text size="label" weight="semibold" tone="faint" upper>Classes Assigned</Text>
+                  <Text size="label" weight="semibold" tone="faint" upper>{t('owner.coaches.classesAssigned')}</Text>
                 </View>
-                <Text size="label" weight="semibold" tone="faint" upper style={styles.colActionsHeader}>Actions</Text>
+                <Text size="label" weight="semibold" tone="faint" upper style={styles.colActionsHeader}>{t('owner.common.actions')}</Text>
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>

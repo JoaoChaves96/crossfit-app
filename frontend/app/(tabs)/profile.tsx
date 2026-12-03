@@ -7,6 +7,7 @@
  * logic are preserved exactly — only the visual world changes.
  */
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
 import {
   ActivityIndicator,
   ScrollView,
@@ -24,7 +25,10 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useSafeAreaTop } from '@/components/SafeScreen';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
-import { Text, Icon, Button, Avatar } from '@/components/cleanink';
+import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/hooks/useLocale';
+import { LOCALE_LABELS, type Locale } from '@/i18n/locales';
+import { Text, Icon, Button, Avatar, SelectField } from '@/components/cleanink';
 import { ChangePasswordSection } from '@/components/ChangePasswordSection';
 import { pickAndUploadAvatar, removeAvatar } from '@/utils/avatar-upload';
 import { styles, desktopStyles } from '@/screen-styles/profile.styles';
@@ -41,14 +45,14 @@ interface NotificationPreferences {
 
 function formatMemberSince(dateString: string): string {
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return formatDate(date, { month: 'long', year: 'numeric' }, 'en-US');
 }
 
-const NOTIFICATION_ITEMS: { key: keyof NotificationPreferences; label: string; subtitle: string }[] = [
-  { key: 'booking_confirmations', label: 'Booking Confirmations', subtitle: 'When you book or cancel a class' },
-  { key: 'waitlist_updates', label: 'Waitlist Updates', subtitle: "When you're promoted from the waitlist" },
-  { key: 'class_changes', label: 'Class Changes', subtitle: 'When a class you booked is modified' },
-  { key: 'class_reminders', label: 'Class Reminders', subtitle: '30 minutes before your class starts' },
+const NOTIFICATION_ITEMS: { key: keyof NotificationPreferences; labelKey: string; subtitleKey: string }[] = [
+  { key: 'booking_confirmations', labelKey: 'profile.notifBookingConfirmations', subtitleKey: 'profile.notifBookingConfirmationsSub' },
+  { key: 'waitlist_updates', labelKey: 'profile.notifWaitlistUpdates', subtitleKey: 'profile.notifWaitlistUpdatesSub' },
+  { key: 'class_changes', labelKey: 'profile.notifClassChanges', subtitleKey: 'profile.notifClassChangesSub' },
+  { key: 'class_reminders', labelKey: 'profile.notifClassReminders', subtitleKey: 'profile.notifClassRemindersSub' },
 ];
 
 type ScreenState =
@@ -60,6 +64,7 @@ type ScreenState =
 // The Button primitive is label-only; this action pairs a drawn logout glyph
 // with its label, so it composes the danger visual from tokens directly.
 function LogoutButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity
       testID="profile-logout-btn"
@@ -68,13 +73,15 @@ function LogoutButton({ onPress }: { onPress: () => void }) {
       activeOpacity={0.8}
     >
       <Icon name="logout" size={18} tone={Status.danger} />
-      <Text size="body" weight="semibold" tone={Status.danger}>Log Out</Text>
+      <Text size="body" weight="semibold" tone={Status.danger}>{t('common.logOut')}</Text>
     </TouchableOpacity>
   );
 }
 
 export default function ProfileScreen() {
   const { token, logout } = useAuth();
+  const { t } = useTranslation();
+  const { locale, setLocale } = useLocale();
   const router = useRouter();
   const { isDesktop } = useResponsiveLayout();
   const safeTop = useSafeAreaTop();
@@ -105,9 +112,9 @@ export default function ProfileScreen() {
         setNotificationPrefs(profile.notificationPreferences as unknown as NotificationPreferences);
       }
     } catch {
-      setScreenState({ status: 'error', message: 'Failed to load profile. Please try again.' });
+      setScreenState({ status: 'error', message: t('profile.failedLoad') });
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     fetchProfile();
@@ -141,7 +148,7 @@ export default function ProfileScreen() {
       setEditedName(updated.name);
       setIsEditing(false);
     } catch {
-      setSaveError('Failed to save changes. Please try again.');
+      setSaveError(t('profile.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -155,7 +162,7 @@ export default function ProfileScreen() {
       const updated = await action(createApiClient({ token }));
       if (updated) setScreenState({ status: 'success', profile: updated });
     } catch {
-      setPhotoError('Could not update your photo. Please try again.');
+      setPhotoError(t('profile.photoFailed'));
     } finally {
       setPhotoBusy(false);
     }
@@ -186,7 +193,7 @@ export default function ProfileScreen() {
             {screenState.message}
           </Text>
           <View style={styles.retryButton}>
-            <Button variant="quiet" label="Retry" onPress={fetchProfile} />
+            <Button variant="quiet" label={t('common.retry')} onPress={fetchProfile} />
           </View>
         </View>
       </View>
@@ -202,7 +209,7 @@ export default function ProfileScreen() {
       <View style={styles.avatarSection}>
         <TouchableOpacity
           testID="profile-avatar-btn"
-          accessibilityLabel="Change profile photo"
+          accessibilityLabel={t('profile.changePhotoA11y')}
           onPress={() => changePhoto(pickAndUploadAvatar)}
           disabled={photoBusy}
           activeOpacity={0.7}>
@@ -215,7 +222,7 @@ export default function ProfileScreen() {
             disabled={photoBusy}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text size="meta" weight="semibold" tone={photoBusy ? Ink.faint : Ink.strong}>
-              {photoBusy ? 'Uploading…' : profile.avatarUrl ? 'Change photo' : 'Add photo'}
+              {photoBusy ? t('profile.uploading') : profile.avatarUrl ? t('profile.changePhoto') : t('profile.addPhoto')}
             </Text>
           </TouchableOpacity>
           {profile.avatarUrl && !photoBusy && (
@@ -225,7 +232,7 @@ export default function ProfileScreen() {
                 testID="profile-remove-photo-btn"
                 onPress={() => changePhoto(removeAvatar)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Text size="meta" weight="semibold" tone={Ink.muted}>Remove</Text>
+                <Text size="meta" weight="semibold" tone={Ink.muted}>{t('common.remove')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -246,7 +253,7 @@ export default function ProfileScreen() {
         <Text size="body" tone={Ink.muted}>{profile.email}</Text>
         <View style={styles.memberSinceRow}>
           <Text size="meta" tone={Ink.faint}>
-            Member since {formatMemberSince(profile.createdAt)}
+            {t('profile.memberSince', { date: formatMemberSince(profile.createdAt) })}
           </Text>
         </View>
       </View>
@@ -259,7 +266,7 @@ export default function ProfileScreen() {
       {/* Info card */}
       <View style={styles.infoCard}>
         <View style={styles.fieldRow}>
-          <Text size="label" weight="semibold" tone={Ink.faint} upper>NAME</Text>
+          <Text size="label" weight="semibold" tone={Ink.faint} upper>{t('profile.nameLabel')}</Text>
           <View style={[styles.fieldInputWrap, isEditing && styles.fieldInputWrapActive]}>
             {isEditing ? (
               <TextInput
@@ -279,18 +286,33 @@ export default function ProfileScreen() {
         <View style={styles.cardDivider} />
 
         <View style={styles.fieldRow}>
-          <Text size="label" weight="semibold" tone={Ink.faint} upper>EMAIL</Text>
+          <Text size="label" weight="semibold" tone={Ink.faint} upper>{t('profile.emailLabel')}</Text>
           <View style={styles.emailValueRow}>
             <Text size="body">{profile.email}</Text>
           </View>
         </View>
       </View>
 
+      {/* Language */}
+      <SelectField
+        testID="profile-language-select"
+        label={t('profile.language')}
+        items={(Object.keys(LOCALE_LABELS) as Locale[]).map((id) => ({
+          id,
+          label: LOCALE_LABELS[id],
+          testID: `profile-language-option-${id}`,
+        }))}
+        selectedId={locale}
+        onSelect={(id) => void setLocale(id as Locale)}
+        fetchState={{ status: 'success', data: null }}
+        style={styles.languageField}
+      />
+
       {/* Notification Preferences */}
       <View style={styles.notificationSection}>
-        <Text size="label" weight="semibold" tone={Ink.faint} upper>NOTIFICATIONS</Text>
+        <Text size="label" weight="semibold" tone={Ink.faint} upper>{t('profile.notificationsHeading')}</Text>
         <Text size="body" tone={Ink.muted} style={styles.notificationDescription}>
-          {"Choose which notifications you'd like to receive."}
+          {t('profile.notificationsIntro')}
         </Text>
         <View style={styles.notificationCard}>
           {NOTIFICATION_ITEMS.map((item, index) => (
@@ -298,9 +320,9 @@ export default function ProfileScreen() {
               {index > 0 && <View style={styles.notificationDivider} />}
               <View style={styles.notificationRow}>
                 <View style={styles.notificationTextWrap}>
-                  <Text size="body" weight="semibold">{item.label}</Text>
+                  <Text size="body" weight="semibold">{t(item.labelKey)}</Text>
                   <Text size="meta" tone={Ink.faint} style={styles.notificationSubtitle}>
-                    {item.subtitle}
+                    {t(item.subtitleKey)}
                   </Text>
                 </View>
                 <Switch
@@ -327,7 +349,7 @@ export default function ProfileScreen() {
           <Button
             testID="profile-save-btn"
             variant="primary"
-            label="Save Changes"
+            label={t('profile.saveChanges')}
             loading={isSaving}
             disabled={editedName.trim().length === 0}
             onPress={handleSave}
@@ -342,7 +364,7 @@ export default function ProfileScreen() {
 
       {/* Email cannot be changed note */}
       <View style={styles.noteRow}>
-        <Text size="meta" tone={Ink.faint}>Email cannot be changed</Text>
+        <Text size="meta" tone={Ink.faint}>{t('profile.emailNote')}</Text>
       </View>
 
       {/* Security — change password. Below the details form and its Save on
@@ -375,7 +397,7 @@ export default function ProfileScreen() {
     <View style={styles.screen}>
       {/* Header — white surface bar with a hairline bottom rule */}
       <View style={[styles.header, { paddingTop: safeTop + Space.md }]}>
-        <Text size="screen" weight="bold" tracking="tight">Profile</Text>
+        <Text size="screen" weight="bold" tracking="tight">{t('nav.profile')}</Text>
         <NotificationBell />
       </View>
 

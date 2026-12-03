@@ -8,6 +8,7 @@
  * fit 320pt. Behaviour, copy, validation, and every testID are preserved.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   TextInput,
@@ -58,7 +59,12 @@ type Step = 1 | 2 | 3 | 4;
 
 // ─── Step Indicator ──────────────────────────────────────────────────────────
 
-const STEP_LABELS = ['Basics', 'Spaces', 'Class Types', 'Review'];
+const STEP_LABEL_KEYS = [
+  'onboarding.gymSetup.stepBasics',
+  'onboarding.gymSetup.stepSpaces',
+  'onboarding.gymSetup.stepClassTypes',
+  'onboarding.gymSetup.stepReview',
+] as const;
 
 /**
  * Progress rail. Four labelled steps need ~420pt, so on a phone the labels drop
@@ -66,9 +72,11 @@ const STEP_LABELS = ['Basics', 'Spaces', 'Class Types', 'Review'];
  * names it, and the label row is what used to force the rail off a 320pt screen.
  */
 function StepIndicator({ currentStep, isMobile }: { currentStep: Step; isMobile: boolean }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.stepIndicator}>
-      {STEP_LABELS.map((label, index) => {
+      {STEP_LABEL_KEYS.map((labelKey, index) => {
+        const label = t(labelKey);
         const stepNumber = (index + 1) as Step;
         const isActive = stepNumber === currentStep;
         const isCompleted = stepNumber < currentStep;
@@ -81,9 +89,14 @@ function StepIndicator({ currentStep, isMobile }: { currentStep: Step; isMobile:
             // without it a screen reader reads the bare numeral, which on
             // mobile (labels dropped) is all there is.
             accessible
-            accessibilityLabel={`Step ${stepNumber} of ${STEP_LABELS.length}: ${label}${
-              isCompleted ? ', completed' : isActive ? ', current' : ''
-            }`}>
+            accessibilityLabel={t(
+              isCompleted
+                ? 'onboarding.gymSetup.stepA11yCompleted'
+                : isActive
+                  ? 'onboarding.gymSetup.stepA11yCurrent'
+                  : 'onboarding.gymSetup.stepA11y',
+              { step: stepNumber, total: STEP_LABEL_KEYS.length, label },
+            )}>
             <View
               style={[
                 styles.stepCircle,
@@ -110,7 +123,7 @@ function StepIndicator({ currentStep, isMobile }: { currentStep: Step; isMobile:
                 </Text>
               </View>
             )}
-            {index < STEP_LABELS.length - 1 && (
+            {index < STEP_LABEL_KEYS.length - 1 && (
               <View
                 style={[
                   styles.stepConnector,
@@ -151,6 +164,7 @@ interface Step1Props extends KeyboardHandlers, LayoutProps {
 }
 
 function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInputBlur, isMobile }: Step1Props) {
+  const { t } = useTranslation();
   const [errors, setErrors] = useState<Partial<GymBasics>>({});
   const [focusedField, setFocusedField] = useState<keyof GymBasics | null>(null);
 
@@ -167,8 +181,8 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
 
   const validate = (): boolean => {
     const newErrors: Partial<GymBasics> = {};
-    if (!basics.name.trim()) newErrors.name = 'Gym name is required';
-    if (!basics.location.trim()) newErrors.location = 'Location is required';
+    if (!basics.name.trim()) newErrors.name = t('onboarding.gymSetup.gymNameRequired');
+    if (!basics.location.trim()) newErrors.location = t('onboarding.gymSetup.locationRequired');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -182,13 +196,13 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
       {/* "Create Your Gym" belongs to the screen header, so the step heading
           only names the step — matching steps 2–4 instead of repeating the
           wizard's own title a second and third time. */}
-      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>Step 1: Basics</Text>
+      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>{t('onboarding.gymSetup.step1Title')}</Text>
       <Text size="body" tone="muted" style={styles.stepSubtitle}>
-        Fill in the basic information about your gym to get started.
+        {t('onboarding.gymSetup.step1Subtitle')}
       </Text>
 
       <View style={styles.field}>
-        <Text size="label" weight="semibold" tone="faint" upper>Gym Name</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.gymName')}</Text>
         <TextInput
           onFocus={focus('name')}
           onBlur={blur}
@@ -198,7 +212,7 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
             focusedField === 'name' && styles.inputFocused,
             errors.name ? styles.inputError : null,
           ]}
-          placeholder="e.g. CrossFit Downtown"
+          placeholder={t('onboarding.gymSetup.gymNamePlaceholder')}
           placeholderTextColor={Ink.faint}
           value={basics.name}
           onChangeText={(val) => onChange({ ...basics, name: val })}
@@ -207,7 +221,7 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
       </View>
 
       <View style={styles.field}>
-        <Text size="label" weight="semibold" tone="faint" upper>Location</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.location')}</Text>
         <TextInput
           onFocus={focus('location')}
           onBlur={blur}
@@ -217,7 +231,7 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
             focusedField === 'location' && styles.inputFocused,
             errors.location ? styles.inputError : null,
           ]}
-          placeholder="e.g. 123 Main St, City"
+          placeholder={t('onboarding.gymSetup.locationPlaceholder')}
           placeholderTextColor={Ink.faint}
           value={basics.location}
           onChangeText={(val) => onChange({ ...basics, location: val })}
@@ -228,7 +242,7 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
       </View>
 
       <View style={styles.field}>
-        <Text size="label" weight="semibold" tone="faint" upper>Description</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.description')}</Text>
         <TextInput
           onFocus={focus('description')}
           onBlur={blur}
@@ -237,7 +251,7 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
             styles.textArea,
             focusedField === 'description' && styles.inputFocused,
           ]}
-          placeholder="Describe your gym, services, and what makes it unique..."
+          placeholder={t('onboarding.gymSetup.descriptionPlaceholder')}
           placeholderTextColor={Ink.faint}
           value={basics.description}
           onChangeText={(val) => onChange({ ...basics, description: val })}
@@ -249,10 +263,10 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
 
       <View style={[styles.buttonRow, isMobile && styles.buttonRowMobile]}>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Cancel" variant="quiet" onPress={onCancel} testID="basics-cancel-btn" />
+          <Button label={t('common.cancel')} variant="quiet" onPress={onCancel} testID="basics-cancel-btn" />
         </View>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Next" variant="primary" onPress={handleNext} testID="basics-next-btn" />
+          <Button label={t('common.next')} variant="primary" onPress={handleNext} testID="basics-next-btn" />
         </View>
       </View>
     </View>
@@ -269,6 +283,7 @@ interface Step2Props extends KeyboardHandlers, LayoutProps {
 }
 
 function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBlur, isMobile }: Step2Props) {
+  const { t } = useTranslation();
   const [spaceErrors, setSpaceErrors] = useState<Record<number, Partial<SpaceEntry>>>({});
   const [stepError, setStepError] = useState<string | null>(null);
   // Keyed by row and field, since every space repeats the same two fields.
@@ -313,7 +328,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
     // passes vacuously.
     if (spaces.length === 0) {
       setSpaceErrors({});
-      setStepError('Add at least one training space to continue.');
+      setStepError(t('onboarding.gymSetup.spaceRequired'));
       return false;
     }
     setStepError(null);
@@ -321,11 +336,11 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
     const newErrors: Record<number, Partial<SpaceEntry>> = {};
     spaces.forEach((space, index) => {
       const fieldErrors: Partial<SpaceEntry> = {};
-      if (!space.name.trim()) fieldErrors.name = 'Name is required';
+      if (!space.name.trim()) fieldErrors.name = t('onboarding.gymSetup.nameRequired');
       if (!space.capacity.trim()) {
-        fieldErrors.capacity = 'Capacity is required';
+        fieldErrors.capacity = t('onboarding.gymSetup.capacityRequired');
       } else if (isNaN(Number(space.capacity)) || Number(space.capacity) <= 0) {
-        fieldErrors.capacity = 'Must be a positive number';
+        fieldErrors.capacity = t('onboarding.gymSetup.capacityPositive');
       }
       if (Object.keys(fieldErrors).length > 0) newErrors[index] = fieldErrors;
     });
@@ -339,10 +354,9 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
 
   return (
     <View style={styles.stepContent}>
-      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>Step 2: Training Spaces</Text>
+      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>{t('onboarding.gymSetup.step2Title')}</Text>
       <Text size="body" tone="muted" style={styles.stepSubtitle}>
-        Add the training spaces available at your gym. At least one is required —
-        you can add more later.
+        {t('onboarding.gymSetup.step2Subtitle')}
       </Text>
 
       {spaces.length === 0 ? (
@@ -350,22 +364,22 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
           <View style={styles.emptyIconCircle}>
             <Icon name="place" size={26} tone={Ink.faint} />
           </View>
-          <Text size="body" weight="semibold" tone="muted">No spaces configured yet</Text>
+          <Text size="body" weight="semibold" tone="muted">{t('onboarding.gymSetup.noSpaces')}</Text>
           <Text size="meta" tone="faint" style={styles.emptyStateSubText}>
-            Every class is scheduled into a space, so add at least one to continue.
+            {t('onboarding.gymSetup.noSpacesHint')}
           </Text>
         </View>
       ) : (
         spaces.map((space, index) => (
           <View key={index} style={styles.entryCard}>
             <View style={styles.entryCardHeader}>
-              <Text size="body" weight="semibold" tone="strong">Space {index + 1}</Text>
+              <Text size="body" weight="semibold" tone="strong">{t('onboarding.gymSetup.spaceN', { n: index + 1 })}</Text>
               <TouchableOpacity
                 style={styles.removeBtn}
                 onPress={() => removeSpace(index)}
                 accessibilityRole="button"
-                accessibilityLabel={`Remove Space ${index + 1}`}>
-                <Text size="meta" weight="medium" tone={Status.danger}>Remove</Text>
+                accessibilityLabel={t('onboarding.gymSetup.removeSpaceA11y', { n: index + 1 })}>
+                <Text size="meta" weight="medium" tone={Status.danger}>{t('common.remove')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -373,7 +387,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
                 on a row where there is width and stack on a phone. */}
             <View style={[styles.entryRow, isMobile && styles.entryRowMobile]}>
               <View style={[styles.field, styles.entryRowItem]}>
-                <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+                <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
                 <TextInput
                   onFocus={focus(`name-${index}`)}
                   onBlur={blur}
@@ -383,7 +397,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
                     spaceErrors[index]?.name ? styles.inputError : null,
                   ]}
                   testID={`space-name-input-${index}`}
-                  placeholder="e.g. Main Floor"
+                  placeholder={t('onboarding.gymSetup.spaceNamePlaceholder')}
                   placeholderTextColor={Ink.faint}
                   value={space.name}
                   onChangeText={(val) => updateSpace(index, 'name', val)}
@@ -394,7 +408,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
               </View>
 
               <View style={[styles.field, styles.entryRowItem]}>
-                <Text size="label" weight="semibold" tone="faint" upper>Capacity</Text>
+                <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.capacity')}</Text>
                 <TextInput
                   onFocus={focus(`capacity-${index}`)}
                   onBlur={blur}
@@ -404,7 +418,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
                     spaceErrors[index]?.capacity ? styles.inputError : null,
                   ]}
                   testID={`space-capacity-input-${index}`}
-                  placeholder="e.g. 20"
+                  placeholder={t('onboarding.gymSetup.capacityPlaceholder')}
                   placeholderTextColor={Ink.faint}
                   value={space.capacity}
                   onChangeText={(val) => updateSpace(index, 'capacity', val)}
@@ -420,7 +434,7 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
       )}
 
       <View style={[styles.addBtnWrap, isMobile && styles.addBtnWrapMobile]}>
-        <Button label="Add Space" icon="add" variant="quiet" onPress={addSpace} testID="add-space-btn" />
+        <Button label={t('onboarding.gymSetup.addSpace')} icon="add" variant="quiet" onPress={addSpace} testID="add-space-btn" />
       </View>
 
       {stepError ? (
@@ -431,10 +445,10 @@ function Step2Spaces({ spaces, onChange, onNext, onBack, onInputFocus, onInputBl
 
       <View style={[styles.buttonRow, isMobile && styles.buttonRowMobile]}>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Back" variant="quiet" onPress={onBack} testID="spaces-back-btn" />
+          <Button label={t('common.back')} variant="quiet" onPress={onBack} testID="spaces-back-btn" />
         </View>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Next" variant="primary" onPress={handleNext} testID="spaces-next-btn" />
+          <Button label={t('common.next')} variant="primary" onPress={handleNext} testID="spaces-next-btn" />
         </View>
       </View>
     </View>
@@ -451,6 +465,7 @@ interface Step3Props extends KeyboardHandlers, LayoutProps {
 }
 
 function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, onInputBlur, isMobile }: Step3Props) {
+  const { t } = useTranslation();
   const [classTypeErrors, setClassTypeErrors] = useState<Record<number, string>>({});
   const [stepError, setStepError] = useState<string | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
@@ -495,14 +510,14 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
     // mandatory, and an empty array would otherwise pass this loop vacuously.
     if (classTypes.length === 0) {
       setClassTypeErrors({});
-      setStepError('Add at least one class type to continue.');
+      setStepError(t('onboarding.gymSetup.classTypeRequired'));
       return false;
     }
     setStepError(null);
 
     const newErrors: Record<number, string> = {};
     classTypes.forEach((ct, index) => {
-      if (!ct.name.trim()) newErrors[index] = 'Name is required';
+      if (!ct.name.trim()) newErrors[index] = t('onboarding.gymSetup.nameRequired');
     });
     setClassTypeErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -514,10 +529,9 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
 
   return (
     <View style={styles.stepContent}>
-      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>Step 3: Class Types</Text>
+      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>{t('onboarding.gymSetup.step3Title')}</Text>
       <Text size="body" tone="muted" style={styles.stepSubtitle}>
-        Define the types of fitness classes your gym offers. At least one is
-        required — you can add more later.
+        {t('onboarding.gymSetup.step3Subtitle')}
       </Text>
 
       {classTypes.length === 0 ? (
@@ -525,28 +539,27 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
           <View style={styles.emptyIconCircle}>
             <Icon name="classes" size={26} tone={Ink.faint} />
           </View>
-          <Text size="body" weight="semibold" tone="muted">No class types defined yet</Text>
+          <Text size="body" weight="semibold" tone="muted">{t('onboarding.gymSetup.noClassTypes')}</Text>
           <Text size="meta" tone="faint" style={styles.emptyStateSubText}>
-            Every class has a type, so add at least one to continue (e.g. WOD,
-            Open Gym, Barbell Club).
+            {t('onboarding.gymSetup.noClassTypesHint')}
           </Text>
         </View>
       ) : (
         classTypes.map((ct, index) => (
           <View key={index} style={styles.entryCard}>
             <View style={styles.entryCardHeader}>
-              <Text size="body" weight="semibold" tone="strong">Class Type {index + 1}</Text>
+              <Text size="body" weight="semibold" tone="strong">{t('onboarding.gymSetup.classTypeN', { n: index + 1 })}</Text>
               <TouchableOpacity
                 style={styles.removeBtn}
                 onPress={() => removeClassType(index)}
                 accessibilityRole="button"
-                accessibilityLabel={`Remove Class Type ${index + 1}`}>
-                <Text size="meta" weight="medium" tone={Status.danger}>Remove</Text>
+                accessibilityLabel={t('onboarding.gymSetup.removeClassTypeA11y', { n: index + 1 })}>
+                <Text size="meta" weight="medium" tone={Status.danger}>{t('common.remove')}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.field}>
-              <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
               <TextInput
                 onFocus={focus(index)}
                 onBlur={blur}
@@ -556,7 +569,7 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
                   classTypeErrors[index] ? styles.inputError : null,
                 ]}
                 testID={`class-type-name-input-${index}`}
-                placeholder="e.g. WOD, Open Gym, Barbell Club"
+                placeholder={t('onboarding.gymSetup.classTypeNamePlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={ct.name}
                 onChangeText={(val) => updateClassType(index, 'name', val)}
@@ -572,7 +585,7 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
       )}
 
       <View style={[styles.addBtnWrap, isMobile && styles.addBtnWrapMobile]}>
-        <Button label="Add Class Type" icon="add" variant="quiet" onPress={addClassType} testID="add-class-type-btn" />
+        <Button label={t('onboarding.gymSetup.addClassType')} icon="add" variant="quiet" onPress={addClassType} testID="add-class-type-btn" />
       </View>
 
       {stepError ? (
@@ -583,10 +596,10 @@ function Step3ClassTypes({ classTypes, onChange, onNext, onBack, onInputFocus, o
 
       <View style={[styles.buttonRow, isMobile && styles.buttonRowMobile]}>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Back" variant="quiet" onPress={onBack} testID="class-types-back-btn" />
+          <Button label={t('common.back')} variant="quiet" onPress={onBack} testID="class-types-back-btn" />
         </View>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Next" variant="primary" onPress={handleNext} testID="class-types-next-btn" />
+          <Button label={t('common.next')} variant="primary" onPress={handleNext} testID="class-types-next-btn" />
         </View>
       </View>
     </View>
@@ -604,22 +617,23 @@ interface Step4Props extends LayoutProps {
 }
 
 function Step4Review({ state, onBack, onSubmit, isSubmitting, submitError, isMobile }: Step4Props) {
+  const { t } = useTranslation();
   return (
     <View style={styles.stepContent}>
-      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>Step 4: Review & Submit</Text>
+      <Text size="lead" weight="bold" tone="strong" style={styles.stepTitle}>{t('onboarding.gymSetup.step4Title')}</Text>
       <Text size="body" tone="muted" style={styles.stepSubtitle}>
-        Review your gym configuration before submitting.
+        {t('onboarding.gymSetup.step4Subtitle')}
       </Text>
 
       <View style={styles.reviewSection}>
-        <Text size="title" weight="semibold" tone="strong" style={styles.reviewSectionTitle}>Gym Basics</Text>
-        <Text size="label" weight="semibold" tone="faint" upper>Name</Text>
+        <Text size="title" weight="semibold" tone="strong" style={styles.reviewSectionTitle}>{t('onboarding.gymSetup.gymBasics')}</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('common.name')}</Text>
         <Text size="body" tone="strong">{state.basics.name}</Text>
-        <Text size="label" weight="semibold" tone="faint" upper>Location</Text>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.location')}</Text>
         <Text size="body" tone="strong">{state.basics.location}</Text>
         {state.basics.description ? (
           <>
-            <Text size="label" weight="semibold" tone="faint" upper>Description</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.description')}</Text>
             <Text size="body" tone="strong">{state.basics.description}</Text>
           </>
         ) : null}
@@ -627,21 +641,21 @@ function Step4Review({ state, onBack, onSubmit, isSubmitting, submitError, isMob
 
       <View style={styles.reviewSection}>
         <Text size="title" weight="semibold" tone="strong" style={styles.reviewSectionTitle}>
-          Spaces ({state.spaces.length})
+          {t('onboarding.gymSetup.spacesHeading', { total: state.spaces.length })}
         </Text>
         {/* No empty branch: step 2 blocks Next until there is at least one
             space, so this section can never be reached empty. */}
         {state.spaces.map((space, index) => (
           <View key={index} style={styles.reviewItem}>
             <Text size="body" weight="semibold" tone="strong">{space.name}</Text>
-            <Text size="meta" tone="muted">Capacity: {space.capacity}</Text>
+            <Text size="meta" tone="muted">{t('onboarding.gymSetup.capacityValue', { capacity: space.capacity })}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.reviewSection}>
         <Text size="title" weight="semibold" tone="strong" style={styles.reviewSectionTitle}>
-          Class Types ({state.classTypes.length})
+          {t('onboarding.gymSetup.classTypesHeading', { total: state.classTypes.length })}
         </Text>
         {/* Likewise gated by step 3. */}
         {state.classTypes.map((ct, index) => (
@@ -659,10 +673,10 @@ function Step4Review({ state, onBack, onSubmit, isSubmitting, submitError, isMob
 
       <View style={[styles.buttonRow, isMobile && styles.buttonRowMobile]}>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Back" variant="quiet" onPress={onBack} disabled={isSubmitting} testID="review-back-btn" />
+          <Button label={t('common.back')} variant="quiet" onPress={onBack} disabled={isSubmitting} testID="review-back-btn" />
         </View>
         <View style={[styles.buttonWrap, isMobile && styles.buttonWrapMobile]}>
-          <Button label="Create Gym" variant="primary" onPress={onSubmit} loading={isSubmitting} testID="create-gym-btn" />
+          <Button label={t('onboarding.gymSetup.createGym')} variant="primary" onPress={onSubmit} loading={isSubmitting} testID="create-gym-btn" />
         </View>
       </View>
     </View>
@@ -678,6 +692,7 @@ interface SuccessScreenProps extends LayoutProps {
 }
 
 function SuccessScreen({ gymName, onContinue, onCreateClass, isMobile }: SuccessScreenProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.successContainer}>
       {/* Same icon-circle-on-sunken-ground treatment as the no-gym zero state
@@ -685,21 +700,20 @@ function SuccessScreen({ gymName, onContinue, onCreateClass, isMobile }: Success
       <View style={styles.successIconCircle}>
         <Icon name="check" size={32} tone={Ink.strong} />
       </View>
-      <Text size="display" weight="bold" tone="strong" style={styles.successTitle}>Gym Created!</Text>
+      <Text size="display" weight="bold" tone="strong" style={styles.successTitle}>{t('onboarding.gymSetup.successTitle')}</Text>
       <Text size="title" weight="semibold" tone="strong" style={styles.successTitle}>
-        {`"${gymName}" has been successfully set up.`}
+        {t('onboarding.gymSetup.successSubtitle', { gymName })}
       </Text>
       {/* This CTA is submittable again: owners may be assigned as the coach of
           their own classes (DECISIONS.md, "Owners as Coaches"), so a gym with
           no coach on staff can still schedule. Inviting a coach is offered as
           the secondary path rather than a prerequisite. */}
       <Text size="body" tone="muted" style={styles.successBody}>
-        Your spaces and class types are configured. You can schedule your first
-        class now and coach it yourself, or invite a coach to take it.
+        {t('onboarding.gymSetup.successBody')}
       </Text>
       <View style={[styles.successBtnWrap, isMobile && styles.successBtnWrapMobile]}>
-        <Button label="Create Your First Class" variant="primary" onPress={onCreateClass} testID="setup-create-class-btn" />
-        <Button label="Go to My Gym" variant="quiet" onPress={onContinue} testID="setup-continue-btn" />
+        <Button label={t('onboarding.gymSetup.createFirstClass')} variant="primary" onPress={onCreateClass} testID="setup-create-class-btn" />
+        <Button label={t('onboarding.gymSetup.goToGym')} variant="quiet" onPress={onContinue} testID="setup-continue-btn" />
       </View>
     </View>
   );
@@ -712,6 +726,7 @@ export default function GymSetupScreen() {
   const { token, login } = useAuth();
   const { setCurrentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
+  const { t } = useTranslation();
 
   // Steps 1–3 run long enough that the lower fields sit under the keyboard on a
   // phone, so the focused field has to be scrolled clear of it (mobile only).
@@ -737,7 +752,7 @@ export default function GymSetupScreen() {
 
   const handleSubmit = async () => {
     if (!token) {
-      setSubmitError('Not authenticated. Please log in.');
+      setSubmitError(t('onboarding.gymSetup.notAuthenticated'));
       return;
     }
 
@@ -809,13 +824,11 @@ export default function GymSetupScreen() {
       // One Gym Per Owner). Retrying cannot succeed, so say what happened
       // instead of surfacing the raw response body.
       if (err instanceof ApiError && err.status === 409) {
-        setSubmitError(
-          'This account already owns a gym. Log out and back in to open it.',
-        );
+        setSubmitError(t('onboarding.gymSetup.alreadyOwns'));
         return;
       }
       const message =
-        err instanceof Error ? err.message : 'Failed to create gym. Please try again.';
+        err instanceof Error ? err.message : t('onboarding.gymSetup.createFailed');
       setSubmitError(message);
     } finally {
       setIsSubmitting(false);
@@ -842,13 +855,13 @@ export default function GymSetupScreen() {
             style={styles.headerBackBtn}
             onPress={handleCancel}
             accessibilityRole="button"
-            accessibilityLabel="Back to gym options"
+            accessibilityLabel={t('onboarding.gymSetup.backA11y')}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Icon name="back" size={24} tone={Ink.strong} />
           </TouchableOpacity>
           {/* The screen's own identity, so it outranks the step heading —
               matching every other owner surface header. */}
-          <Text size="screen" weight="bold" tone="strong">Create Your Gym</Text>
+          <Text size="screen" weight="bold" tone="strong">{t('onboarding.gymSetup.title')}</Text>
         </View>
       </View>
     </SafeScreen>

@@ -1,4 +1,5 @@
 import React, { useContext, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ScrollView,
   TextInput,
@@ -9,6 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthContext } from '@/context/AuthContext';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { ApiError, createApiClient } from '@/utils/api-client';
+import { detectDeviceLocale } from '@/i18n/locales';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
 import { styles } from '@/screen-styles/register.styles';
@@ -24,6 +26,7 @@ interface RegisterResponse {
 export default function RegisterScreen() {
   const router = useRouter();
   const auth = useContext(AuthContext);
+  const { t } = useTranslation();
   const { email: emailParam, inviteToken } = useLocalSearchParams<{
     email?: string;
     inviteToken?: string;
@@ -44,7 +47,7 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     if (isLoading) return;
     if (!name.trim() || !email.trim() || !password) {
-      setError('Enter your name, email and password.');
+      setError(t('auth.register.missingFields'));
       return;
     }
     setError(null);
@@ -56,6 +59,7 @@ export default function RegisterScreen() {
         name,
         email,
         password,
+        locale: detectDeviceLocale(),
       });
 
       await auth?.login(response.accessToken);
@@ -68,13 +72,13 @@ export default function RegisterScreen() {
     } catch (err) {
       const status = err instanceof ApiError ? err.status : (err as { status?: number }).status;
       if (status === 409) {
-        setError('An account with this email already exists.');
+        setError(t('auth.register.emailTaken'));
       } else if (status === 400) {
-        setError('Please check your details and try again.');
+        setError(t('auth.register.badRequest'));
       } else if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(t('errors.generic'));
       }
     } finally {
       setIsLoading(false);
@@ -101,7 +105,7 @@ export default function RegisterScreen() {
               BoxOps
             </Text>
             <Text size="body" tone={Ink.muted} style={styles.brandTagline}>
-              Create your account
+              {t('auth.register.tagline')}
             </Text>
           </View>
 
@@ -109,13 +113,13 @@ export default function RegisterScreen() {
           <View style={styles.formCard}>
             {/* Name Field */}
             <View style={styles.field}>
-              <Text size="meta" weight="semibold">Name</Text>
+              <Text size="meta" weight="semibold">{t('common.name')}</Text>
               <TextInput
                 testID="register-name-input"
                 onFocus={kb.onInputFocus}
                 onBlur={kb.onInputBlur}
                 style={styles.input}
-                placeholder="Your full name"
+                placeholder={t('auth.register.namePlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={name}
                 onChangeText={setName}
@@ -127,13 +131,13 @@ export default function RegisterScreen() {
 
             {/* Email Field */}
             <View style={styles.field}>
-              <Text size="meta" weight="semibold">Email</Text>
+              <Text size="meta" weight="semibold">{t('common.email')}</Text>
               <TextInput
                 testID="register-email-input"
                 onFocus={kb.onInputFocus}
                 onBlur={kb.onInputBlur}
                 style={[styles.input, fromInvite && styles.inputReadOnly]}
-                placeholder="your@email.com"
+                placeholder={t('auth.emailPlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={email}
                 onChangeText={fromInvite ? undefined : setEmail}
@@ -148,7 +152,7 @@ export default function RegisterScreen() {
             {/* Password Field */}
             <PasswordField
               testID="register-password-input"
-              label="Password"
+              label={t('common.password')}
               value={password}
               onChangeText={setPassword}
               onFocus={kb.onInputFocus}
@@ -165,7 +169,7 @@ export default function RegisterScreen() {
             {/* Submit Button */}
             <Button
               testID="register-submit-btn"
-              label="Create Account"
+              label={t('auth.register.submit')}
               variant="primary"
               onPress={handleRegister}
               loading={isLoading}
@@ -174,9 +178,9 @@ export default function RegisterScreen() {
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text size="body" tone={Ink.muted}>Already have an account?</Text>
+            <Text size="body" tone={Ink.muted}>{t('auth.register.haveAccount')}</Text>
             <TouchableOpacity onPress={() => router.replace('/login' as never)}>
-              <Text size="body" weight="semibold">Log in</Text>
+              <Text size="body" weight="semibold">{t('auth.register.logIn')}</Text>
             </TouchableOpacity>
           </View>
         </View>

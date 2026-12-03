@@ -1,5 +1,12 @@
 import '@testing-library/jest-native/extend-expect';
 
+// Device locale is pinned to English so existing suites keep their English assertions.
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageTag: 'en-US' }],
+}));
+// Initialises i18n synchronously in English.
+import '@/i18n';
+
 // Mock expo-secure-store (used by storage util)
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(() => Promise.resolve(null)),

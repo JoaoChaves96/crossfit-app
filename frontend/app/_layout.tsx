@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AuthContext, AuthProvider } from '@/context/AuthContext';
+import { LocaleProvider } from '@/context/LocaleContext';
 import { GymProvider } from '@/context/GymContext';
 import { NotificationsProvider } from '@/context/NotificationsContext';
 import { GymSuspendedBanner } from '@/components/GymSuspendedBanner';
@@ -82,6 +83,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
+        <LocaleProvider>
         <GymProvider>
           <NotificationsProvider>
           <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -96,7 +98,7 @@ export default function RootLayout() {
             <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
             <Stack.Screen name="reset-password/[token]" options={{ headerShown: false }} />
             <Stack.Screen name="no-gym" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
             {/* The wizard draws its own header. The navigator's had no back
                 target, so its arrow fell back to the parent group and sent a
                 deep-linked owner into /my-bookings — the athlete surface. */}
@@ -140,6 +142,7 @@ export default function RootLayout() {
           </ThemeProvider>
           </NotificationsProvider>
         </GymProvider>
+        </LocaleProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

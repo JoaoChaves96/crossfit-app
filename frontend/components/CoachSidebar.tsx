@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { SafeScreen } from '@/components/SafeScreen';
 import { Text, Icon, type IconName } from '@/components/cleanink';
 import { Space } from '@/constants/design';
@@ -19,7 +20,9 @@ import { styles } from './OwnerSidebar.styles';
 // /profile screen (change password, notification settings).
 
 export interface CoachNavItem {
+  /** English default; the rendered text is `t(labelKey)`. */
   label: string;
+  labelKey: string;
   key: string;
   enabled: boolean;
   route?: string;
@@ -27,8 +30,8 @@ export interface CoachNavItem {
 }
 
 export const COACH_NAV_ITEMS: CoachNavItem[] = [
-  { label: 'My Classes', key: 'classes', enabled: true, route: '/coach-classes', icon: 'classes' },
-  { label: 'Profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
+  { label: 'My Classes', labelKey: 'nav.myClasses', key: 'classes', enabled: true, route: '/coach-classes', icon: 'classes' },
+  { label: 'Profile', labelKey: 'nav.profile', key: 'profile', enabled: true, route: '/profile', icon: 'coach' },
 ];
 
 interface CoachSidebarProps {
@@ -43,6 +46,7 @@ interface CoachSidebarProps {
 }
 
 export function CoachSidebar({ activeItem, onNavigate }: CoachSidebarProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isMobile } = useResponsiveLayout();
 
@@ -92,7 +96,7 @@ export function CoachSidebar({ activeItem, onNavigate }: CoachSidebarProps) {
               disabled={isDisabled}>
               <Icon name={item.icon} size={18} tone={tone} />
               <Text weight={isActive ? 'semibold' : 'medium'} tone={tone}>
-                {item.label}
+                {t(item.labelKey)}
               </Text>
             </Pressable>
           );

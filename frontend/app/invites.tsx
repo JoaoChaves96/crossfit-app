@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatDate as formatLocaleDate } from '@/utils/format-date';
 import {
   View,
   FlatList,
@@ -10,13 +11,17 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
+import { useLocale } from '@/hooks/useLocale';
+import { LOCALE_LABELS, type Locale } from '@/i18n/locales';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
 import { showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
 import { Ink, Accent, Space, Status } from '@/constants/design';
-import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
+import { Text, Icon, Button, StatusChip, SelectField } from '@/components/cleanink';
 import type { ChipTone } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
@@ -43,16 +48,16 @@ interface LocalInvite {
 // ─── Badge config ─────────────────────────────────────────────────────────────
 // Tone maps by MEANING: accepted → open (green), pending → neutral,
 // expired/revoked → danger (deeper red). Same-Hue Chip Rule via StatusChip.
-const BADGE_CONFIG: Record<InviteStatus, { tone: ChipTone; label: string }> = {
-  pending: { tone: 'neutral', label: 'Pending' },
-  accepted: { tone: 'open', label: 'Accepted' },
-  expired: { tone: 'danger', label: 'Expired' },
+const BADGE_CONFIG: Record<InviteStatus, { tone: ChipTone; labelKey: string }> = {
+  pending: { tone: 'neutral', labelKey: 'owner.invites.status.pending' },
+  accepted: { tone: 'open', labelKey: 'owner.invites.status.accepted' },
+  expired: { tone: 'danger', labelKey: 'owner.invites.status.expired' },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatDate(isoString: string): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatLocaleDate(date, { month: 'short', day: 'numeric', year: 'numeric' }, 'en-US');
 }
 
 function isExpired(expiresAt: string): boolean {
@@ -71,8 +76,9 @@ interface StatusBadgeProps {
 }
 
 function StatusBadge({ status }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const config = BADGE_CONFIG[status];
-  return <StatusChip tone={config.tone} label={config.label} />;
+  return <StatusChip tone={config.tone} label={t(config.labelKey)} />;
 }
 
 interface InviteRowProps {
@@ -83,6 +89,7 @@ interface InviteRowProps {
 }
 
 function InviteRow({ invite, onResend, onRevoke, isRevoking }: InviteRowProps) {
+  const { t } = useTranslation();
   const status = deriveStatus(invite);
   const isAccepted = status === 'accepted';
   const isExpiredStatus = status === 'expired';
@@ -100,8 +107,8 @@ function InviteRow({ invite, onResend, onRevoke, isRevoking }: InviteRowProps) {
           </Text>
           <Text size="meta" tone="muted">
             {isAccepted
-              ? `Joined ${formatDate(invite.createdAt)}`
-              : `Created ${formatDate(invite.createdAt)}`}
+              ? t('owner.invites.joined', { date: formatDate(invite.createdAt) })
+              : t('owner.invites.created', { date: formatDate(invite.createdAt) })}
           </Text>
         </View>
         <StatusBadge status={status} />
@@ -117,7 +124,7 @@ function InviteRow({ invite, onResend, onRevoke, isRevoking }: InviteRowProps) {
               activeOpacity={0.7}
             >
               {/* Mints a fresh link and emails it, which is what makes "Resend" honest. */}
-              <Text size="meta" weight="medium" tone="muted">Resend</Text>
+              <Text size="meta" weight="medium" tone="muted">{t('owner.invites.resend')}</Text>
             </TouchableOpacity>
             {!isExpiredStatus && (
               <TouchableOpacity
@@ -129,7 +136,7 @@ function InviteRow({ invite, onResend, onRevoke, isRevoking }: InviteRowProps) {
                 {isRevoking ? (
                   <ActivityIndicator size="small" color={Status.danger} />
                 ) : (
-                  <Text size="meta" weight="medium" tone={Status.danger}>Revoke</Text>
+                  <Text size="meta" weight="medium" tone={Status.danger}>{t('owner.invites.revoke')}</Text>
                 )}
               </TouchableOpacity>
             )}
@@ -150,17 +157,23 @@ interface CreateInviteModalProps {
 }
 
 function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, onSuccess }: CreateInviteModalProps) {
+  const { t } = useTranslation();
+  const { locale: userLocale } = useLocale();
   const [email, setEmail] = useState(prefillEmail);
+  // The invite email is sent in this language; it starts as the inviter's own.
+  const [inviteLocale, setInviteLocale] = useState<Locale>(userLocale);
   const [isSending, setIsSending] = useState(false);
   const [createdInvite, setCreatedInvite] = useState<InviteResponse | null>(null);
-  const [copyLabel, setCopyLabel] = useState('Copy');
+  const [copied, setCopied] = useState(false);
 
   React.useEffect(() => {
     if (visible) {
       setEmail(prefillEmail);
+      setInviteLocale(userLocale);
       setCreatedInvite(null);
-      setCopyLabel('Copy');
+      setCopied(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, prefillEmail]);
 
   function handleClose() {
@@ -175,7 +188,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
     try {
       setIsSending(true);
       const client = createApiClient({ token });
-      const body: CreateInviteDto = { inviteeEmail: trimmedEmail };
+      const body: CreateInviteDto = { inviteeEmail: trimmedEmail, locale: inviteLocale };
       const response = await client.post<InviteResponse>(
         `/api/gyms/${gymId}/invites`,
         body as unknown as Record<string, unknown>,
@@ -191,8 +204,8 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
       };
       onSuccess(localInvite);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to send invite';
-      showError('Invite Error', message);
+      const message = err instanceof Error ? err.message : t('owner.invites.failedSend');
+      showError(t('owner.invites.errorTitle'), message);
     } finally {
       setIsSending(false);
     }
@@ -201,8 +214,8 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
   function handleCopyLink() {
     if (!createdInvite) return;
     Clipboard.setString(createdInvite.inviteLink);
-    setCopyLabel('Copied!');
-    setTimeout(() => setCopyLabel('Copy'), 2000);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -211,7 +224,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
         <View style={styles.modalContainer}>
           {/* Header */}
           <View style={styles.modalHeader}>
-            <Text size="lead" weight="bold">Create Invite</Text>
+            <Text size="lead" weight="bold">{t('owner.invites.create')}</Text>
             <TouchableOpacity style={styles.modalCloseBtn} onPress={handleClose} activeOpacity={0.7}>
               <Icon name="close" size={18} tone="muted" />
             </TouchableOpacity>
@@ -223,11 +236,11 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
           <View style={styles.modalBody}>
             {/* Email field */}
             <View style={styles.fieldGroup}>
-              <Text size="label" weight="semibold" tone="faint" upper>Email address</Text>
+              <Text size="label" weight="semibold" tone="faint" upper>{t('owner.invites.emailAddress')}</Text>
               <TextInput
                 testID="invite-email-input"
                 style={styles.fieldInput}
-                placeholder="athlete@example.com"
+                placeholder={t('owner.invites.emailPlaceholder')}
                 placeholderTextColor={Ink.faint}
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -237,6 +250,21 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
                 editable={!isSending && !createdInvite}
               />
             </View>
+
+            {createdInvite === null && (
+              <SelectField
+                testID="invite-language-select"
+                label={t('profile.language')}
+                items={(Object.keys(LOCALE_LABELS) as Locale[]).map((id) => ({
+                  id,
+                  label: LOCALE_LABELS[id],
+                  testID: `invite-language-option-${id}`,
+                }))}
+                selectedId={inviteLocale}
+                onSelect={(id) => setInviteLocale(id as Locale)}
+                fetchState={{ status: 'success', data: null }}
+              />
+            )}
 
             {/* Success state */}
             {createdInvite !== null && (
@@ -249,15 +277,15 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
                 {createdInvite.delivery === 'sent' ? (
                   <>
                     <Text size="meta" tone="muted">
-                      {`Invite emailed to ${createdInvite.inviteeEmail}.`}
+                      {t('owner.invites.emailed', { email: createdInvite.inviteeEmail })}
                     </Text>
                     <Text size="meta" tone="muted">
-                      Or send them the link yourself; it expires in 7 days.
+                      {t('owner.invites.expiresIn7')}
                     </Text>
                   </>
                 ) : (
                   <Text size="meta" weight="semibold" tone="strong">
-                    We couldn&apos;t email this invite. It&apos;s still valid — send them the link yourself.
+                    {t('owner.invites.deliveryFailed')}
                   </Text>
                 )}
                 <View style={styles.linkRow}>
@@ -267,7 +295,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
                     </Text>
                   </View>
                   <TouchableOpacity style={styles.copyBtn} onPress={handleCopyLink} activeOpacity={0.7}>
-                    <Text size="meta" weight="semibold">{copyLabel}</Text>
+                    <Text size="meta" weight="semibold">{copied ? t('owner.invites.copied') : t('owner.invites.copy')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -283,7 +311,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
                 the acknowledgement instead, as on the Coaches screen.
               */}
               <Button
-                label={createdInvite === null ? 'Cancel' : 'Done'}
+                label={createdInvite === null ? t('common.cancel') : t('owner.common.done')}
                 variant="quiet"
                 onPress={handleClose}
                 disabled={isSending}
@@ -293,7 +321,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
               <View style={styles.modalActionBtn}>
                 <Button
                   testID="invite-send-btn"
-                  label="Send Invite"
+                  label={t('owner.invites.send')}
                   variant="primary"
                   onPress={handleSend}
                   loading={isSending}
@@ -310,6 +338,7 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function InvitesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { user, token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -347,7 +376,7 @@ export default function InvitesScreen() {
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
-              Access denied. This screen is for gym owners and coaches only.
+              {t('owner.invites.accessDenied')}
             </Text>
           </View>
         </View>
@@ -362,7 +391,7 @@ export default function InvitesScreen() {
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
-              Please log in and select a gym to manage invites.
+              {t('owner.invites.needLogin')}
             </Text>
           </View>
         </View>
@@ -388,8 +417,8 @@ export default function InvitesScreen() {
         prev.map((i) => (i.token === invite.token ? { ...i, status: 'expired' as InviteStatus } : i)),
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to revoke invite';
-      showError('Revoke Error', message);
+      const message = err instanceof Error ? err.message : i18n.t('owner.invites.failedRevoke');
+      showError(i18n.t('owner.invites.revokeErrorTitle'), message);
     } finally {
       setRevokingToken(null);
     }
@@ -402,16 +431,16 @@ export default function InvitesScreen() {
       {/* Table header */}
       <View style={styles.tableHeader}>
         <View style={styles.tableHeaderCellEmail}>
-          <Text size="label" weight="semibold" tone="faint" upper>Email</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('common.email')}</Text>
         </View>
         <View style={styles.tableHeaderCell}>
-          <Text size="label" weight="semibold" tone="faint" upper>Date</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.invites.colDate')}</Text>
         </View>
         <View style={styles.tableHeaderCell}>
-          <Text size="label" weight="semibold" tone="faint" upper>Status</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.status')}</Text>
         </View>
         <View style={styles.tableHeaderCell}>
-          <Text size="label" weight="semibold" tone="faint" upper>Actions</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.common.actions')}</Text>
         </View>
       </View>
       <View style={styles.tableHeaderDivider} />
@@ -437,13 +466,13 @@ export default function InvitesScreen() {
       <View style={styles.emptyIconCircle}>
         <Icon name="mail" size={28} tone="faint" />
       </View>
-      <Text size="title" weight="semibold" style={styles.emptyTitle}>No invites yet</Text>
+      <Text size="title" weight="semibold" style={styles.emptyTitle}>{t('owner.invites.emptyTitle')}</Text>
       <Text size="body" tone="muted" style={styles.emptyDesc}>
-        {'Invite an athlete by email. They get a link that expires in 7 days — and you can always copy it and send it yourself.'}
+        {t('owner.invites.emptyDesc')}
       </Text>
       <View style={styles.emptyBtnWrap}>
         <Button
-          label="Invite an Athlete"
+          label={t('owner.invites.inviteAthlete')}
           variant="primary"
           onPress={() => {
             setModalPrefillEmail('');
@@ -495,7 +524,7 @@ export default function InvitesScreen() {
                 <Icon name="menu" size={24} tone="strong" />
               </TouchableOpacity>
             )}
-            <Text size="screen" weight="bold">Invites</Text>
+            <Text size="screen" weight="bold">{t('nav.invites')}</Text>
           </View>
           <View style={styles.headerActions}>
             {isMobile && <NotificationBell />}
@@ -509,7 +538,7 @@ export default function InvitesScreen() {
               activeOpacity={0.7}
             >
               <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on}>Create Invite</Text>
+              <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.invites.create')}</Text>
             </TouchableOpacity>
           </View>
         </SafeScreen>

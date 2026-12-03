@@ -1,5 +1,7 @@
 import React from 'react';
+import { formatDate as formatLocaleDate } from '@/utils/format-date';
 import { Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Ink, Status } from '@/constants/design';
 import { StatusChip, Text } from '@/components/cleanink';
 import {
@@ -28,13 +30,14 @@ interface ResultHistoryProps {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatLocaleDate(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB');
 }
 
 /** Every logged row for one movement, newest first, with quiet Edit and Delete. */
 export function ResultHistory({ movement, rows, editingId, onEdit, onCancelEdit, onSubmitEdit, onDelete }: ResultHistoryProps) {
+  const { t } = useTranslation();
   if (rows.length === 0) {
-    return <Text testID="history-empty" size="body" tone={Ink.muted}>Nothing logged yet.</Text>;
+    return <Text testID="history-empty" size="body" tone={Ink.muted}>{t('records.history.empty')}</Text>;
   }
   return (
     <View testID="record-history" style={styles.list}>
@@ -67,10 +70,10 @@ export function ResultHistory({ movement, rows, editingId, onEdit, onCancelEdit,
               </View>
               <View style={styles.actions}>
                 <Pressable testID={`record-edit-${row.id}`} accessibilityRole="button" style={styles.action} onPress={() => onEdit(row)}>
-                  <Text size="meta" weight="semibold" tone={Ink.muted}>Edit</Text>
+                  <Text size="meta" weight="semibold" tone={Ink.muted}>{t('records.edit')}</Text>
                 </Pressable>
                 <Pressable testID={`record-delete-${row.id}`} accessibilityRole="button" style={styles.action} onPress={() => onDelete(row)}>
-                  <Text size="meta" weight="semibold" tone={Status.danger}>Delete</Text>
+                  <Text size="meta" weight="semibold" tone={Status.danger}>{t('records.delete')}</Text>
                 </Pressable>
               </View>
             </View>

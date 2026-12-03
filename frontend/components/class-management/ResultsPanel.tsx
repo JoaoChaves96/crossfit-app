@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { TouchableOpacity, View } from 'react-native';
 import { Text, StatusChip, Icon, Avatar } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -28,7 +30,7 @@ interface ResultsPanelProps {
  */
 function formatTableValue(result: ClassResultItem): string {
   const formatted = formatResultValue(result);
-  return result.metricType === 'time' ? `${formatted} min` : formatted;
+  return result.metricType === 'time' ? i18n.t('classes.results.minutes', { value: formatted }) : formatted;
 }
 
 /** A result's note text, or null when it has none (empty string counts as none). */
@@ -47,9 +49,10 @@ function AthleteCell({ name, avatarUrl }: { name: string; avatarUrl: string | nu
 }
 
 function ResultsEmpty() {
+  const { t } = useTranslation();
   return (
     <View style={styles.tableEmpty}>
-      <Text size="meta" tone="faint">No results logged yet</Text>
+      <Text size="meta" tone="faint">{t('classes.results.empty')}</Text>
     </View>
   );
 }
@@ -57,20 +60,21 @@ function ResultsEmpty() {
 // ─── Desktop: four-column table ───────────────────────────────────────────────
 
 function ResultsTable({ results }: ResultsPanelProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <View style={styles.tableColFill}>
-          <Text size="label" weight="semibold" tone="faint" upper>Athlete</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.athlete')}</Text>
         </View>
         <View style={styles.resColMetric}>
-          <Text size="label" weight="semibold" tone="faint" upper>Metric</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.metric')}</Text>
         </View>
         <View style={styles.resColValue}>
-          <Text size="label" weight="semibold" tone="faint" upper>Value</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.value')}</Text>
         </View>
         <View style={styles.resColNotes}>
-          <Text size="label" weight="semibold" tone="faint" upper>Notes</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.notes')}</Text>
         </View>
       </View>
       {results.length === 0 ? (
@@ -120,6 +124,7 @@ interface ResultRowProps {
  * column has to compete for a phone's width.
  */
 function ResultRow({ result, expanded, onToggle }: ResultRowProps) {
+  const { t } = useTranslation();
   const notes = notesOf(result);
   return (
     <View>
@@ -138,11 +143,11 @@ function ResultRow({ result, expanded, onToggle }: ResultRowProps) {
       {expanded && (
         <View testID={`result-detail-${result.id}`} style={styles.resDetail}>
           <View style={styles.resDetailPair}>
-            <Text size="label" weight="semibold" tone="faint" upper>Metric</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.metric')}</Text>
             <Text size="meta">{formatMetricLabel(result.metricType)}</Text>
           </View>
           <View style={styles.resDetailPair}>
-            <Text size="label" weight="semibold" tone="faint" upper>Notes</Text>
+            <Text size="label" weight="semibold" tone="faint" upper>{t('classes.label.notes')}</Text>
             <Text size="meta" tone={notes == null ? 'faint' : 'muted'}>
               {notes ?? NO_NOTES}
             </Text>
@@ -175,6 +180,7 @@ function ResultsAccordion({ results }: ResultsPanelProps) {
 }
 
 export function ResultsPanel({ results }: ResultsPanelProps) {
+  const { t } = useTranslation();
   const { isMobile } = useResponsiveLayout();
 
   return (
@@ -183,8 +189,8 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
       style={[styles.listSection, isMobile && styles.sectionStackedMobile]}
     >
       <View style={styles.listHeader}>
-        <Text size="title" weight="semibold">Results</Text>
-        <StatusChip tone="neutral" label={`${results.length} logged`} />
+        <Text size="title" weight="semibold">{t('classes.results.title')}</Text>
+        <StatusChip tone="neutral" label={t('classes.results.nLogged', { n: results.length })} />
       </View>
       {isMobile ? <ResultsAccordion results={results} /> : <ResultsTable results={results} />}
     </View>

@@ -13,6 +13,8 @@ interface FilterChipsProps {
   active: string;
   onChange: (value: string) => void;
   testIDPrefix?: string;
+  /** Display text per option, when it differs from the option value (value stays the key and the testID suffix). */
+  labels?: Record<string, string>;
   contentStyle?: object;
   /** Wrap onto several lines instead of scrolling; for short fixed sets that must all show. */
   wrap?: boolean;
@@ -23,6 +25,7 @@ export function FilterChips({
   active,
   onChange,
   testIDPrefix,
+  labels,
   contentStyle,
   wrap,
 }: FilterChipsProps) {
@@ -40,7 +43,7 @@ export function FilterChips({
           weight="semibold"
           tone={isActive ? Accent.on : Ink.muted}
         >
-          {opt}
+          {labels?.[opt] ?? opt}
         </Text>
       </Pressable>
     );

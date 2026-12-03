@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Ink } from '@/constants/design';
 import { Icon, Text } from '@/components/cleanink';
 import { formatKg, relativeDate, type Rung } from '@/utils/personal-records';
@@ -18,6 +19,7 @@ interface LiftLadderProps {
 
 /** 1RM to 10RM, hairline separated. The ladder is the input: tap a rung to log it. */
 export function LiftLadder({ rungs, openReps, onOpen, onClose, onSubmit }: LiftLadderProps) {
+  const { t } = useTranslation();
   return (
     <View testID="lift-ladder" style={styles.ladder}>
       {rungs.map(({ reps, logged, estimate }, i) => {
@@ -35,7 +37,7 @@ export function LiftLadder({ rungs, openReps, onOpen, onClose, onSubmit }: LiftL
             key={reps}
             testID={`rung-${reps}`}
             accessibilityRole="button"
-            accessibilityLabel={`Log ${reps}RM`}
+            accessibilityLabel={t('records.ladder.log', { reps })}
             onPress={() => onOpen(reps)}
             style={[styles.row, divider]}
           >
@@ -51,10 +53,10 @@ export function LiftLadder({ rungs, openReps, onOpen, onClose, onSubmit }: LiftL
                 </>
               ) : estimate !== null ? (
                 <Text testID={`rung-${reps}-estimate`} size="body" tone={Ink.faint} style={TABULAR}>
-                  {`est. ${formatKg(estimate)}`}
+                  {t('records.ladder.estimate', { kg: formatKg(estimate) })}
                 </Text>
               ) : (
-                <Text size="body" tone={Ink.faint}>Not logged</Text>
+                <Text size="body" tone={Ink.faint}>{t('records.ladder.notLogged')}</Text>
               )}
             </View>
             <Icon name="chevronForward" size={16} tone={Ink.faint} />

@@ -1,4 +1,8 @@
 import React, { useCallback, useState } from 'react';
+import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
+import { formatTimeOfDay } from '@/utils/datetime';
+import i18n from '@/i18n';
 import {
   ActivityIndicator,
   ScrollView,
@@ -48,16 +52,7 @@ function addDays(date: Date, days: number): Date {
 function formatWeekLabel(start: Date): string {
   const end = addDays(start, 6);
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  return `${start.toLocaleDateString('en-US', opts)} — ${end.toLocaleDateString('en-US', opts)}, ${end.getFullYear()}`;
-}
-
-function formatTime(timeString: string): string {
-  const [hourStr, minuteStr] = timeString.split(':');
-  const hour = parseInt(hourStr, 10);
-  const minute = parseInt(minuteStr, 10);
-  const period = hour >= 12 ? 'PM' : 'AM';
-  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-  return `${displayHour}:${String(minute).padStart(2, '0')} ${period}`;
+  return `${formatDate(start, opts, 'en-US')} — ${formatDate(end, opts, 'en-US')}, ${end.getFullYear()}`;
 }
 
 /**
@@ -82,7 +77,8 @@ function classDayKey(scheduledDate: string): string {
   return scheduledDate.slice(0, 10);
 }
 
-const DAY_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+// Keys, not labels: the words are resolved at render so a language switch applies.
+const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 // ─── Class Card (desktop grid) ──────────────────────────────────────────────────
 
@@ -92,6 +88,7 @@ interface ClassCardProps {
 }
 
 function ClassCard({ gymClass, onPress }: ClassCardProps) {
+  const { t } = useTranslation();
   const isFull = gymClass.bookedCount >= gymClass.capacity;
   return (
     <TouchableOpacity
@@ -100,14 +97,14 @@ function ClassCard({ gymClass, onPress }: ClassCardProps) {
       onPress={onPress}
       style={styles.classCard}>
       <Text size="meta" weight="semibold" tone="strong">
-        {formatTime(gymClass.scheduledTime)}
+        {formatTimeOfDay(gymClass.scheduledTime)}
       </Text>
       <Text size="meta" weight="semibold" tone="strong">{gymClass.classTypeName}</Text>
       {gymClass.coachName ? (
-        <Text size="label" tone="muted">Coach: {gymClass.coachName}</Text>
+        <Text size="label" tone="muted">{t('owner.schedule.coach', { name: gymClass.coachName })}</Text>
       ) : null}
       <Text testID={`class-card-${gymClass.id}-spots`} size="label" tone={isFull ? Status.danger : 'muted'}>
-        {gymClass.bookedCount}/{gymClass.capacity} spots
+        {t('owner.schedule.spots', { booked: gymClass.bookedCount, capacity: gymClass.capacity })}
       </Text>
     </TouchableOpacity>
   );
@@ -125,6 +122,7 @@ interface DayColumnProps {
 }
 
 function DayColumn({ dayLabel, dayDate, dayKey, classes, onClassPress }: DayColumnProps) {
+  const { t } = useTranslation();
   return (
     <View testID={`day-column-${dayKey}`} style={styles.dayColumn}>
       <View style={styles.dayHeader}>
@@ -133,7 +131,7 @@ function DayColumn({ dayLabel, dayDate, dayKey, classes, onClassPress }: DayColu
       </View>
       {classes.length === 0 ? (
         <View style={styles.emptyDayCard}>
-          <Text size="meta" tone="faint">No classes</Text>
+          <Text size="meta" tone="faint">{t('owner.schedule.noClasses')}</Text>
         </View>
       ) : (
         classes.map((cls) => (
@@ -147,14 +145,15 @@ function DayColumn({ dayLabel, dayDate, dayKey, classes, onClassPress }: DayColu
 // ─── List View Row ────────────────────────────────────────────────────────────
 
 function ListRow({ gymClass }: { gymClass: GymClass }) {
+  const { t } = useTranslation();
   const isFull = gymClass.bookedCount >= gymClass.capacity;
   return (
     <View style={styles.listRow}>
       <View style={styles.listRowMain}>
         <Text size="body" weight="semibold" tone="strong">{gymClass.classTypeName}</Text>
         <Text size="meta" tone="muted">
-          {formatTime(gymClass.scheduledTime)}
-          {gymClass.coachName ? `  •  Coach: ${gymClass.coachName}` : ''}
+          {formatTimeOfDay(gymClass.scheduledTime)}
+          {gymClass.coachName ? `  •  ${t('owner.schedule.coach', { name: gymClass.coachName })}` : ''}
         </Text>
       </View>
       <Text size="body" weight="medium" tone={isFull ? Status.danger : 'muted'}>
@@ -173,6 +172,7 @@ interface MobileDayStripProps {
 }
 
 function MobileDayStrip({ weekDays, selectedDayIdx, onSelectDay }: MobileDayStripProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.dayStrip}>
       {weekDays.map((day, idx) => {
@@ -185,7 +185,7 @@ function MobileDayStrip({ weekDays, selectedDayIdx, onSelectDay }: MobileDayStri
             onPress={() => onSelectDay(idx)}
             activeOpacity={0.8}>
             <Text size="label" weight="medium" tone={isActive ? Accent.on : 'muted'}>
-              {DAY_LABELS[idx].charAt(0) + DAY_LABELS[idx].slice(1).toLowerCase()}
+              {t(`datetime.weekdayShort.${DAY_KEYS[idx]}`)}
             </Text>
             <Text size="body" weight="bold" tone={isActive ? Accent.on : 'strong'}>
               {day.getDate()}
@@ -205,17 +205,18 @@ interface MobileClassCardProps {
 }
 
 function MobileClassCard({ gymClass, onPress }: MobileClassCardProps) {
+  const { t } = useTranslation();
   const isFull = gymClass.bookedCount >= gymClass.capacity;
   const metaParts = [
     gymClass.spaceName,
-    gymClass.duration ? `${gymClass.duration} min` : null,
+    gymClass.duration ? t('classes.durationMin', { n: gymClass.duration }) : null,
   ].filter(Boolean);
 
   return (
     <TouchableOpacity activeOpacity={0.75} onPress={onPress} style={styles.mobileClassCard}>
       <View style={styles.mobileClassCardTop}>
         <Text size="lead" weight="bold" tone="strong">
-          {formatTime(gymClass.scheduledTime)}
+          {formatTimeOfDay(gymClass.scheduledTime)}
         </Text>
         <Text size="body" weight="medium" tone={isFull ? Status.danger : 'muted'}>
           {gymClass.bookedCount}/{gymClass.capacity}
@@ -223,7 +224,7 @@ function MobileClassCard({ gymClass, onPress }: MobileClassCardProps) {
       </View>
       <Text size="title" weight="semibold" tone="strong">{gymClass.classTypeName}</Text>
       <Text size="meta" tone="muted">
-        {gymClass.coachName ? `Coach: ${gymClass.coachName}` : 'No coach assigned'}
+        {gymClass.coachName ? t('owner.schedule.coach', { name: gymClass.coachName }) : t('owner.schedule.noCoach')}
       </Text>
       {metaParts.length > 0 ? (
         <Text size="meta" tone="muted">{metaParts.join(' · ')}</Text>
@@ -236,6 +237,7 @@ function MobileClassCard({ gymClass, onPress }: MobileClassCardProps) {
 
 export default function ScheduleDashboard() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
@@ -265,7 +267,7 @@ export default function ScheduleDashboard() {
       );
       setClasses(data.classes ?? []);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load classes';
+      const msg = err instanceof Error ? err.message : i18n.t('tabs.schedule.failedLoad');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -334,7 +336,7 @@ export default function ScheduleDashboard() {
         <View style={styles.errorContainer}>
           <Text size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={fetchClasses}>
-            <Text size="body" tone="strong">Retry</Text>
+            <Text size="body" tone="strong">{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       );
@@ -345,7 +347,7 @@ export default function ScheduleDashboard() {
         <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false}>
           {weekClasses.length === 0 ? (
             <View style={styles.emptyListContainer}>
-              <Text size="body" tone="faint">No classes scheduled this week</Text>
+              <Text size="body" tone="faint">{t('owner.schedule.noClassesWeek')}</Text>
             </View>
           ) : (
             weekClasses.map((cls) => <ListRow key={cls.id} gymClass={cls} />)
@@ -366,7 +368,7 @@ export default function ScheduleDashboard() {
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.mobileCardList}>
             {dayClasses.length === 0 ? (
               <View style={styles.mobileEmptyDay}>
-                <Text size="body" tone="faint">No classes scheduled</Text>
+                <Text size="body" tone="faint">{t('tabs.schedule.emptyTitle')}</Text>
               </View>
             ) : (
               dayClasses.map((cls) => (
@@ -393,7 +395,7 @@ export default function ScheduleDashboard() {
             <DayColumn
               key={dayKey}
               dayKey={dayKey}
-              dayLabel={DAY_LABELS[dayIdx]}
+              dayLabel={t(`datetime.weekdayShort.${DAY_KEYS[dayIdx]}`).toUpperCase()}
               dayDate={day.getDate()}
               classes={classesByDay[dayIdx]}
               onClassPress={handleClassPress}
@@ -428,9 +430,9 @@ export default function ScheduleDashboard() {
               </TouchableOpacity>
             )}
             <Text size="screen" weight="bold" tone="strong">
-              {isMobile ? 'Schedule' : 'Schedule Dashboard'}
+              {isMobile ? t('nav.schedule') : t('owner.schedule.titleDesktop')}
             </Text>
-            {!isMobile && <Text size="meta" tone="muted">Manage your weekly class schedule</Text>}
+            {!isMobile && <Text size="meta" tone="muted">{t('owner.schedule.subtitle')}</Text>}
           </View>
           {isMobile ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -448,7 +450,7 @@ export default function ScheduleDashboard() {
               style={styles.createBtn}
               onPress={() => router.push('/create-class' as never)}>
               <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on}>Create Class</Text>
+              <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.schedule.createClass')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -479,8 +481,8 @@ export default function ScheduleDashboard() {
             <View style={styles.viewToggle}>
               <SegmentedToggle<ViewMode>
                 options={[
-                  { value: 'week', label: 'Week' },
-                  { value: 'list', label: 'List' },
+                  { value: 'week', label: t('tabs.schedule.week') },
+                  { value: 'list', label: t('owner.schedule.list') },
                 ]}
                 value={viewMode}
                 onChange={setViewMode}

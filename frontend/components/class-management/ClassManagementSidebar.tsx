@@ -1,17 +1,18 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TouchableOpacity, View } from 'react-native';
 import { SafeScreen } from '@/components/SafeScreen';
 import { Text, Icon, type IconName } from '@/components/cleanink';
 import { Space } from '@/constants/design';
 import { styles } from './class-management.styles';
 
-const NAV_ITEMS: { label: string; key: string; enabled: boolean; icon: IconName }[] = [
-  { label: 'Dashboard', key: 'dashboard', enabled: false, icon: 'dashboard' },
-  { label: 'Schedule', key: 'schedule', enabled: true, icon: 'schedule' },
-  { label: 'Classes', key: 'classes', enabled: true, icon: 'classes' },
-  { label: 'Members', key: 'members', enabled: true, icon: 'members' },
-  { label: 'Coaches', key: 'coaches', enabled: true, icon: 'coach' },
-  { label: 'Settings', key: 'settings', enabled: true, icon: 'settings' },
+const NAV_ITEMS: { labelKey: string; key: string; enabled: boolean; icon: IconName }[] = [
+  { labelKey: 'nav.dashboard', key: 'dashboard', enabled: false, icon: 'dashboard' },
+  { labelKey: 'nav.schedule', key: 'schedule', enabled: true, icon: 'schedule' },
+  { labelKey: 'nav.classes', key: 'classes', enabled: true, icon: 'classes' },
+  { labelKey: 'nav.members', key: 'members', enabled: true, icon: 'members' },
+  { labelKey: 'nav.coaches', key: 'coaches', enabled: true, icon: 'coach' },
+  { labelKey: 'nav.settings', key: 'settings', enabled: true, icon: 'settings' },
 ];
 
 interface ClassManagementSidebarProps {
@@ -19,6 +20,7 @@ interface ClassManagementSidebarProps {
 }
 
 export function ClassManagementSidebar({ onNavigate }: ClassManagementSidebarProps) {
+  const { t } = useTranslation();
   return (
     <SafeScreen style={styles.sidebar} extraTopPadding={Space.lg}>
       <View style={styles.sidebarLogo}>
@@ -44,7 +46,7 @@ export function ClassManagementSidebar({ onNavigate }: ClassManagementSidebarPro
               activeOpacity={isDisabled ? 1 : 0.7}>
               <Icon name={item.icon} size={18} tone={tone} />
               <Text weight={isActive ? 'semibold' : 'medium'} tone={tone}>
-                {item.label}
+                {t(item.labelKey)}
               </Text>
             </TouchableOpacity>
           );

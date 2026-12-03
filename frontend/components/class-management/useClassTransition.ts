@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
+import i18n from '@/i18n';
 import { showConfirm, showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { STATE_NEXT_MAP, STATE_LABEL, type ClassState } from './classStates';
+import { STATE_NEXT_MAP, stateLabel, type ClassState } from './classStates';
 
 type ManuallyTransitionDto = components['schemas']['ManuallyTransitionClassStateDto'];
 type ManuallyTransitionResponse = components['schemas']['ManuallyTransitionClassStateResponseDto'];
@@ -45,12 +46,12 @@ export function useClassTransition({
     // carries an explicit `default` style because that is what showConfirm's web
     // branch looks for when choosing which handler window.confirm runs.
     showConfirm(
-      'Advance State',
-      `Move class to "${STATE_LABEL[nextState]}"?`,
+      i18n.t('classes.header.advanceTitle'),
+      i18n.t('classes.header.advanceMessage', { state: stateLabel(nextState) }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
+        { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Confirm',
+          text: i18n.t('classes.confirm'),
           style: 'default',
           onPress: async () => {
             setIsTransitioning(true);
@@ -66,8 +67,8 @@ export function useClassTransition({
               );
               onTransitionSuccess();
             } catch (err) {
-              const msg = err instanceof Error ? err.message : 'Transition failed';
-              showError('Error', msg);
+              const msg = err instanceof Error ? err.message : i18n.t('classes.header.transitionFailed');
+              showError(i18n.t('classes.errorTitle'), msg);
             } finally {
               setIsTransitioning(false);
             }

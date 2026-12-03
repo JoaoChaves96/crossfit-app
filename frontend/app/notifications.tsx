@@ -7,6 +7,9 @@
  * ground with muted ink and a quiet check. Data, handlers, and copy unchanged.
  */
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
+import { formatDate } from '@/utils/format-date';
 import { View, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { showConfirm } from '@/utils/alert';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -33,16 +36,16 @@ function getTimeAgo(dateString: string): string {
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
 
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffMins < 1) return i18n.t('notifications.time.justNow');
+  if (diffMins < 60) return i18n.t('notifications.time.minutesAgo', { n: diffMins });
 
   const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) return i18n.t('notifications.time.hoursAgo', { n: diffHours });
 
   const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffDays < 7) return i18n.t('notifications.time.daysAgo', { n: diffDays });
 
-  return date.toLocaleDateString();
+  return formatDate(date, {});
 }
 
 function NotificationItem({
@@ -97,6 +100,7 @@ function NotificationItem({
 }
 
 export default function NotificationsScreen() {
+  const { t } = useTranslation();
   const { notifications, loading, refresh, markAsRead, markAllAsRead, clearRead, unreadCount } =
     useNotifications();
   const router = useRouter();
@@ -115,12 +119,12 @@ export default function NotificationsScreen() {
     // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
     // no-op (`static alert() {}`), so on web Clear silently did nothing.
     showConfirm(
-      'Clear read notifications',
-      `Remove ${readCount} read notification${readCount === 1 ? '' : 's'}? This cannot be undone.`,
+      t('notifications.clearTitle'),
+      t('notifications.clearMessage', { count: readCount }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => {} },
+        { text: t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
-          text: 'Clear',
+          text: t('notifications.clearConfirm'),
           style: 'destructive',
           onPress: () => {
             void clearRead();
@@ -149,7 +153,7 @@ export default function NotificationsScreen() {
           >
             <Icon name="back" size={24} tone={Ink.strong} />
           </TouchableOpacity>
-          <Text size="screen" weight="bold" tracking="tight">Notifications</Text>
+          <Text size="screen" weight="bold" tracking="tight">{t('notifications.title')}</Text>
         </View>
         <View style={styles.headerActions}>
           {unreadCount > 0 && (
@@ -158,7 +162,7 @@ export default function NotificationsScreen() {
               onPress={markAllAsRead}
               testID="mark-all-read-button"
             >
-              <Text size="meta" weight="semibold" tone={Ink.strong}>Mark all as read</Text>
+              <Text size="meta" weight="semibold" tone={Ink.strong}>{t('notifications.markAllRead')}</Text>
             </TouchableOpacity>
           )}
           {readCount > 0 && (
@@ -167,7 +171,7 @@ export default function NotificationsScreen() {
               onPress={handleClearRead}
               testID="clear-read-button"
             >
-              <Text size="meta" weight="semibold" tone={Ink.muted}>Clear read</Text>
+              <Text size="meta" weight="semibold" tone={Ink.muted}>{t('notifications.clearRead')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -196,7 +200,7 @@ export default function NotificationsScreen() {
               <Icon name="bell" size={30} tone={Ink.faint} />
             </View>
             <Text size="body" tone={Ink.muted} testID="notifications-empty">
-              No notifications yet
+              {t('notifications.empty')}
             </Text>
           </View>
         }

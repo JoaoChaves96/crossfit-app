@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { createApiClient, ApiError } from '@/utils/api-client';
 import { Ink, Status } from '@/constants/design';
 import { Text, Button, PasswordField } from '@/components/cleanink';
@@ -20,6 +21,7 @@ type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
  * system, so nothing here turns green.
  */
 export function ChangePasswordSection({ token }: { token: string | null }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -58,18 +60,18 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
     if (isSaving) return;
 
     if (currentPassword === '' || newPassword === '' || confirm === '') {
-      setError('Fill in all three fields.');
+      setError(t('profile.changePassword.fillAll'));
       return;
     }
     if (newPassword !== confirm) {
-      setError('The new passwords do not match.');
+      setError(t('profile.changePassword.mismatch'));
       return;
     }
     // Checked here as well as on the server: this is the one 400 the backend
     // returns that is not about the current password, and keeping it client-side
     // means the server's 400 has exactly one meaning to report below.
     if (newPassword === currentPassword) {
-      setError('Your new password is the same as your current one.');
+      setError(t('profile.changePassword.same'));
       return;
     }
 
@@ -90,11 +92,11 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
       // A 400 here means the current password was wrong: the session itself is
       // valid (that would be a 401), and every other 400 case is caught above.
       if (err instanceof ApiError && err.status === 400) {
-        setError('That current password is not right.');
+        setError(t('profile.changePassword.wrongCurrent'));
       } else if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(t('errors.generic'));
       }
     } finally {
       setIsSaving(false);
@@ -103,9 +105,9 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
 
   return (
     <View style={styles.section}>
-      <Text size="label" weight="semibold" tone={Ink.faint} upper>SECURITY</Text>
+      <Text size="label" weight="semibold" tone={Ink.faint} upper>{t('profile.changePassword.heading')}</Text>
       <Text size="body" tone={Ink.muted} style={styles.description}>
-        Change the password you use to sign in.
+        {t('profile.changePassword.description')}
       </Text>
 
       <View style={styles.card}>
@@ -113,7 +115,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
           <>
             <PasswordField
               testID="change-password-current-input"
-              label="Current password"
+              label={t('profile.changePassword.current')}
               value={currentPassword}
               onChangeText={edit(setCurrentPassword)}
               editable={!isSaving}
@@ -121,7 +123,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
             />
             <PasswordField
               testID="change-password-new-input"
-              label="New password"
+              label={t('profile.changePassword.new')}
               value={newPassword}
               onChangeText={edit(setNewPassword)}
               editable={!isSaving}
@@ -129,7 +131,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
             />
             <PasswordField
               testID="change-password-confirm-input"
-              label="Confirm new password"
+              label={t('profile.changePassword.confirm')}
               value={confirm}
               onChangeText={edit(setConfirm)}
               editable={!isSaving}
@@ -151,7 +153,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
               <View style={styles.actionItem}>
                 <Button
                   testID="change-password-cancel-btn"
-                  label="Cancel"
+                  label={t('common.cancel')}
                   variant="quiet"
                   onPress={handleCancel}
                 />
@@ -159,7 +161,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
               <View style={styles.actionItem}>
                 <Button
                   testID="change-password-submit-btn"
-                  label="Update password"
+                  label={t('profile.changePassword.update')}
                   variant="quiet"
                   loading={isSaving}
                   onPress={handleSubmit}
@@ -171,7 +173,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
           <>
             <Button
               testID="change-password-open-btn"
-              label="Change password"
+              label={t('profile.changePassword.open')}
               variant="quiet"
               onPress={handleOpen}
             />
@@ -181,7 +183,7 @@ export function ChangePasswordSection({ token }: { token: string | null }) {
                 size="meta"
                 tone={Ink.muted}
                 style={styles.confirmation}>
-                Password changed. We emailed you to confirm.
+                {t('profile.changePassword.changed')}
               </Text>
             ) : null}
           </>
