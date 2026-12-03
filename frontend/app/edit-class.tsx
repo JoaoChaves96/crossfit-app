@@ -15,10 +15,10 @@ import { useGym } from '@/hooks/useGym';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useSafeAreaTop } from '@/components/SafeScreen';
-import { Text, Icon, Button, SelectField } from '@/components/cleanink';
+import { Text, Icon, Button, SelectField, SegmentedToggle } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
-import { showConfirm, showError } from '@/utils/alert';
+import { showConfirm, showError, showAlert } from '@/utils/alert';
 import { trimTime } from '@/utils/datetime';
 import { components } from '@/types/api.gen';
 import { ClassState, stateLabel } from '@/components/class-management/classStates';
@@ -29,10 +29,16 @@ type ClassDetail = components['schemas']['ClassScheduleItemDto'];
 type EditClassPayload = components['schemas']['EditClassDto'];
 type EditClassResponse = components['schemas']['EditClassResponseDto'];
 type DeleteClassResponse = components['schemas']['DeleteClassResponseDto'];
+type CancelFollowingSeriesResponse = components['schemas']['CancelFollowingSeriesResponseDto'];
+type EditFollowingSeriesResponse = components['schemas']['EditFollowingSeriesResponseDto'];
+type EditFollowingSeriesPayload = components['schemas']['EditFollowingSeriesDto'];
+type SkippedClass = components['schemas']['SkippedClassDto'];
 type Coach = components['schemas']['CoachListItemDto'];
 type GetCoachesResponse = components['schemas']['GetCoachesResponseDto'];
 type GetClassTypesResponse = components['schemas']['GetClassTypesResponseDto'];
 type GetSpacesResponse = components['schemas']['GetSpacesResponseDto'];
+
+type Scope = 'thisClass' | 'following';
 
 /**
  * The backend permits editing and deleting a class only while it is `published`
@@ -155,6 +161,46 @@ function isFormDirty(form: FormState, baseline: FormState): boolean {
   return (Object.keys(baseline) as (keyof FormState)[]).some(
     (key) => form[key] !== baseline[key],
   );
+}
+
+/**
+ * Fields that differ from baseline, excluding scheduledDate. Compares trimmed
+ * values; a blank or non-numeric value is never sent as a change.
+ */
+function getChangedFields(form: FormState, baseline: FormState): EditFollowingSeriesPayload {
+  const payload: EditFollowingSeriesPayload = {};
+  const changed = (key: keyof FormState) => {
+    const value = form[key].trim();
+    return value !== '' && value !== baseline[key].trim() ? value : null;
+  };
+  (['classTypeId', 'coachUserId', 'spaceId', 'scheduledTime'] as const).forEach((key) => {
+    const value = changed(key);
+    if (value !== null) payload[key] = value;
+  });
+  (['capacity', 'duration'] as const).forEach((key) => {
+    const value = changed(key);
+    if (value !== null && !isNaN(Number(value))) payload[key] = Number(value);
+  });
+  return payload;
+}
+
+/** Result summary shared by the cancel and edit cascades; `count` drives i18next plurals. */
+function buildCascadeResultMessage(
+  countKey: 'followingResult' | 'followingUpdated',
+  count: number,
+  skipped: SkippedClass[],
+): string {
+  const lines = [i18n.t(`classes.edit.${countKey}`, { count })];
+  if (skipped.length > 0) {
+    lines.push(i18n.t('classes.edit.followingSkipped', { count: skipped.length }));
+    skipped.forEach((item) => {
+      const reasonText = i18n.t(`classes.edit.skip.${item.reason}`, {
+        defaultValue: i18n.t('classes.edit.skip.failed'),
+      });
+      lines.push(`• ${item.scheduledDate}: ${reasonText}`);
+    });
+  }
+  return lines.join('\n');
 }
 
 function validate(form: FormState): FormErrors {
@@ -288,6 +334,7 @@ export default function EditClassScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [scope, setScope] = useState<Scope>('thisClass');
 
   const fetchAllData = useCallback(async () => {
     if (!token || !currentGymId || !classId) return;
@@ -353,31 +400,104 @@ export default function EditClassScreen() {
     fetchAllData();
   }, [fetchAllData]);
 
+  // The "date only changes for this class" error is stale once scope or date changes.
+  useEffect(() => {
+    setFormErrors((prev) =>
+      prev.scheduledDate === i18n.t('classes.edit.dateNotInSeries')
+        ? { ...prev, scheduledDate: undefined }
+        : prev,
+    );
+  }, [scope, form.scheduledDate]);
+
   const handleSave = async () => {
     const errors = validate(form);
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
     if (!token || !currentGymId || !classId) return;
 
+    // Check if this is a series class with 'following' scope
+    const isSeriesClass = classLoadState.status === 'success' && classLoadState.data.seriesId;
+    const isFollowingScope = scope === 'following';
+    const dateChanged = form.scheduledDate.trim() !== baselineForm.scheduledDate.trim();
+
+    // If cascade and date changed, show inline error
+    if (isSeriesClass && isFollowingScope && dateChanged) {
+      setFormErrors((prev) => ({
+        ...prev,
+        scheduledDate: i18n.t('classes.edit.dateNotInSeries'),
+      }));
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
       const client = createApiClient({ token });
-      const payload: EditClassPayload = {
-        ...(form.classTypeId ? { classTypeId: form.classTypeId } : {}),
-        ...(form.coachUserId ? { coachUserId: form.coachUserId } : {}),
-        ...(form.spaceId ? { spaceId: form.spaceId } : {}),
-        ...(form.scheduledDate.trim() ? { scheduledDate: form.scheduledDate.trim() } : {}),
-        ...(form.scheduledTime.trim() ? { scheduledTime: form.scheduledTime.trim() } : {}),
-        ...(form.capacity.trim() ? { capacity: Number(form.capacity) } : {}),
-        ...(form.duration.trim() ? { duration: Number(form.duration) } : {}),
-      };
-      await client.patch<EditClassResponse>(
-        `/api/gyms/${currentGymId}/classes/${classId}`,
-        payload as unknown as Record<string, unknown>
-      );
-      router.push(`/class-management?classId=${classId}` as never);
+
+      if (isSeriesClass && isFollowingScope) {
+        // Check if any cascadable fields changed
+        const changedFields = getChangedFields(form, baselineForm);
+        if (Object.keys(changedFields).length === 0) {
+          // Nothing changed in cascadable fields, don't save
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Show confirm dialog
+        const confirmed = await new Promise<boolean>((resolve) => {
+          showConfirm(
+            i18n.t('classes.edit.saveChanges'),
+            i18n.t('classes.edit.saveFollowingMessage'),
+            [
+              {
+                text: i18n.t('common.cancel'),
+                style: 'cancel',
+                onPress: () => resolve(false),
+              },
+              {
+                text: i18n.t('common.save'),
+                style: 'default',
+                onPress: () => resolve(true),
+              },
+            ]
+          );
+        });
+
+        if (!confirmed) {
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Call cascade edit endpoint
+        const response = await client.patch<EditFollowingSeriesResponse>(
+          `/api/gyms/${currentGymId}/classes/${classId}/series/following`,
+          changedFields as Record<string, unknown>
+        );
+
+        // Show result alert
+        const resultMessage = buildCascadeResultMessage('followingUpdated', response.updated, response.skipped);
+        showAlert(i18n.t('classes.edit.saveChanges'), resultMessage);
+
+        // Navigate after alert
+        router.push(`/class-management?classId=${classId}` as never);
+      } else {
+        // Single class save (or non-series class)
+        const payload: EditClassPayload = {
+          ...(form.classTypeId ? { classTypeId: form.classTypeId } : {}),
+          ...(form.coachUserId ? { coachUserId: form.coachUserId } : {}),
+          ...(form.spaceId ? { spaceId: form.spaceId } : {}),
+          ...(form.scheduledDate.trim() ? { scheduledDate: form.scheduledDate.trim() } : {}),
+          ...(form.scheduledTime.trim() ? { scheduledTime: form.scheduledTime.trim() } : {}),
+          ...(form.capacity.trim() ? { capacity: Number(form.capacity) } : {}),
+          ...(form.duration.trim() ? { duration: Number(form.duration) } : {}),
+        };
+        await client.patch<EditClassResponse>(
+          `/api/gyms/${currentGymId}/classes/${classId}`,
+          payload as unknown as Record<string, unknown>
+        );
+        router.push(`/class-management?classId=${classId}` as never);
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : i18n.t('classes.edit.failedSave');
@@ -392,9 +512,14 @@ export default function EditClassScreen() {
 
     // `showConfirm`, never `Alert.alert`: react-native-web's Alert is a literal
     // no-op (`static alert() {}`), so on web Delete Class silently did nothing.
+    const isSeriesClass = classLoadState.status === 'success' && classLoadState.data.seriesId;
+    const confirmMessage = isSeriesClass && scope === 'following'
+      ? i18n.t('classes.edit.deleteFollowingMessage')
+      : i18n.t('classes.edit.deleteMessage');
+
     showConfirm(
       i18n.t('classes.edit.deleteClass'),
-      i18n.t('classes.edit.deleteMessage'),
+      confirmMessage,
       [
         { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => {} },
         {
@@ -404,10 +529,28 @@ export default function EditClassScreen() {
             setIsDeleting(true);
             try {
               const client = createApiClient({ token });
-              await client.delete<DeleteClassResponse>(
-                `/api/gyms/${currentGymId}/classes/${classId}`
-              );
-              router.push('/schedule-dashboard' as never);
+
+              if (scope === 'following' && isSeriesClass) {
+                // Cascade delete: POST to cancel-following
+                const response = await client.post<CancelFollowingSeriesResponse>(
+                  `/api/gyms/${currentGymId}/classes/${classId}/series/cancel-following`
+                );
+
+                // Show result summary. showAlert blocks on web (window.alert) and is
+                // fire-and-forget on native (Alert.alert), so navigate unconditionally after.
+                const resultMessage = buildCascadeResultMessage('followingResult', response.cancelled, response.skipped);
+                showAlert(
+                  i18n.t('classes.edit.deleteClass'),
+                  resultMessage
+                );
+                router.push('/schedule-dashboard' as never);
+              } else {
+                // Single delete: DELETE the class
+                await client.delete<DeleteClassResponse>(
+                  `/api/gyms/${currentGymId}/classes/${classId}`
+                );
+                router.push('/schedule-dashboard' as never);
+              }
             } catch (err: unknown) {
               const message = err instanceof Error ? err.message : i18n.t('classes.edit.failedDelete');
               showError(i18n.t('classes.errorTitle'), message);
@@ -418,7 +561,7 @@ export default function EditClassScreen() {
         },
       ]
     );
-  }, [token, currentGymId, classId, router]);
+  }, [token, currentGymId, classId, router, classLoadState, scope]);
 
   const classTypeItems = classTypesFetch.status === 'success' ? classTypesFetch.data : [];
   const coachItems = coachesFetch.status === 'success' ? coachesFetch.data : [];
@@ -587,6 +730,24 @@ export default function EditClassScreen() {
             </View>
             {!isMobile && <View style={styles.rowItem} />}
           </View>
+
+          {/* Series scope selector — shown only for series classes */}
+          {classLoadState.status === 'success' && classLoadState.data.seriesId && (
+            <View style={styles.fieldContainer}>
+              <Text size="label" weight="semibold" tone="faint" upper>
+                {t('classes.edit.scope.label')}
+              </Text>
+              <SegmentedToggle<Scope>
+                testIDPrefix="edit-class-scope"
+                options={[
+                  { value: 'thisClass', label: t('classes.edit.scope.thisClass') },
+                  { value: 'following', label: t('classes.edit.scope.following') },
+                ]}
+                value={scope}
+                onChange={setScope}
+              />
+            </View>
+          )}
 
           {/* Divider */}
           <View style={styles.divider} />

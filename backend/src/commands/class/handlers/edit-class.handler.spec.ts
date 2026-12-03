@@ -871,4 +871,72 @@ describe('EditClassHandler', () => {
       expect(classRepository.save).not.toHaveBeenCalled();
     });
   });
+
+  describe('relation edits are re-pointed and the response names come from the reload', () => {
+    // The handler later overwrites the relations on the saved object, so capture them at call time.
+    let relationsAtSave: Pick<ClassEntity, 'classType' | 'coach' | 'space'>;
+
+    function arrange(reload: ClassEntity | null) {
+      const cls = buildPublishedClass();
+      jest
+        .spyOn(classRepository, 'getClassById')
+        .mockResolvedValueOnce(cls)
+        .mockResolvedValueOnce(reload);
+      jest
+        .spyOn(classTypeService, 'getClassTypeById')
+        .mockResolvedValue({ id: 'ct-new', gymId: mockGymId } as any);
+      jest
+        .spyOn(gymStaffService, 'getGymStaffByUserAndGym')
+        .mockResolvedValue({ role: 'coach', status: 'active' } as any);
+      jest
+        .spyOn(spaceService, 'getSpaceById')
+        .mockResolvedValue({ id: 'space-new', gymId: mockGymId } as any);
+      jest.spyOn(classRepository, 'save').mockImplementation(async (entity) => {
+        relationsAtSave = {
+          classType: entity.classType,
+          coach: entity.coach,
+          space: entity.space,
+        };
+        return entity;
+      });
+      jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(0);
+      return new EditClassCommand(
+        mockGymId,
+        mockClassId,
+        'ct-new',
+        'coach-new',
+        'space-new',
+      );
+    }
+
+    it('saves relation stubs for the changed relations and names the response from the reloaded entity', async () => {
+      const reloaded = {
+        ...buildPublishedClass(),
+        classType: { id: 'ct-new', name: 'Yoga' },
+        coach: { id: 'coach-new', name: 'New Coach' },
+        space: { id: 'space-new', name: 'Annex' },
+      } as unknown as ClassEntity;
+
+      const result = await handler.execute(arrange(reloaded));
+
+      expect(relationsAtSave.classType).toEqual({ id: 'ct-new' });
+      expect(relationsAtSave.coach).toEqual({ id: 'coach-new' });
+      expect(relationsAtSave.space).toEqual({ id: 'space-new' });
+      expect(classRepository.getClassById).toHaveBeenLastCalledWith(
+        mockClassId,
+        mockGymId,
+      );
+      expect(result.classTypeName).toBe('Yoga');
+      expect(result.coachName).toBe('New Coach');
+      expect(result.spaceName).toBe('Annex');
+    });
+
+    it('does not throw when the reload finds nothing; names fall back', async () => {
+      const result = await handler.execute(arrange(null));
+
+      expect(result.classTypeName).toBe('Unknown');
+      expect(result.coachName).toBe('Unknown Coach');
+      expect(result.spaceName).toBe('Unknown Space');
+    });
+  });
 });

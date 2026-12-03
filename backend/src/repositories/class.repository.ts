@@ -212,4 +212,30 @@ export class ClassRepository {
       scheduledDate: toCalendarDay(r.scheduledDate),
     }));
   }
+
+  /**
+   * Find all non-deleted classes in a series with the same gym, whose scheduled
+   * date is on or after the given fromDate. The result is ordered by scheduledDate
+   * then scheduledTime ascending.
+   *
+   * Both seriesId and gymId are required to enforce tenant isolation.
+   * fromDate must be a 'YYYY-MM-DD' string; it is kept as a string in the query
+   * to match the date column's string representation.
+   */
+  async findFollowingInSeries(params: {
+    seriesId: string;
+    gymId: string;
+    fromDate: string;
+  }): Promise<ClassEntity[]> {
+    const asBound = (day: string) => day as unknown as Date;
+    return this.classRepository.find({
+      where: {
+        seriesId: params.seriesId,
+        gymId: params.gymId,
+        deletedAt: IsNull(),
+        scheduledDate: MoreThanOrEqual(asBound(params.fromDate)),
+      },
+      order: { scheduledDate: 'ASC', scheduledTime: 'ASC' },
+    });
+  }
 }

@@ -28,6 +28,11 @@ import { EditClassCommand } from '../../commands/class/edit-class.command';
 import { EditClassResponseDto } from '../../commands/class/dto/edit-class-response.dto';
 import { DeleteClassCommand } from '../../commands/class/delete-class.command';
 import { DeleteClassResponseDto } from '../../commands/class/dto/delete-class-response.dto';
+import { CancelFollowingSeriesCommand } from '../../commands/class/cancel-following-series.command';
+import { CancelFollowingSeriesResponseDto } from '../../commands/class/dto/cancel-following-series-response.dto';
+import { EditFollowingSeriesCommand } from '../../commands/class/edit-following-series.command';
+import { EditFollowingSeriesDto, EditFollowingSeriesResponseDto } from '../../commands/class/dto/edit-following-series.dto';
+import { HttpCode } from '@nestjs/common';
 import {
   ApiTags,
   ApiBearerAuth,
@@ -232,6 +237,69 @@ export class ClassSchedulingController {
     @Param('classId') classId: string,
   ): Promise<DeleteClassResponseDto> {
     const command = new DeleteClassCommand(gymId, classId);
+
+    return this.commandBus.execute(command);
+  }
+
+  @Post('/:classId/series/cancel-following')
+  @Role('owner')
+  @ApiOperation({
+    summary: 'Cancel this and all following classes in a series',
+    description:
+      'Soft-delete a class and all subsequent classes in its series. Only gym owners can perform this action. Only published classes are cancelled; non-published classes are skipped with reason. The operation continues even if individual class deletions fail and returns a summary of what succeeded and what was skipped.',
+  })
+  @ApiParam({ name: 'gymId', description: 'Gym ID' })
+  @ApiParam({ name: 'classId', description: 'Class ID (anchor for the series)' })
+  @ApiResponse({
+    status: 201,
+    description: 'Series cancellation summary returned',
+    type: CancelFollowingSeriesResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Class is not part of a series',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Owner role required' })
+  @ApiResponse({ status: 404, description: 'Class not found in gym' })
+  async cancelFollowingSeries(
+    @Param('gymId') gymId: string,
+    @Param('classId') classId: string,
+  ): Promise<CancelFollowingSeriesResponseDto> {
+    const command = new CancelFollowingSeriesCommand(gymId, classId);
+
+    return this.commandBus.execute(command);
+  }
+
+  @Patch('/:classId/series/following')
+  @Role('owner')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Edit this and all following classes in a series',
+    description:
+      'Update a class and all subsequent classes in its series with the supplied fields. Only gym owners can perform this action. Only published classes are updated; non-published classes are skipped with reason. Fields not supplied in the request body are left unchanged on each class. An empty request body returns 400.',
+  })
+  @ApiParam({ name: 'gymId', description: 'Gym ID' })
+  @ApiParam({ name: 'classId', description: 'Class ID (anchor for the series)' })
+  @ApiBody({ type: EditFollowingSeriesDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Series edit summary returned',
+    type: EditFollowingSeriesResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Class is not part of a series or no fields to update',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Owner role required' })
+  @ApiResponse({ status: 404, description: 'Class not found in gym' })
+  async editFollowingSeries(
+    @Param('gymId') gymId: string,
+    @Param('classId') classId: string,
+    @Body(ValidationPipe) patch: EditFollowingSeriesDto,
+  ): Promise<EditFollowingSeriesResponseDto> {
+    const command = new EditFollowingSeriesCommand(gymId, classId, patch);
 
     return this.commandBus.execute(command);
   }

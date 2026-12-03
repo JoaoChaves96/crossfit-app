@@ -565,7 +565,30 @@
         "inProgress": "Ce cours est en cours et ne peut plus être modifié.",
         "completed": "Ce cours est terminé et ne peut plus être modifié.",
         "archived": "Ce cours est archivé et ne peut plus être modifié."
-      }
+      },
+      "deleteFollowingMessage": "Supprimer ce cours et tous les cours ultérieurs de la série ?",
+      "scope": {
+        "label": "S'applique à",
+        "thisClass": "Ce cours uniquement",
+        "following": "Ce cours et les suivants"
+      },
+      "followingResult_one": "{{count}} cours supprimé",
+      "followingResult_other": "{{count}} cours supprimés",
+      "followingUpdated_one": "{{count}} cours mis à jour",
+      "followingUpdated_other": "{{count}} cours mis à jour",
+      "followingUpdated_many": "{{count}} cours mis à jour",
+      "followingSkipped_one": "{{count}} cours ignoré",
+      "followingSkipped_other": "{{count}} cours ignorés",
+      "saveFollowingMessage": "Appliquer ces modifications à ce cours et tous les suivants de la série ?",
+      "dateNotInSeries": "La date ne peut être modifiée que pour ce cours. Choisissez « Ce cours uniquement » pour le déplacer.",
+      "skip": {
+        "not_published": "Le cours n'est pas publié",
+        "capacity_below_booked": "La capacité est inférieure au nombre de réservations",
+        "invalid_time": "La nouvelle heure n'est pas valide dans le fuseau horaire de la salle",
+        "failed": "Modification impossible"
+      },
+      "followingResult_many": "{{count}} cours supprimés",
+      "followingSkipped_many": "{{count}} cours ignorés"
     },
     "management": {
       "tabInfo": "Infos",

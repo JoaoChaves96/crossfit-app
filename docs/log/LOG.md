@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-03
 
+- **Recurring series management.** Owners cancel or edit "this and following" from any series class (two routes, per-class skip reasons, per-class notifications); waitlisted athletes are now told of a cancellation. Also fixed: editing coach, space or class type never saved. Uncommitted at time of writing.
+
 - **Athlete schedule shows only the current period.** Week = this Monday–Sunday and Day = today, in the gym's zone; before, Week listed every past class and Day fell back to the nearest day. A quiet week or day now says "no classes scheduled this week / today" (all eight locales). Uncommitted at time of writing.
 
 - **Translations, stage 2.** pt-BR, de, es, fr, it, nl added and enabled on both sides (screens, notifications, three emails); drafted by Claude, no native review yet. Price placeholders pinned to `75.50` to match the parser.

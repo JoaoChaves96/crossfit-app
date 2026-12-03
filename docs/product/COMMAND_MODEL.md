@@ -47,7 +47,7 @@ Commands are grouped by actor role (Athlete, Coach, Gym Owner, Platform Admin) a
 4. UpdateClassStructure
 5. ManuallyTransitionClassState
 
-### Gym Owner Commands (15 total)
+### Gym Owner Commands (17 total)
 
 1. RegisterGym
 2. UpdateGymProfile
@@ -64,6 +64,8 @@ Commands are grouped by actor role (Athlete, Coach, Gym Owner, Platform Admin) a
 13. InviteCoach
 14. ChangeCoachStatus
 15. ManuallyTransitionClassState
+16. CancelFollowingSeries
+17. EditFollowingSeries
 
 ### Platform Admin Commands (4 total)
 
@@ -1309,6 +1311,35 @@ Commands are grouped by actor role (Athlete, Coach, Gym Owner, Platform Admin) a
 
 ---
 
+#### Command: CancelFollowingSeries
+
+**Actor(s):** Gym Owner
+
+**Intent:** Cancel a class and every later class of its series (`DeleteClass` applied to each).
+
+**Required Inputs:** `classId` (anchor, must have a `series_id`), `gymId`.
+
+**Result:** `{ cancelled, skipped: [{ classId, scheduledDate, reason }] }`. A class that is not `published` is skipped.
+One `class.cancelled` event per class, to booked and waitlisted athletes.
+
+**Failure Conditions:** anchor not in the gym (404); anchor not part of a series (400).
+
+---
+
+#### Command: EditFollowingSeries
+
+**Actor(s):** Gym Owner
+
+**Intent:** Apply the changed fields to a class and every later class of its series (`UpdateClassStructure` applied to each).
+
+**Required Inputs:** `classId` (anchor, series class); at least one of class type, coach, space, time, capacity, duration. No date.
+
+**Result:** `{ updated, skipped: [{ classId, scheduledDate, reason }] }`. Skipped: not published, capacity below booked, invalid time.
+
+**Failure Conditions:** empty patch (400); class type, coach or space not valid in the gym; anchor not in a series (400).
+
+---
+
 #### Command: ManuallyTransitionClassState
 
 **Actor(s):** Gym Owner
@@ -1562,7 +1593,6 @@ The following actions are **not** modeled as commands in the MVP:
 
 | Non-Command                         | Reason                                                                                                         |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **CreateRecurringClassSeries**      | MVP supports single-session classes only (DECISIONS.md). No concept of "repeat every Monday."                  |
 | **PromoteWaitlistWithConfirmation** | Waitlist promotion is automatic and immediate; no confirmation window (DECISIONS.md).                          |
 | **EditResultWithTimeWindow**        | Athletes can edit results until archived; no time-window cutoff (DECISIONS.md).                                |
 | **ApproveWaitlistPromotion**        | Promotion is automatic; no approval step exists.                                                               |

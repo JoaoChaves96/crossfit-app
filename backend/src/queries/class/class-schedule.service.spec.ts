@@ -789,4 +789,18 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
     expect(countBookedBookings).toHaveBeenCalledWith('c1');
     expect(countBookedBookingsByClasses).not.toHaveBeenCalled();
   });
+
+  it('getClassDetail returns seriesId for a series class and null otherwise', async () => {
+    // Test case 1: class with seriesId
+    getClassById.mockResolvedValue(buildClass({ id: 'c1', seriesId: 'series-1' }));
+    countBookedBookings.mockResolvedValue(0);
+
+    let result = await service.getClassDetail('gym-1', 'c1');
+    expect(result.seriesId).toBe('series-1');
+
+    // Test case 2: class without seriesId
+    getClassById.mockResolvedValue(buildClass({ id: 'c2', seriesId: null }));
+    result = await service.getClassDetail('gym-1', 'c2');
+    expect(result.seriesId).toBeNull();
+  });
 });

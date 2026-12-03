@@ -14,7 +14,7 @@ they disagree, and history lives in `docs/log/`.**
 | Accounts and auth | Register, login (JWT), forgot and reset password, change password, switch active gym, invites for athletes and coaches (accept flow), password and invite emails (Resend) | `backend/src/api/auth/`, `api/invite/`; screens `login`, `register`, `forgot-password`, `reset-password/[token]`, `invite/[inviteToken]`, `(tabs)/profile` |
 | Gym setup | Create a gym, profile (name, description, location, timezone, logo URL), one gym per owner, a gym freezes read-only when suspended | `api/gym/`, `GymProfileController`; `gym-setup`, `components/gym-settings/ProfileTab` |
 | Gym configuration | Spaces, class types, membership plans | `GymConfigurationController`; `components/gym-settings/*Tab` |
-| Classes | Create, edit, delete; weekly recurring series (create only); programming; lifecycle Published → Booking Closed → In Progress → Completed → Archived, advanced every minute by a scheduler or manually; start time stored as an instant in the gym's own timezone | `ClassSchedulingController`, `ClassProgrammingController`, `class-lifecycle.scheduler.ts`; `create-class`, `edit-class`, `class-management/*` |
+| Classes | Create, edit, delete; weekly recurring series (create; cancel or edit "this and following"); programming; lifecycle Published → Booking Closed → In Progress → Completed → Archived, advanced every minute by a scheduler or manually; start time stored as an instant in the gym's own timezone | `ClassSchedulingController`, `ClassProgrammingController`, `class-lifecycle.scheduler.ts`; `create-class`, `edit-class`, `class-management/*` |
 | Booking | Book, cancel, waitlist with promotion, class visibility gated by the athlete's plan and its expiry | `ClassBookingController`; `(tabs)/schedule`, `(tabs)/my-bookings`, `class-details` |
 | Attendance and results | Mark attendance, log and edit results, personal training history | `ClassResultsController`, `AthleteController` (`athletes/me/history`); `coach-mark-attendance`, `log-results`, `(tabs)/training-history` |
 | Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
@@ -40,7 +40,6 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Personal records, beyond v1:** favourites, sort, export, a coach or owner view (needs a visibility decision first), and the wider catalogue (Notables, Games, gymnastics, monostructural).
 - **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
 - **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`; none is built, and there is no admin actor in MVP. The operator suspends a gym with `scripts/gym-status.sh` (see `docs/DECISIONS.md`). Every role sees a "This gym is suspended" bar (`GymSuspendedBanner`, fed by `status` on `GET /api/me/gyms`); a blocked write still shows the generic 403 copy.
-- **Recurring series management** (edit or cancel a series, "this and following"): deferred until an owner asks.
 
 ## Open
 

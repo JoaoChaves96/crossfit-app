@@ -45,6 +45,12 @@ describe('DeleteClassHandler', () => {
     );
   }
 
+  function waitlistedBy(...userIds: string[]): BookingEntity[] {
+    return userIds.map(
+      (userId) => ({ userId, status: 'waitlisted' }) as BookingEntity,
+    );
+  }
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -60,6 +66,7 @@ describe('DeleteClassHandler', () => {
           provide: BookingRepository,
           useValue: {
             getBookedBookingsByClass: jest.fn().mockResolvedValue([]),
+            getWaitlistedBookingsByClass: jest.fn().mockResolvedValue([]),
           },
         },
         {
@@ -168,6 +175,9 @@ describe('DeleteClassHandler', () => {
       jest
         .spyOn(bookingRepository, 'getBookedBookingsByClass')
         .mockResolvedValue(bookedBy('athlete-1', 'athlete-2'));
+      jest
+        .spyOn(bookingRepository, 'getWaitlistedBookingsByClass')
+        .mockResolvedValue([]);
 
       await handler.execute(new DeleteClassCommand(mockGymId, mockClassId));
 
@@ -181,6 +191,7 @@ describe('DeleteClassHandler', () => {
           '2026-06-01',
           '10:00',
           ['athlete-1', 'athlete-2'],
+          [],
         ),
       );
     });
@@ -193,6 +204,38 @@ describe('DeleteClassHandler', () => {
       await handler.execute(new DeleteClassCommand(mockGymId, mockClassId));
 
       expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+
+    it('should emit class.cancelled with waitlisted user ids', async () => {
+      jest
+        .spyOn(bookingRepository, 'getBookedBookingsByClass')
+        .mockResolvedValue(bookedBy('athlete-1', 'athlete-2'));
+      jest
+        .spyOn(bookingRepository, 'getWaitlistedBookingsByClass')
+        .mockResolvedValue(waitlistedBy('waitlist-1', 'waitlist-2'));
+
+      await handler.execute(new DeleteClassCommand(mockGymId, mockClassId));
+
+      expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+      const emittedEvent = (eventEmitter.emit as jest.Mock).mock.calls[0][1];
+      expect(emittedEvent.waitlistedUserIds).toEqual(['waitlist-1', 'waitlist-2']);
+      expect(emittedEvent.bookedUserIds).toEqual(['athlete-1', 'athlete-2']);
+    });
+
+    it('should emit when only waitlisted athletes exist', async () => {
+      jest
+        .spyOn(bookingRepository, 'getBookedBookingsByClass')
+        .mockResolvedValue([]);
+      jest
+        .spyOn(bookingRepository, 'getWaitlistedBookingsByClass')
+        .mockResolvedValue(waitlistedBy('waitlist-1'));
+
+      await handler.execute(new DeleteClassCommand(mockGymId, mockClassId));
+
+      expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+      const emittedEvent = (eventEmitter.emit as jest.Mock).mock.calls[0][1];
+      expect(emittedEvent.waitlistedUserIds).toEqual(['waitlist-1']);
+      expect(emittedEvent.bookedUserIds).toEqual([]);
     });
 
     it('should not emit when the state guard rejects the delete', async () => {

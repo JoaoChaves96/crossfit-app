@@ -45,7 +45,12 @@ export class DeleteClassHandler implements ICommandHandler<DeleteClassCommand> {
       await this.bookingRepository.getBookedBookingsByClass(cls.id)
     ).map((booking) => booking.userId);
 
-    if (bookedUserIds.length > 0) {
+    // Waitlisted athletes are also notified the class is cancelled.
+    const waitlistedUserIds = (
+      await this.bookingRepository.getWaitlistedBookingsByClass(cls.id)
+    ).map((booking) => booking.userId);
+
+    if (bookedUserIds.length > 0 || waitlistedUserIds.length > 0) {
       this.eventEmitter.emit(
         'class.cancelled',
         new ClassCancelledEvent(
@@ -55,6 +60,7 @@ export class DeleteClassHandler implements ICommandHandler<DeleteClassCommand> {
           toCalendarDay(cls.scheduledDate),
           cls.scheduledTime,
           bookedUserIds,
+          waitlistedUserIds,
         ),
       );
     }

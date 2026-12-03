@@ -557,9 +557,29 @@
       "saveChanges": "Save Changes",
       "deleteClass": "Delete Class",
       "deleteMessage": "Are you sure you want to delete this class? This action cannot be undone.",
+      "deleteFollowingMessage": "Delete this class and all later classes in the series?",
       "failedLoad": "Failed to load class",
       "failedSave": "Failed to save changes. Please try again.",
       "failedDelete": "Failed to delete class",
+      "scope": {
+        "label": "Applies to",
+        "thisClass": "Just this class",
+        "following": "This and following"
+      },
+      "followingResult_one": "{{count}} class cancelled",
+      "followingResult_other": "{{count}} classes cancelled",
+      "followingUpdated_one": "{{count}} class updated",
+      "followingUpdated_other": "{{count}} classes updated",
+      "followingSkipped_one": "{{count}} class skipped",
+      "followingSkipped_other": "{{count}} classes skipped",
+      "saveFollowingMessage": "Apply these changes to this class and all following classes in the series?",
+      "dateNotInSeries": "The date can only be changed for this class. Choose \"Just this class\" to move it.",
+      "skip": {
+        "not_published": "Class is not published",
+        "capacity_below_booked": "Capacity below booked count",
+        "invalid_time": "New time is invalid in gym timezone",
+        "failed": "Could not be changed"
+      },
       "readOnly": {
         "bookingClosed": "Booking has closed, so this class can no longer be edited.",
         "inProgress": "This class is in progress and can no longer be edited.",

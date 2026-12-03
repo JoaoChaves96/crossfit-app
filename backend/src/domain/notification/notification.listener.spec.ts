@@ -217,6 +217,7 @@ describe('NotificationListener', () => {
         '2026-05-25',
         '07:00',
         userIds,
+        [],
       );
       userRepo.findOne.mockResolvedValue({
         notificationPreferences: { class_changes: true },
@@ -248,6 +249,7 @@ describe('NotificationListener', () => {
         '2026-05-25',
         '07:00',
         userIds,
+        [],
       );
       userRepo.findOne.mockResolvedValue({
         notificationPreferences: { class_changes: false },
@@ -257,6 +259,34 @@ describe('NotificationListener', () => {
 
       expect(notificationService.createNotification).not.toHaveBeenCalled();
       expect(pushService.sendPushToUser).not.toHaveBeenCalled();
+    });
+
+    it('should create a class_cancelled notification for waitlisted users', async () => {
+      const bookedUserIds = [uuid()];
+      const waitlistedUserIds = [uuid()];
+      const event = new ClassCancelledEvent(
+        uuid(),
+        uuid(),
+        'CrossFit',
+        '2026-05-25',
+        '07:00',
+        bookedUserIds,
+        waitlistedUserIds,
+      );
+      userRepo.findOne.mockResolvedValue({
+        notificationPreferences: { class_changes: true },
+      });
+
+      await listener.handleClassCancelled(event);
+
+      expect(notificationService.createNotification).toHaveBeenCalledTimes(2);
+      expect(pushService.sendPushToUser).toHaveBeenCalledTimes(2);
+      // Verify both booked and waitlisted users are notified
+      const calls = (notificationService.createNotification as jest.Mock).mock
+        .calls;
+      const userIdsNotified = calls.map((call) => call[0].userId);
+      expect(userIdsNotified).toEqual(expect.arrayContaining(bookedUserIds));
+      expect(userIdsNotified).toEqual(expect.arrayContaining(waitlistedUserIds));
     });
   });
 });

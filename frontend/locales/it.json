@@ -565,7 +565,30 @@
         "inProgress": "Questa lezione è in corso e non può più essere modificata.",
         "completed": "Questa lezione è conclusa e non può più essere modificata.",
         "archived": "Questa lezione è archiviata e non può più essere modificata."
-      }
+      },
+      "deleteFollowingMessage": "Eliminare questa lezione e tutte le lezioni successive della serie?",
+      "scope": {
+        "label": "Si applica a",
+        "thisClass": "Solo questa lezione",
+        "following": "Questa e le seguenti"
+      },
+      "followingResult_one": "{{count}} lezione eliminata",
+      "followingResult_other": "{{count}} lezioni eliminate",
+      "followingUpdated_one": "{{count}} lezione aggiornata",
+      "followingUpdated_other": "{{count}} lezioni aggiornate",
+      "followingUpdated_many": "{{count}} lezioni aggiornate",
+      "followingSkipped_one": "{{count}} lezione saltata",
+      "followingSkipped_other": "{{count}} lezioni saltate",
+      "saveFollowingMessage": "Applicare queste modifiche a questa lezione e a tutte le seguenti della serie?",
+      "dateNotInSeries": "La data può essere modificata solo per questa lezione. Seleziona \"Solo questa lezione\" per spostarla.",
+      "skip": {
+        "not_published": "La lezione non è pubblicata",
+        "capacity_below_booked": "Capacità inferiore alle prenotazioni",
+        "invalid_time": "Il nuovo orario non è valido nel fuso orario della palestra",
+        "failed": "Impossibile modificare"
+      },
+      "followingResult_many": "{{count}} lezioni eliminate",
+      "followingSkipped_many": "{{count}} lezioni saltate"
     },
     "management": {
       "tabInfo": "Info",

@@ -26,6 +26,8 @@ import { ManuallyTransitionClassStateHandler } from '../../commands/class/handle
 import { UpdateClassStructureHandler } from '../../commands/class/handlers/update-class-structure.handler';
 import { EditClassHandler } from '../../commands/class/handlers/edit-class.handler';
 import { DeleteClassHandler } from '../../commands/class/handlers/delete-class.handler';
+import { CancelFollowingSeriesHandler } from '../../commands/class/handlers/cancel-following-series.handler';
+import { EditFollowingSeriesHandler } from '../../commands/class/handlers/edit-following-series.handler';
 import { ClassScheduleService } from '../../queries/class/class-schedule.service';
 import { GetClassResultsService } from '../../queries/class/get-class-results.service';
 import { GetMyClassResultService } from '../../queries/class/get-my-class-result.service';
@@ -55,6 +57,8 @@ const CommandHandlers = [
   EditResultHandler,
   EditClassHandler,
   DeleteClassHandler,
+  CancelFollowingSeriesHandler,
+  EditFollowingSeriesHandler,
 ];
 
 @Module({

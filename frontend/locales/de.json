@@ -557,9 +557,29 @@
       "saveChanges": "Änderungen speichern",
       "deleteClass": "Klasse löschen",
       "deleteMessage": "Möchtest du diese Klasse wirklich löschen? Das kann nicht rückgängig gemacht werden.",
+      "deleteFollowingMessage": "Diese Klasse und alle nachfolgenden Klassen der Serie löschen?",
       "failedLoad": "Klasse konnte nicht geladen werden",
       "failedSave": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
       "failedDelete": "Klasse konnte nicht gelöscht werden",
+      "scope": {
+        "label": "Gilt für",
+        "thisClass": "Nur diese Klasse",
+        "following": "Diese und nachfolgende"
+      },
+      "followingResult_one": "{{count}} Klasse gelöscht",
+      "followingResult_other": "{{count}} Klassen gelöscht",
+      "followingUpdated_one": "{{count}} Klasse aktualisiert",
+      "followingUpdated_other": "{{count}} Klassen aktualisiert",
+      "followingSkipped_one": "{{count}} Klasse übersprungen",
+      "followingSkipped_other": "{{count}} Klassen übersprungen",
+      "saveFollowingMessage": "Diese Änderungen auf diese Klasse und alle nachfolgenden Klassen der Serie anwenden?",
+      "dateNotInSeries": "Das Datum kann nur für diese Klasse geändert werden. Wähle \"Nur diese Klasse\", um sie zu verschieben.",
+      "skip": {
+        "not_published": "Klasse ist nicht veröffentlicht",
+        "capacity_below_booked": "Kapazität unter gebuchter Anzahl",
+        "invalid_time": "Neue Uhrzeit ist ungültig in der Gym-Zeitzone",
+        "failed": "Konnte nicht geändert werden"
+      },
       "readOnly": {
         "bookingClosed": "Die Buchung ist geschlossen, daher kann diese Klasse nicht mehr bearbeitet werden.",
         "inProgress": "Diese Klasse läuft und kann nicht mehr bearbeitet werden.",

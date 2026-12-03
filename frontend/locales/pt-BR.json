@@ -557,15 +557,38 @@
       "saveChanges": "Salvar alterações",
       "deleteClass": "Excluir aula",
       "deleteMessage": "Tem certeza de que quer excluir esta aula? Esta ação não pode ser desfeita.",
+      "deleteFollowingMessage": "Excluir esta aula e todas as aulas posteriores da série?",
       "failedLoad": "Não foi possível carregar a aula",
       "failedSave": "Não foi possível salvar as alterações. Tente novamente.",
       "failedDelete": "Não foi possível excluir a aula",
+      "scope": {
+        "label": "Se aplica a",
+        "thisClass": "Apenas esta aula",
+        "following": "Esta e posteriores"
+      },
+      "followingResult_one": "{{count}} aula excluída",
+      "followingResult_other": "{{count}} aulas excluídas",
+      "followingUpdated_one": "{{count}} aula atualizada",
+      "followingUpdated_other": "{{count}} aulas atualizadas",
+      "followingUpdated_many": "{{count}} aulas atualizadas",
+      "followingSkipped_one": "{{count}} aula ignorada",
+      "followingSkipped_other": "{{count}} aulas ignoradas",
+      "saveFollowingMessage": "Aplicar estas alterações a esta aula e todas as posteriores da série?",
+      "dateNotInSeries": "A data só pode ser alterada para esta aula. Escolha \"Apenas esta aula\" para movê-la.",
+      "skip": {
+        "not_published": "Aula não está publicada",
+        "capacity_below_booked": "Capacidade menor que o número de reservas",
+        "invalid_time": "Novo horário é inválido no fuso horário da academia",
+        "failed": "Não foi possível alterar"
+      },
       "readOnly": {
         "bookingClosed": "As reservas foram encerradas, então esta aula não pode mais ser editada.",
         "inProgress": "Esta aula está em andamento e não pode mais ser editada.",
         "completed": "Esta aula terminou e não pode mais ser editada.",
         "archived": "Esta aula está arquivada e não pode mais ser editada."
-      }
+      },
+      "followingResult_many": "{{count}} aulas excluídas",
+      "followingSkipped_many": "{{count}} aulas ignoradas"
     },
     "management": {
       "tabInfo": "Informações",

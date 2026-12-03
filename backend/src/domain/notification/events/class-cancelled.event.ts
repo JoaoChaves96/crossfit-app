@@ -6,5 +6,6 @@ export class ClassCancelledEvent {
     public readonly scheduledDate: string,
     public readonly scheduledTime: string,
     public readonly bookedUserIds: string[],
+    public readonly waitlistedUserIds: string[],
   ) {}
 }

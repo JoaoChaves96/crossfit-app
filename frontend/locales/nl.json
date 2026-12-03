@@ -565,6 +565,26 @@
         "inProgress": "Deze les is bezig en kan niet meer worden bewerkt.",
         "completed": "Deze les is afgelopen en kan niet meer worden bewerkt.",
         "archived": "Deze les is gearchiveerd en kan niet meer worden bewerkt."
+      },
+      "deleteFollowingMessage": "Deze les en alle volgende lessen in de reeks verwijderen?",
+      "scope": {
+        "label": "Van toepassing op",
+        "thisClass": "Alleen deze les",
+        "following": "Deze en volgende"
+      },
+      "followingResult_one": "{{count}} les verwijderd",
+      "followingResult_other": "{{count}} lessen verwijderd",
+      "followingUpdated_one": "{{count}} les bijgewerkt",
+      "followingUpdated_other": "{{count}} lessen bijgewerkt",
+      "followingSkipped_one": "{{count}} les overgeslagen",
+      "followingSkipped_other": "{{count}} lessen overgeslagen",
+      "saveFollowingMessage": "Deze wijzigingen toepassen op deze les en alle volgende lessen in de serie?",
+      "dateNotInSeries": "De datum kan alleen voor deze les worden gewijzigd. Kies \"Alleen deze les\" om deze te verplaatsen.",
+      "skip": {
+        "not_published": "Les is niet gepubliceerd",
+        "capacity_below_booked": "Capaciteit lager dan aantal geboekingen",
+        "invalid_time": "Nieuw tijdstip is ongeldig in de tijdzone van de sportschool",
+        "failed": "Kon niet worden gewijzigd"
       }
     },
     "management": {

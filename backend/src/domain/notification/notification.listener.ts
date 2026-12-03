@@ -107,7 +107,8 @@ export class NotificationListener {
 
   @OnEvent('class.cancelled')
   async handleClassCancelled(event: ClassCancelledEvent): Promise<void> {
-    for (const userId of event.bookedUserIds) {
+    const allUserIds = [...event.bookedUserIds, ...event.waitlistedUserIds];
+    for (const userId of allUserIds) {
       const user = await this.userRepo.findOne({ where: { id: userId } });
       if (!user || !user.notificationPreferences?.class_changes) {
         continue;

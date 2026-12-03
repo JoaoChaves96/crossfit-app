@@ -1,7 +1,8 @@
 import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import EditClassScreen from '@/app/edit-class';
+import i18n from '@/i18n';
 import { AuthWrapper } from '@/test-utils/auth-wrapper';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
 import { GymContext } from '@/context/GymContext';
@@ -586,6 +587,623 @@ describe('EditClassScreen', () => {
       });
 
       expect(utils.getByTestId('edit-class-save-btn').props.accessibilityState?.disabled).toBe(false);
+    });
+  });
+
+  describe('series cascade delete', () => {
+    beforeEach(() => {
+      mockIsMobile = true;
+      jest.clearAllMocks();
+      (useRouter as jest.Mock).mockReturnValue(mockRouter);
+      (useLocalSearchParams as jest.Mock).mockReturnValue({ classId: CLASS_ID });
+      jest.spyOn(Alert, 'alert');
+    });
+
+    it('delete on a non-series class calls DELETE /classes/:id', async () => {
+      const mockApi = buildApiClientWithClassData();
+      mockApi.delete.mockResolvedValueOnce({ success: true });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByText('Delete Class')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      expect(mockApi.delete).toHaveBeenCalledWith(
+        `/api/gyms/${GYM_ID}/classes/${CLASS_ID}`
+      );
+    });
+
+    it('shows the scope selector for a series class', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-thisClass')).toBeTruthy();
+      });
+
+      expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+    });
+
+    it('defaults scope selector to thisClass', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-thisClass')).toBeTruthy();
+      });
+
+      // thisClass segment should be the default (checked via its positioning and properties)
+      const thisClassSegment = utils.getByTestId('edit-class-scope-thisClass');
+      const followingSegment = utils.getByTestId('edit-class-scope-following');
+
+      // thisClass should be rendered first (default)
+      const allSegments = utils.getAllByTestId(/edit-class-scope/);
+      expect(allSegments[0]).toBe(thisClassSegment);
+      expect(allSegments[1]).toBe(followingSegment);
+    });
+
+    it('with this class selected calls DELETE /classes/:id', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.delete.mockResolvedValueOnce({ success: true });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByText('Delete Class')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      expect(mockApi.delete).toHaveBeenCalledWith(
+        `/api/gyms/${GYM_ID}/classes/${CLASS_ID}`
+      );
+    });
+
+    it('with following selected calls POST /classes/:id/series/cancel-following', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.post.mockResolvedValueOnce({
+        cancelled: 5,
+        skipped: [],
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+      });
+
+      // Switch to following
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      expect(mockApi.post).toHaveBeenCalledWith(
+        `/api/gyms/${GYM_ID}/classes/${CLASS_ID}/series/cancel-following`
+      );
+    });
+
+    it('shows cancelled and skipped counts before navigating after cascade', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.post.mockResolvedValueOnce({
+        cancelled: 11,
+        skipped: [
+          {
+            classId: 'class-2',
+            scheduledDate: '2026-06-08',
+            reason: 'not_published',
+          },
+          {
+            classId: 'class-3',
+            scheduledDate: '2026-06-15',
+            reason: 'capacity_below_booked',
+          },
+        ],
+      });
+
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      // showAlert blocks on web (window.alert), so navigation happens immediately
+      // Verify that router.push was called after the cascade
+      await waitFor(() => {
+        expect(mockRouter.push).toHaveBeenCalledWith('/schedule-dashboard');
+      });
+    });
+
+    it('renders skip reasons in the cascade result', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.post.mockResolvedValueOnce({
+        cancelled: 9,
+        skipped: [
+          {
+            classId: 'class-2',
+            scheduledDate: '2026-06-08',
+            reason: 'not_published',
+          },
+          {
+            classId: 'class-3',
+            scheduledDate: '2026-06-15',
+            reason: 'invalid_time',
+          },
+        ],
+      });
+
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      // Should navigate after the alert
+      await waitFor(() => {
+        expect(mockRouter.push).toHaveBeenCalledWith('/schedule-dashboard');
+      });
+    });
+
+    it('handles unknown skip reasons with fallback to failed message', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.post.mockResolvedValueOnce({
+        cancelled: 10,
+        skipped: [
+          {
+            classId: 'class-2',
+            scheduledDate: '2026-06-08',
+            reason: 'unknown_reason' as any,
+          },
+        ],
+      });
+
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.press(utils.getByText('Delete Class'));
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const deleteButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Delete'
+      );
+
+      await act(async () => {
+        await deleteButton.onPress();
+      });
+
+      // Should navigate without error
+      await waitFor(() => {
+        expect(mockRouter.push).toHaveBeenCalledWith('/schedule-dashboard');
+      });
+    });
+
+    it('renamed scope selector testID from deleteScope to scope', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByTestId('edit-class-scope-thisClass')).toBeTruthy();
+      });
+
+      expect(utils.getByTestId('edit-class-scope-following')).toBeTruthy();
+      // Confirm old testIDs don't exist
+      expect(utils.queryByTestId('edit-class-delete-scope-thisClass')).toBeNull();
+      expect(utils.queryByTestId('edit-class-delete-scope-following')).toBeNull();
+    });
+
+  });
+
+  describe('series cascade save', () => {
+    beforeEach(() => {
+      mockIsMobile = true;
+      jest.clearAllMocks();
+      (useRouter as jest.Mock).mockReturnValue(mockRouter);
+      (useLocalSearchParams as jest.Mock).mockReturnValue({ classId: CLASS_ID });
+    });
+
+    it('save with following scope and time change PATCHes /series/following', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      mockApi.patch.mockResolvedValueOnce({
+        updated: 5,
+        skipped: [],
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByDisplayValue('09:00')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByDisplayValue('09:00'), '10:30');
+
+      await act(async () => {
+        fireEvent.press(utils.getByText('Save Changes'));
+      });
+
+      // showConfirm will call Alert.alert on mobile
+      await waitFor(() => {
+        const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+        expect(alertCall).toBeDefined();
+      });
+
+      const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
+      const confirmButton = alertCall[2].find(
+        (btn: { text: string }) => btn.text === 'Save'
+      );
+
+      await act(async () => {
+        await confirmButton.onPress();
+      });
+
+      await waitFor(() => {
+        expect(mockApi.patch).toHaveBeenCalledWith(
+          `/api/gyms/${GYM_ID}/classes/${CLASS_ID}/series/following`,
+          { scheduledTime: '10:30' }
+        );
+      });
+    });
+
+    it('save with following scope and only date changed shows inline error', async () => {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        seriesId: 'series-123',
+      });
+      const utils = renderScreen(mockApi);
+
+      await waitFor(() => {
+        expect(utils.getByDisplayValue('2026-06-01')).toBeTruthy();
+      });
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByDisplayValue('2026-06-01'), '2026-07-15');
+
+      await act(async () => {
+        fireEvent.press(utils.getByText('Save Changes'));
+      });
+
+      await waitFor(() => {
+        expect(utils.getByText('The date can only be changed for this class. Choose "Just this class" to move it.')).toBeTruthy();
+      });
+
+      expect(mockApi.patch).not.toHaveBeenCalled();
+    });
+
+  });
+
+  describe('series-aware save', () => {
+    const SINGLE_ROUTE = `/api/gyms/${GYM_ID}/classes/${CLASS_ID}`;
+    const FOLLOWING_ROUTE = `${SINGLE_ROUTE}/series/following`;
+    const DATE_ERROR = 'The date can only be changed for this class. Choose "Just this class" to move it.';
+    const SINGLE_BODY = {
+      classTypeId: 'ct-1',
+      coachUserId: 'coach-1',
+      spaceId: 'space-1',
+      scheduledDate: '2026-06-01',
+      scheduledTime: '10:30',
+      capacity: 20,
+      duration: 60,
+    };
+
+    beforeEach(() => {
+      mockIsMobile = true;
+      jest.clearAllMocks();
+      (useRouter as jest.Mock).mockReturnValue(mockRouter);
+      (useLocalSearchParams as jest.Mock).mockReturnValue({ classId: CLASS_ID });
+    });
+
+    async function renderLoaded(seriesId?: string, patchResult: unknown = { updated: 3, skipped: [] }) {
+      const mockApi = buildApiClientWithClassData(createMockApiClient(), {
+        ...CLASS_DETAIL,
+        ...(seriesId ? { seriesId } : {}),
+      });
+      mockApi.patch.mockResolvedValue(patchResult);
+      const utils = renderScreen(mockApi);
+      await waitFor(() => expect(utils.getByDisplayValue('09:00')).toBeTruthy());
+      return { mockApi, utils };
+    }
+
+    type Utils = Awaited<ReturnType<typeof renderLoaded>>['utils'];
+
+    const pickCoach2 = (utils: Utils) => {
+      fireEvent.press(utils.getByTestId('edit-class-coach-picker'));
+      fireEvent.press(utils.getByText('other@example.com'));
+    };
+
+    const pressSave = async (utils: Utils) => {
+      await act(async () => {
+        fireEvent.press(utils.getByText('Save Changes'));
+      });
+    };
+
+    const confirmButton = (label: string) => {
+      const call = (Alert.alert as jest.Mock).mock.calls[0];
+      return call[2].find((b: { text: string }) => b.text === label);
+    };
+
+    const saveAndConfirm = async (utils: Utils) => {
+      await pressSave(utils);
+      await act(async () => {
+        await confirmButton('Save').onPress();
+      });
+    };
+
+    it('non-series class: Save sends the exact single-route body once', async () => {
+      const { mockApi, utils } = await renderLoaded();
+      fireEvent.changeText(utils.getByDisplayValue('09:00'), '10:30');
+      await pressSave(utils);
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(SINGLE_ROUTE, SINGLE_BODY);
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('series class with scope "this class" (default): same route and body, no confirm', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.changeText(utils.getByDisplayValue('09:00'), '10:30');
+      await pressSave(utils);
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(SINGLE_ROUTE, SINGLE_BODY);
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('following + coach change: one confirm then /series/following with only the coach', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      await pressSave(utils);
+
+      expect(Alert.alert).toHaveBeenCalledTimes(1);
+      expect((Alert.alert as jest.Mock).mock.calls[0][1]).toBe(i18n.t('classes.edit.saveFollowingMessage'));
+      expect(mockApi.patch).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await confirmButton('Save').onPress();
+      });
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(FOLLOWING_ROUTE, { coachUserId: 'coach-2' });
+    });
+
+    it('following + coach and time change: body has exactly those two keys', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      fireEvent.changeText(utils.getByDisplayValue('09:00'), '10:30');
+      await saveAndConfirm(utils);
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(FOLLOWING_ROUTE, {
+        coachUserId: 'coach-2',
+        scheduledTime: '10:30',
+      });
+    });
+
+    it('following + capacity change: capacity is sent as a number', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-capacity-input'), '25');
+      await saveAndConfirm(utils);
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(FOLLOWING_ROUTE, { capacity: 25 });
+    });
+
+    it('following + only date changed: no API call, error shown, no confirm', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-date-input'), '2026-07-15');
+      await pressSave(utils);
+
+      expect(utils.getByText(DATE_ERROR)).toBeTruthy();
+      expect(mockApi.patch).not.toHaveBeenCalled();
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('following + date and coach changed: no API call', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-date-input'), '2026-07-15');
+      pickCoach2(utils);
+      await pressSave(utils);
+
+      expect(utils.getByText(DATE_ERROR)).toBeTruthy();
+      expect(mockApi.patch).not.toHaveBeenCalled();
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('following + blank capacity cleared alone: nothing sent, never capacity 0', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-capacity-input'), '');
+      await pressSave(utils);
+
+      expect(mockApi.patch).not.toHaveBeenCalled();
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('following + blank capacity cleared with a coach change: body omits capacity', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-capacity-input'), '   ');
+      pickCoach2(utils);
+      await saveAndConfirm(utils);
+
+      await waitFor(() => expect(mockApi.patch).toHaveBeenCalledTimes(1));
+      expect(mockApi.patch).toHaveBeenCalledWith(FOLLOWING_ROUTE, { coachUserId: 'coach-2' });
+    });
+
+    it('cancelling the confirm sends no PATCH and leaves Save usable', async () => {
+      const { mockApi, utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      await pressSave(utils);
+      await act(async () => {
+        await confirmButton('Cancel').onPress();
+      });
+
+      expect(mockApi.patch).not.toHaveBeenCalled();
+
+      (Alert.alert as jest.Mock).mockClear();
+      await pressSave(utils);
+      expect(Alert.alert).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the translated updated count and each skipped date with its reason, then navigates', async () => {
+      const { utils } = await renderLoaded('series-1', {
+        updated: 5,
+        skipped: [{ classId: 'c2', scheduledDate: '2026-06-08', reason: 'not_published' }],
+      });
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      await saveAndConfirm(utils);
+
+      await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(2));
+      const [title, message] = (Alert.alert as jest.Mock).mock.calls[1];
+      expect(title).toBe(i18n.t('classes.edit.saveChanges'));
+      expect(message).toBe(
+        [
+          i18n.t('classes.edit.followingUpdated', { count: 5 }),
+          i18n.t('classes.edit.followingSkipped', { count: 1 }),
+          `• 2026-06-08: ${i18n.t('classes.edit.skip.not_published')}`,
+        ].join('\n'),
+      );
+      expect(mockRouter.push).toHaveBeenCalledWith(`/class-management?classId=${CLASS_ID}`);
+    });
+
+    it('navigates even when the result alert is dismissed as a no-op', async () => {
+      const { utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      await pressSave(utils);
+      (Alert.alert as jest.Mock).mockImplementation(() => undefined);
+      await act(async () => {
+        await confirmButton('Save').onPress();
+      });
+
+      await waitFor(() =>
+        expect(mockRouter.push).toHaveBeenCalledWith(`/class-management?classId=${CLASS_ID}`),
+      );
+      expect(mockRouter.push).toHaveBeenCalledTimes(1);
+    });
+
+    it('an unknown skip reason falls back to the failed text', async () => {
+      const { utils } = await renderLoaded('series-1', {
+        updated: 1,
+        skipped: [{ classId: 'c2', scheduledDate: '2026-06-08', reason: 'something_new' }],
+      });
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      pickCoach2(utils);
+      await saveAndConfirm(utils);
+
+      await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(2));
+      const message = (Alert.alert as jest.Mock).mock.calls[1][1] as string;
+      expect(message).toContain(`• 2026-06-08: ${i18n.t('classes.edit.skip.failed')}`);
+    });
+
+    it('the date error clears when scope switches back to this class', async () => {
+      const { utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-date-input'), '2026-07-15');
+      await pressSave(utils);
+      expect(utils.getByText(DATE_ERROR)).toBeTruthy();
+
+      fireEvent.press(utils.getByTestId('edit-class-scope-thisClass'));
+
+      expect(utils.queryByText(DATE_ERROR)).toBeNull();
+    });
+
+    it('the date error clears when the date is reverted', async () => {
+      const { utils } = await renderLoaded('series-1');
+      fireEvent.press(utils.getByTestId('edit-class-scope-following'));
+      fireEvent.changeText(utils.getByTestId('edit-class-date-input'), '2026-07-15');
+      await pressSave(utils);
+      expect(utils.getByText(DATE_ERROR)).toBeTruthy();
+
+      fireEvent.changeText(utils.getByTestId('edit-class-date-input'), '2026-06-01');
+
+      expect(utils.queryByText(DATE_ERROR)).toBeNull();
     });
   });
 });

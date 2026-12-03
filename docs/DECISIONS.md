@@ -9,7 +9,7 @@ appended to the end of their area and added to the index.
 
 | Decision | Area | Date | Status |
 |---|---|---|---|
-| Class Recurrence | Product and domain | - | active |
+| Class Recurrence | Product and domain | - | superseded by "A Recurring Series Can Be Cancelled Or Edited From A Class Onward" |
 | Waitlist Promotion | Product and domain | - | active |
 | Absence Does Not Promote | Product and domain | - | active |
 | Booking Close Lead Time | Product and domain | - | active |
@@ -45,6 +45,7 @@ appended to the end of their area and added to the index.
 | Language Is A Per-Person Setting, Not A Per-Gym One | Product and domain | 2026-12-03 | active |
 | Gym- And User-Authored Text Is Never Translated | Product and domain | 2026-12-03 | active |
 | A Null Locale Means Unchosen, And The Client Syncs The Device Language Once | Product and domain | 2026-12-03 | active |
+| A Recurring Series Can Be Cancelled Or Edited From A Class Onward | Product and domain | 2026-12-03 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -763,6 +764,25 @@ follow the device language; register sends it. Until `pt-BR` is enabled, Brazili
 
 **Rationale:** existing accounts must start somewhere without a migration guessing, and an English account on a
 Portuguese device flips to Portuguese once, with the profile picker as the way back.
+
+## A Recurring Series Can Be Cancelled Or Edited From A Class Onward (2026-12-03)
+
+Supersedes "Class Recurrence" (no series, no bulk edits). From any class that belongs to a series, an owner may
+cancel "this and following" (`POST /api/gyms/:gymId/classes/:classId/series/cancel-following`) or edit it
+(`PATCH .../series/following`). "Following" is the anchor plus later, not-deleted classes of the same series in the
+same gym. Single edit and delete of one class stay available.
+
+- Edit patches only the fields the owner changed (class type, coach, space, time, capacity, duration); never the
+  date. No "customised" flag: a series-wide change overrides an earlier one-off value of the same field.
+- Not all-or-nothing: a class that is not `published`, has more bookings than the new capacity, or whose new time
+  does not exist (DST gap) is skipped and reported with a reason; the rest are changed.
+- Notifications stay per class (`class.cancelled`, `class.modified`), no grouping. Waitlisted athletes are now told
+  when a class is cancelled, including a single delete.
+- The `ClassSeries` row stays the original rule; nothing regenerates classes.
+
+**Rationale:** owners had to cancel or change a weekly series one class at a time.
+
+Design: `docs/log/specs/2026-12-03-recurring-series-management-design.md`.
 
 # Area: Auth and security
 

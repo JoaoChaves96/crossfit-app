@@ -148,6 +148,7 @@ export class ClassScheduleService {
       // A class with no booked bookings has no row in the aggregate.
       bookedCount: bookedCounts.get(cls.id) ?? 0,
       state: cls.state,
+      seriesId: cls.seriesId ?? null,
     }));
 
     // Sort by scheduled date and time
@@ -220,6 +221,7 @@ export class ClassScheduleService {
         duration: cls.duration,
         bookedCount: bookedCounts.get(cls.id) ?? 0,
         state: cls.state,
+        seriesId: cls.seriesId ?? null,
       }),
     );
 
@@ -324,6 +326,7 @@ export class ClassScheduleService {
       duration: cls.duration,
       bookedCount,
       state: cls.state,
+      seriesId: cls.seriesId ?? null,
     };
   }
 

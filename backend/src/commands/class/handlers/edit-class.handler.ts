@@ -17,6 +17,11 @@ import {
 } from '../../../domain/shared/calendar-day';
 import { GymService } from '../../../domain/gym/gym.service';
 import { resolveZonedStart } from '../../../domain/shared/zoned-time';
+import {
+  assertClassTypeInGym,
+  assertCoachAssignable,
+  assertSpaceInGym,
+} from '../series/class-edit-validation';
 
 @CommandHandler(EditClassCommand)
 export class EditClassHandler implements ICommandHandler<EditClassCommand> {
@@ -58,44 +63,29 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
     };
 
     if (command.classTypeId !== undefined) {
-      const classType = await this.classTypeService.getClassTypeById(
+      await assertClassTypeInGym(
+        this.classTypeService,
         command.classTypeId,
+        command.gymId,
       );
-      if (!classType) {
-        throw notFound('ClassType not found');
-      }
-      if (classType.gymId !== command.gymId) {
-        throw invalidState('ClassType does not belong to this gym');
-      }
       cls.classTypeId = command.classTypeId;
+      cls.classType = { id: command.classTypeId } as ClassEntity['classType'];
     }
 
     if (command.coachUserId !== undefined) {
-      const coachStaff = await this.gymStaffService.getGymStaffByUserAndGym(
+      await assertCoachAssignable(
+        this.gymStaffService,
         command.coachUserId,
         command.gymId,
       );
-      if (!coachStaff) {
-        throw notFound('Coach is not assigned to this gym');
-      }
-      if (coachStaff.role !== 'coach' && coachStaff.role !== 'owner') {
-        throw invalidState('Staff member cannot be assigned as a coach');
-      }
-      if (coachStaff.status !== 'active') {
-        throw invalidState('Coach is not active');
-      }
       cls.coachUserId = command.coachUserId;
+      cls.coach = { id: command.coachUserId } as ClassEntity['coach'];
     }
 
     if (command.spaceId !== undefined) {
-      const space = await this.spaceService.getSpaceById(command.spaceId);
-      if (!space) {
-        throw notFound('Space not found');
-      }
-      if (space.gymId !== command.gymId) {
-        throw invalidState('Space does not belong to this gym');
-      }
+      await assertSpaceInGym(this.spaceService, command.spaceId, command.gymId);
       cls.spaceId = command.spaceId;
+      cls.space = { id: command.spaceId } as ClassEntity['space'];
     }
 
     if (command.capacity !== undefined) {
@@ -158,7 +148,18 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
 
     cls.lastModifiedAt = new Date();
 
+    // The eager relations are re-pointed above (a stale one would override the FK on
+    // save), so reload to hydrate the names the response and notification need.
     const saved = await this.classRepository.save(cls);
+    const reloaded = await this.classRepository.getClassById(
+      cls.id,
+      command.gymId,
+    );
+    if (reloaded) {
+      saved.classType = reloaded.classType;
+      saved.coach = reloaded.coach;
+      saved.space = reloaded.space;
+    }
 
     const bookedCount = await this.bookingRepository.countBookedBookings(
       saved.id,

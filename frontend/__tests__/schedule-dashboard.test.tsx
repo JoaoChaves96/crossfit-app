@@ -83,6 +83,7 @@ function buildGymClass(overrides?: Partial<GymClass>): GymClass {
     spaceId: 'space-1',
     spaceName: 'Main Floor',
     state: 'published',
+    seriesId: null,
     ...overrides,
   };
 }

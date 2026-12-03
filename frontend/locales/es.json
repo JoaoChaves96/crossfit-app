@@ -557,15 +557,38 @@
       "saveChanges": "Guardar cambios",
       "deleteClass": "Eliminar clase",
       "deleteMessage": "¿Seguro que quieres eliminar esta clase? Esta acción no se puede deshacer.",
+      "deleteFollowingMessage": "¿Eliminar esta clase y todas las clases posteriores de la serie?",
       "failedLoad": "No se pudo cargar la clase",
       "failedSave": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
       "failedDelete": "No se pudo eliminar la clase",
+      "scope": {
+        "label": "Se aplica a",
+        "thisClass": "Solo esta clase",
+        "following": "Esta y posteriores"
+      },
+      "followingResult_one": "{{count}} clase eliminada",
+      "followingResult_other": "{{count}} clases eliminadas",
+      "followingUpdated_one": "{{count}} clase actualizada",
+      "followingUpdated_other": "{{count}} clases actualizadas",
+      "followingUpdated_many": "{{count}} clases actualizadas",
+      "followingSkipped_one": "{{count}} clase omitida",
+      "followingSkipped_other": "{{count}} clases omitidas",
+      "saveFollowingMessage": "¿Aplicar estos cambios a esta clase y todas las siguientes de la serie?",
+      "dateNotInSeries": "La fecha solo se puede cambiar para esta clase. Elige \"Solo esta clase\" para moverla.",
+      "skip": {
+        "not_published": "La clase no está publicada",
+        "capacity_below_booked": "Capacidad menor que las reservas",
+        "invalid_time": "La nueva hora es inválida en la zona horaria del gimnasio",
+        "failed": "No se pudo modificar"
+      },
       "readOnly": {
         "bookingClosed": "Las reservas se han cerrado, así que ya no se puede editar esta clase.",
         "inProgress": "Esta clase está en curso y ya no se puede editar.",
         "completed": "Esta clase ha terminado y ya no se puede editar.",
         "archived": "Esta clase está archivada y ya no se puede editar."
-      }
+      },
+      "followingResult_many": "{{count}} clases eliminadas",
+      "followingSkipped_many": "{{count}} clases omitidas"
     },
     "management": {
       "tabInfo": "Info",
