@@ -104,7 +104,15 @@ describe('NotificationReminderScheduler', () => {
     await scheduler.sendReminders();
 
     expect(notificationService.createNotification).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'class_reminder', userId }),
+      expect.objectContaining({
+        type: 'class_reminder',
+        userId,
+        data: expect.objectContaining({
+          classId: cls.id,
+          classTypeName: expect.any(String),
+          minutes: '30',
+        }),
+      }),
     );
     expect(pushService.sendPushToUser).toHaveBeenCalledWith(
       userId,

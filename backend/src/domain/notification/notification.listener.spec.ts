@@ -54,6 +54,12 @@ describe('NotificationListener', () => {
         expect.objectContaining({
           userId: event.userId,
           type: 'booking_confirmed',
+          data: {
+            classId: event.classId,
+            classTypeName: 'CrossFit',
+            scheduledDate: '2026-05-25',
+            scheduledTime: '07:00',
+          },
         }),
       );
       expect(pushService.sendPushToUser).toHaveBeenCalled();
@@ -151,7 +157,7 @@ describe('NotificationListener', () => {
         uuid(),
         uuid(),
         'CrossFit',
-        'time changed',
+        { movedTo: { date: '2026-06-08', time: '09:00' }, relocated: true },
         userIds,
       );
       userRepo.findOne.mockResolvedValue({
@@ -162,6 +168,19 @@ describe('NotificationListener', () => {
 
       expect(notificationService.createNotification).toHaveBeenCalledTimes(2);
       expect(pushService.sendPushToUser).toHaveBeenCalledTimes(2);
+      expect(notificationService.createNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Class Updated',
+          body: 'CrossFit — moved to 2026-06-08 at 09:00, location changed',
+          data: {
+            classId: event.classId,
+            classTypeName: 'CrossFit',
+            movedToDate: '2026-06-08',
+            movedToTime: '09:00',
+            relocated: 'true',
+          },
+        }),
+      );
     });
 
     it('should skip users with class_changes disabled', async () => {
@@ -170,7 +189,7 @@ describe('NotificationListener', () => {
         uuid(),
         uuid(),
         'CrossFit',
-        'time changed',
+        { movedTo: { date: '2026-06-08', time: '09:00' }, relocated: true },
         userIds,
       );
       userRepo.findOne
@@ -205,6 +224,17 @@ describe('NotificationListener', () => {
 
       await listener.handleClassCancelled(event);
 
+      expect(notificationService.createNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: 'CrossFit at 07:00 on 2026-05-25',
+          data: {
+            classId: event.classId,
+            classTypeName: 'CrossFit',
+            scheduledDate: '2026-05-25',
+            scheduledTime: '07:00',
+          },
+        }),
+      );
       expect(notificationService.createNotification).toHaveBeenCalledTimes(2);
       expect(pushService.sendPushToUser).toHaveBeenCalledTimes(2);
     });

@@ -28,7 +28,7 @@ export class NotificationListener {
 
     const title = 'Booking Confirmed';
     const body = `${event.classTypeName} at ${event.scheduledTime} on ${event.scheduledDate}`;
-    const data = { classId: event.classId };
+    const data = this.classData(event);
 
     await this.notificationService.createNotification({
       userId: event.userId,
@@ -51,7 +51,7 @@ export class NotificationListener {
 
     const title = "You're In!";
     const body = `${event.classTypeName} at ${event.scheduledTime} on ${event.scheduledDate}`;
-    const data = { classId: event.classId };
+    const data = this.classData(event);
 
     await this.notificationService.createNotification({
       userId: event.userId,
@@ -74,8 +74,23 @@ export class NotificationListener {
       }
 
       const title = 'Class Updated';
-      const body = `${event.classTypeName} — ${event.changes}`;
-      const data = { classId: event.classId };
+      const { movedTo, relocated } = event.changes;
+      const changeText = [
+        movedTo && `moved to ${movedTo.date} at ${movedTo.time}`,
+        relocated && 'location changed',
+      ]
+        .filter(Boolean)
+        .join(', ');
+      const body = `${event.classTypeName} — ${changeText}`;
+      const data: Record<string, string> = {
+        classId: event.classId,
+        classTypeName: event.classTypeName,
+        ...(movedTo && {
+          movedToDate: movedTo.date,
+          movedToTime: movedTo.time,
+        }),
+        ...(relocated && { relocated: 'true' }),
+      };
 
       await this.notificationService.createNotification({
         userId,
@@ -100,7 +115,7 @@ export class NotificationListener {
 
       const title = 'Class Cancelled';
       const body = `${event.classTypeName} at ${event.scheduledTime} on ${event.scheduledDate}`;
-      const data = { classId: event.classId };
+      const data = this.classData(event);
 
       await this.notificationService.createNotification({
         userId,
@@ -113,5 +128,19 @@ export class NotificationListener {
 
       await this.pushService.sendPushToUser(userId, title, body, data);
     }
+  }
+
+  private classData(e: {
+    classId: string;
+    classTypeName: string;
+    scheduledDate: string;
+    scheduledTime: string;
+  }): Record<string, string> {
+    return {
+      classId: e.classId,
+      classTypeName: e.classTypeName,
+      scheduledDate: e.scheduledDate,
+      scheduledTime: e.scheduledTime,
+    };
   }
 }

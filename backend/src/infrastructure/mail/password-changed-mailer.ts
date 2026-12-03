@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Locale } from '../i18n/locales';
 import { MAIL_DRIVER_TOKEN } from './mail.types';
 // `import type`: MailDriver is an interface and appears in a decorated
 // constructor signature, which emitDecoratorMetadata + isolatedModules would
@@ -9,6 +10,7 @@ import { renderPasswordChangedEmail } from './templates/password-changed-email';
 export interface SendPasswordChangedEmailInput {
   email: string;
   recipientName: string | null;
+  locale: Locale;
 }
 
 /**
@@ -27,6 +29,7 @@ export class PasswordChangedMailer {
     input: SendPasswordChangedEmailInput,
   ): Promise<void> {
     const { subject, html, text } = renderPasswordChangedEmail({
+      locale: input.locale,
       recipientName: input.recipientName,
     });
 

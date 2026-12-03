@@ -86,6 +86,18 @@ describe('PasswordResetService', () => {
       expect(mailer.sendPasswordResetEmail).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ['pt-PT', 'pt-PT'],
+      [null, 'en'],
+      ['xx', 'en'],
+    ])('mails a user with stored locale %p in %p', async (stored, expected) => {
+      users.findOne.mockResolvedValue({ ...user, locale: stored });
+
+      await service.requestReset(user.email);
+
+      expect(mailer.sendPasswordResetEmail.mock.calls[0][0].locale).toBe(expected);
+    });
+
     it('persists only a hash of the token, never the token itself', async () => {
       users.findOne.mockResolvedValue(user);
 

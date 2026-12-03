@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { NotificationEntity } from './entities/notification.entity';
 import { PushTokenEntity } from './entities/push-token.entity';
+import { UserEntity } from '../user/entities/user.entity';
+import { Locale, resolveLocale } from '../../infrastructure/i18n/locales';
 
 export interface CreateNotificationParams {
   userId: string;
@@ -28,7 +30,17 @@ export class NotificationService {
     private readonly notificationRepository: Repository<NotificationEntity>,
     @InjectRepository(PushTokenEntity)
     private readonly pushTokenRepository: Repository<PushTokenEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
   ) {}
+
+  async getUserLocale(userId: string): Promise<Locale> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      select: { id: true, locale: true },
+    });
+    return resolveLocale(user?.locale);
+  }
 
   async createNotification(
     params: CreateNotificationParams,

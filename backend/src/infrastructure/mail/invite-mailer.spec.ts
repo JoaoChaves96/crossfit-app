@@ -9,6 +9,7 @@ const INPUT = {
   inviterEmail: 'olive@example.com',
   inviteLink: 'https://app.boxops.dev/invite/tok-abc',
   expiresAt: new Date('2026-08-28T10:00:00.000Z'),
+  locale: 'en' as const,
 };
 
 describe('InviteMailer', () => {
@@ -33,6 +34,12 @@ describe('InviteMailer', () => {
     expect(sent[0].subject).toBe("You're invited to join Box One on BoxOps");
     expect(sent[0].html).toContain('https://app.boxops.dev/invite/tok-abc');
     expect(sent[0].text).toContain('Olive Owner');
+  });
+
+  it('renders Portuguese for pt-PT', async () => {
+    await new InviteMailer(driver).sendInviteEmail({ ...INPUT, locale: 'pt-PT' });
+
+    expect(sent[0].subject).toBe('Foste convidado para te juntares a Box One no BoxOps');
   });
 
   it('omits the reply address when the inviter has no resolvable email', async () => {

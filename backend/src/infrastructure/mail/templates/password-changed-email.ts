@@ -15,7 +15,10 @@
  * importing the frontend's token module across the project boundary.
  */
 
+import { Locale } from '../../i18n/locales';
+
 export interface PasswordChangedEmailInput {
+  locale: Locale;
   recipientName: string | null;
 }
 
@@ -41,22 +44,66 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
+interface ChangedCopy {
+  subject: string;
+  greeting: (name: string | null) => string;
+  title: string;
+  textChanged: string;
+  nothingToDo: string;
+  textWarning: string;
+  htmlChanged: string;
+  // Already-escaped html (entities and all), embedded as-is.
+  htmlWarning: string;
+}
+
+const COPY: Record<Locale, ChangedCopy> = {
+  en: {
+    subject: 'Your BoxOps password was changed',
+    greeting: (name) => (name ? `Hi ${name}` : 'Hi there'),
+    title: 'Your password was changed',
+    textChanged: 'The password on your BoxOps account was just changed.',
+    nothingToDo: 'If you did this, there is nothing to do.',
+    textWarning:
+      'If you did not, someone else knows your password. Use the "Forgot password?" link on the sign-in screen to take the account back, and be aware that anyone already signed in stays signed in.',
+    htmlChanged: 'the password on your BoxOps account was just changed.',
+    htmlWarning: `If you did not, someone else knows your password. Use the
+            &ldquo;Forgot password?&rdquo; link on the sign-in screen to take the
+            account back &mdash; and note that anyone already signed in stays
+            signed in.`,
+  },
+  // Draft pt-PT copy (European Portuguese); the owner reviews it.
+  'pt-PT': {
+    subject: 'A tua palavra-passe do BoxOps foi alterada',
+    greeting: (name) => (name ? `Olá ${name}` : 'Olá'),
+    title: 'A tua palavra-passe foi alterada',
+    textChanged: 'A palavra-passe da tua conta BoxOps acabou de ser alterada.',
+    nothingToDo: 'Se foste tu, não precisas de fazer nada.',
+    textWarning:
+      'Se não foste tu, alguém conhece a tua palavra-passe. Usa a ligação "Esqueceste-te da palavra-passe?" no ecrã de início de sessão para recuperar a conta, e tem em conta que quem já tiver sessão iniciada continua com sessão iniciada.',
+    htmlChanged: 'a palavra-passe da tua conta BoxOps acabou de ser alterada.',
+    htmlWarning: `Se não foste tu, alguém conhece a tua palavra-passe. Usa a ligação
+            &laquo;Esqueceste-te da palavra-passe?&raquo; no ecrã de início de sessão
+            para recuperar a conta &mdash; e tem em conta que quem já tiver sessão
+            iniciada continua com sessão iniciada.`,
+  },
+};
+
 export function renderPasswordChangedEmail(
   input: PasswordChangedEmailInput,
 ): RenderedEmail {
-  const subject = 'Your BoxOps password was changed';
-  const greeting = input.recipientName
-    ? `Hi ${input.recipientName}`
-    : 'Hi there';
+  const locale: Locale = input.locale in COPY ? input.locale : 'en';
+  const c = COPY[locale];
+  const subject = c.subject;
+  const greeting = c.greeting(input.recipientName);
 
   const text = [
     `${greeting},`,
     '',
-    'The password on your BoxOps account was just changed.',
+    c.textChanged,
     '',
-    'If you did this, there is nothing to do.',
+    c.nothingToDo,
     '',
-    'If you did not, someone else knows your password. Use the "Forgot password?" link on the sign-in screen to take the account back, and be aware that anyone already signed in stays signed in.',
+    c.textWarning,
   ].join('\n');
 
   const html = `<!DOCTYPE html>
@@ -69,17 +116,17 @@ export function renderPasswordChangedEmail(
       <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="width:520px;max-width:100%;background-color:#FFFFFF;border:1px solid ${HAIRLINE};">
         <tr>
           <td style="padding:28px 28px 12px 28px;font-family:${SANS};font-size:20px;font-weight:700;color:${INK_STRONG};">
-            Your password was changed
+            ${c.title}
           </td>
         </tr>
         <tr>
           <td style="padding:0 28px 16px 28px;font-family:${SANS};font-size:15px;line-height:1.55;color:${INK_STRONG};">
-            ${escapeHtml(greeting)}, the password on your BoxOps account was just changed.
+            ${escapeHtml(greeting)}, ${c.htmlChanged}
           </td>
         </tr>
         <tr>
           <td style="padding:0 28px 24px 28px;font-family:${SANS};font-size:15px;line-height:1.55;color:${INK_MUTED};">
-            If you did this, there is nothing to do.
+            ${c.nothingToDo}
           </td>
         </tr>
         <tr>
@@ -89,10 +136,7 @@ export function renderPasswordChangedEmail(
         </tr>
         <tr>
           <td style="padding:16px 28px 24px 28px;font-family:${SANS};font-size:13px;line-height:1.5;color:${INK_MUTED};">
-            If you did not, someone else knows your password. Use the
-            &ldquo;Forgot password?&rdquo; link on the sign-in screen to take the
-            account back &mdash; and note that anyone already signed in stays
-            signed in.
+            ${c.htmlWarning}
           </td>
         </tr>
       </table>

@@ -1,7 +1,9 @@
+import { createHash } from 'crypto';
 import { renderPasswordResetEmail } from './password-reset-email';
 
 describe('renderPasswordResetEmail', () => {
   const baseInput = {
+    locale: 'en' as const,
     recipientName: 'Jane Doe',
     resetLink: 'https://app.boxops.dev/reset-password/abc123',
     // 23:30 UTC deliberately: a host in UTC+2 would render this as the 2nd
@@ -51,5 +53,56 @@ describe('renderPasswordResetEmail', () => {
       recipientName: null,
     });
     expect(html).toContain('Hi there');
+  });
+});
+
+describe('renderPasswordResetEmail locales', () => {
+  const sha = (r: unknown) =>
+    createHash('sha256').update(JSON.stringify(r)).digest('hex');
+  const I = {
+    locale: 'en' as const,
+    recipientName: 'Jane <b>' as string | null,
+    resetLink: 'https://a.dev/i/t?a=1&b="2"',
+    expiresAt: new Date('2026-08-28T23:30:00.000Z'),
+  };
+
+  it('en output is byte-identical to the pre-i18n output', () => {
+    expect(sha(renderPasswordResetEmail(I))).toBe(
+      'aa237bb422210dd95b9b73a7f4756755d339a803748f282c313bbd4fbdb23d07',
+    );
+    expect(sha(renderPasswordResetEmail({ ...I, recipientName: null }))).toBe(
+      '580a2cf8d99fb8ed3ac85c7d21cf98df20a479bbf835b3b720b4781bf707a5c3',
+    );
+  });
+
+  it('pt-PT renders European Portuguese', () => {
+    const { subject, html, text } = renderPasswordResetEmail({
+      ...I,
+      locale: 'pt-PT',
+    });
+    expect(subject).toBe('Repõe a tua palavra-passe do BoxOps');
+    expect(html).toContain('Definir nova palavra-passe');
+    expect(text).toContain('Olá Jane <b>,');
+    expect(html).toContain('Olá Jane &lt;b&gt;');
+    expect(text).toContain('Alguém pediu para repor');
+    expect(text).toContain('28 de agosto de 2026');
+    expect(`${subject}${html}${text}`).not.toMatch(/senha/i);
+    expect(html.match(/#E23B4E/g)).toHaveLength(1);
+    expect(text).toContain(I.resetLink);
+  });
+
+  it('pt-PT greets without a name when there is none', () => {
+    const { html } = renderPasswordResetEmail({
+      ...I,
+      locale: 'pt-PT',
+      recipientName: null,
+    });
+    expect(html).toContain('Olá,');
+  });
+
+  it('falls back to en for an unknown locale', () => {
+    expect(sha(renderPasswordResetEmail({ ...I, locale: 'xx' as never }))).toBe(
+      'aa237bb422210dd95b9b73a7f4756755d339a803748f282c313bbd4fbdb23d07',
+    );
   });
 });

@@ -6,5 +6,6 @@ export class UpdateUserProfileCommand implements ICommand {
     readonly userId: string,
     readonly name?: string,
     readonly notificationPreferences?: UpdateNotificationPreferencesDto,
+    readonly locale?: string,
   ) {}
 }

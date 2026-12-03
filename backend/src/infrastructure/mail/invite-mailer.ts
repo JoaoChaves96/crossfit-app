@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Locale } from '../i18n/locales';
 import { MAIL_DRIVER_TOKEN } from './mail.types';
 // `import type`: MailDriver is an interface and appears in a decorated
 // constructor signature, which emitDecoratorMetadata + isolatedModules would
@@ -14,6 +15,7 @@ export interface SendInviteEmailInput {
   inviterEmail: string | null;
   inviteLink: string;
   expiresAt: Date;
+  locale: Locale;
 }
 
 /**
@@ -27,6 +29,7 @@ export class InviteMailer {
 
   async sendInviteEmail(input: SendInviteEmailInput): Promise<void> {
     const { subject, html, text } = renderInviteEmail({
+      locale: input.locale,
       role: input.role,
       gymName: input.gymName,
       inviterName: input.inviterName,

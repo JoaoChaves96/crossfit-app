@@ -1,3 +1,4 @@
+import { resolveLocale } from '../../infrastructure/i18n/locales';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -75,6 +76,7 @@ export class PasswordChangeService {
       await this.mailer.sendPasswordChangedEmail({
         email: user.email,
         recipientName: user.name ?? null,
+        locale: resolveLocale(user.locale),
       });
     } catch (err) {
       this.logger.warn(

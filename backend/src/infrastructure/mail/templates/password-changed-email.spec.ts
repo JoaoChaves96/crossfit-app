@@ -1,7 +1,8 @@
+import { createHash } from 'crypto';
 import { renderPasswordChangedEmail } from './password-changed-email';
 
 describe('renderPasswordChangedEmail', () => {
-  const baseInput = { recipientName: 'Jane Doe' };
+  const baseInput = { locale: 'en' as const, recipientName: 'Jane Doe' };
 
   it('states plainly what happened, in both parts', () => {
     const { subject, html, text } = renderPasswordChangedEmail(baseInput);
@@ -36,6 +37,7 @@ describe('renderPasswordChangedEmail', () => {
 
   it('escapes html in the recipient name', () => {
     const { html } = renderPasswordChangedEmail({
+      locale: 'en',
       recipientName: '<script>alert(1)</script>',
     });
     expect(html).not.toContain('<script>');
@@ -44,9 +46,50 @@ describe('renderPasswordChangedEmail', () => {
 
   it('greets without a name when there is none', () => {
     const { html, text } = renderPasswordChangedEmail({
+      locale: 'en',
       recipientName: null,
     });
     expect(html).toContain('Hi there');
     expect(text).toContain('Hi there');
+  });
+});
+
+describe('renderPasswordChangedEmail locales', () => {
+  const sha = (r: unknown) =>
+    createHash('sha256').update(JSON.stringify(r)).digest('hex');
+
+  it('en output is byte-identical to the pre-i18n output', () => {
+    expect(
+      sha(
+        renderPasswordChangedEmail({ locale: 'en', recipientName: 'Jane <b>' }),
+      ),
+    ).toBe('7287277915b90bb3c5aeb19cc1460e43ef996a158f888c314e8574f78de4aaa5');
+    expect(
+      sha(renderPasswordChangedEmail({ locale: 'en', recipientName: null })),
+    ).toBe('a0cad6041f2ea156b240fdc89a55ebc744b2f117df30f7f2be76994d48efd4cf');
+  });
+
+  it('pt-PT renders European Portuguese, escaped in html only', () => {
+    const { subject, html, text } = renderPasswordChangedEmail({
+      locale: 'pt-PT',
+      recipientName: 'Jane <b>',
+    });
+    expect(subject).toBe('A tua palavra-passe do BoxOps foi alterada');
+    expect(html).toContain('Olá Jane &lt;b&gt;');
+    expect(text).toContain('Olá Jane <b>,');
+    expect(text).toContain('Esqueceste-te da palavra-passe?');
+    expect(`${subject}${html}${text}`).not.toMatch(/senha/i);
+    expect(html).not.toContain('#E23B4E');
+  });
+
+  it('falls back to en for an unknown locale', () => {
+    expect(
+      sha(
+        renderPasswordChangedEmail({
+          locale: 'xx' as never,
+          recipientName: 'Jane <b>',
+        }),
+      ),
+    ).toBe('7287277915b90bb3c5aeb19cc1460e43ef996a158f888c314e8574f78de4aaa5');
   });
 });

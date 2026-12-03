@@ -58,6 +58,18 @@ describe('PasswordChangeService', () => {
     service = moduleRef.get(PasswordChangeService);
   });
 
+  it.each([
+    ['pt-PT', 'pt-PT'],
+    [null, 'en'],
+    ['xx', 'en'],
+  ])('notifies a user with stored locale %p in %p', async (stored, expected) => {
+    users.findOne.mockResolvedValue(userRow({ locale: stored }));
+
+    await service.changePassword('user-1', 'current-password', 'brand-new-pw');
+
+    expect(mailer.sendPasswordChangedEmail.mock.calls[0][0].locale).toBe(expected);
+  });
+
   it('stores a hash of the new password, never the plaintext', async () => {
     await service.changePassword('user-1', 'current-password', 'brand-new-pw');
 
@@ -122,6 +134,7 @@ describe('PasswordChangeService', () => {
     expect(mailer.sendPasswordChangedEmail).toHaveBeenCalledWith({
       email: 'jane@example.com',
       recipientName: 'Jane Doe',
+      locale: 'en',
     });
   });
 

@@ -25,6 +25,7 @@ import {
   GetNotificationsResponseDto,
   NotificationItemDto,
 } from './dto/notification-response.dto';
+import { renderNotification } from '../../domain/notification/notification-copy';
 import { RegisterPushTokenDto } from './dto/register-push-token.dto';
 
 @Controller('/api/me/notifications')
@@ -36,27 +37,48 @@ export class NotificationController {
 
   @Get()
   @ApiOperation({ summary: 'Get paginated notifications for current user' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number (default: 1)' })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page (default: 20)' })
-  @ApiResponse({ status: 200, description: 'Paginated notifications with unread count', type: GetNotificationsResponseDto })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Items per page (default: 20)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated notifications with unread count',
+    type: GetNotificationsResponseDto,
+  })
   async getNotifications(
     @CurrentUser() userId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ): Promise<GetNotificationsResponseDto> {
     const pageNum = Math.max(1, parseInt(page || '1', 10) || 1);
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit || '20', 10) || 20));
+    const limitNum = Math.min(
+      50,
+      Math.max(1, parseInt(limit || '20', 10) || 20),
+    );
 
-    const [result, unreadCount] = await Promise.all([
+    const [result, unreadCount, locale] = await Promise.all([
       this.notificationService.getUserNotifications(userId, {
         page: pageNum,
         limit: limitNum,
       }),
       this.notificationService.getUnreadCount(userId),
+      this.notificationService.getUserLocale(userId),
     ]);
 
     return {
-      items: result.items,
+      items: result.items.map((n) => ({
+        ...n,
+        ...renderNotification(n, locale),
+      })),
       total: result.total,
       page: result.page,
       limit: result.limit,
@@ -89,7 +111,11 @@ export class NotificationController {
 
   @Delete('read')
   @ApiOperation({ summary: 'Delete all read notifications for current user' })
-  @ApiResponse({ status: 200, description: 'Read notifications cleared', schema: { properties: { deletedCount: { type: 'number' } } } })
+  @ApiResponse({
+    status: 200,
+    description: 'Read notifications cleared',
+    schema: { properties: { deletedCount: { type: 'number' } } },
+  })
   async clearRead(
     @CurrentUser() userId: string,
   ): Promise<{ deletedCount: number }> {
@@ -98,7 +124,10 @@ export class NotificationController {
 
   @Post('push-token')
   @ApiOperation({ summary: 'Register an Expo push token for the current user' })
-  @ApiResponse({ status: 201, description: 'Push token registered successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Push token registered successfully',
+  })
   @ApiResponse({ status: 400, description: 'Invalid push token or platform' })
   async registerPushToken(
     @CurrentUser() userId: string,

@@ -146,7 +146,9 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
         );
       } catch (error) {
         throw invalidState(
-          error instanceof Error ? error.message : 'Invalid scheduled date/time',
+          error instanceof Error
+            ? error.message
+            : 'Invalid scheduled date/time',
         );
       }
 
@@ -192,14 +194,15 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
       return;
     }
 
-    const changes: string[] = [];
+    const changes: ClassModifiedEvent['changes'] = {};
     if (rescheduled) {
-      changes.push(
-        `moved to ${this.formatDate(saved.scheduledDate)} at ${saved.scheduledTime}`,
-      );
+      changes.movedTo = {
+        date: this.formatDate(saved.scheduledDate),
+        time: saved.scheduledTime,
+      };
     }
     if (relocated) {
-      changes.push('location changed');
+      changes.relocated = true;
     }
 
     const bookedUserIds = (
@@ -216,7 +219,7 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
         saved.gymId,
         saved.id,
         saved.classType?.name || 'Class',
-        changes.join(', '),
+        changes,
         bookedUserIds,
       ),
     );

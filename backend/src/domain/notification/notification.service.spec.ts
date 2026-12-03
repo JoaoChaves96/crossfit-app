@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotificationService } from './notification.service';
 import { NotificationEntity } from './entities/notification.entity';
 import { PushTokenEntity } from './entities/push-token.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { NotFoundException } from '@nestjs/common';
 
 describe('NotificationService', () => {
@@ -40,6 +41,7 @@ describe('NotificationService', () => {
           provide: getRepositoryToken(PushTokenEntity),
           useValue: pushTokenRepo,
         },
+        { provide: getRepositoryToken(UserEntity), useValue: {} },
       ],
     }).compile();
 
@@ -70,7 +72,9 @@ describe('NotificationService', () => {
       expect(result.map((r) => r.userId)).toEqual(['user-1', 'user-2']);
       expect(result.every((r) => r.read === false)).toBe(true);
       expect(result.every((r) => r.type === 'announcement')).toBe(true);
-      expect(result.every((r) => r.data && Object.keys(r.data).length === 0)).toBe(true);
+      expect(
+        result.every((r) => r.data && Object.keys(r.data).length === 0),
+      ).toBe(true);
       expect(new Set(result.map((r) => r.id)).size).toBe(2);
     });
 

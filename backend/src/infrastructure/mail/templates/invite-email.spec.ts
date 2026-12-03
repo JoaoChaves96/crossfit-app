@@ -1,6 +1,8 @@
+import { createHash } from 'crypto';
 import { renderInviteEmail } from './invite-email';
 
 const BASE = {
+  locale: 'en' as const,
   gymName: 'Box One',
   inviterName: 'Olive Owner',
   inviteLink: 'https://app.boxops.dev/invite/tok-abc',
@@ -9,7 +11,10 @@ const BASE = {
 
 describe('renderInviteEmail', () => {
   it('names the gym, the inviter, the link and the expiry in both parts, for an athlete', () => {
-    const { subject, html, text } = renderInviteEmail({ ...BASE, role: 'athlete' });
+    const { subject, html, text } = renderInviteEmail({
+      ...BASE,
+      role: 'athlete',
+    });
 
     expect(subject).toBe("You're invited to join Box One on BoxOps");
     for (const part of [html, text]) {
@@ -22,7 +27,10 @@ describe('renderInviteEmail', () => {
   });
 
   it('tells a coach they are being offered a job, not a membership', () => {
-    const { subject, html, text } = renderInviteEmail({ ...BASE, role: 'coach' });
+    const { subject, html, text } = renderInviteEmail({
+      ...BASE,
+      role: 'coach',
+    });
 
     expect(subject).toBe('Box One invited you to coach on BoxOps');
     expect(text).toContain('coaching staff');
@@ -43,7 +51,11 @@ describe('renderInviteEmail', () => {
   });
 
   it('falls back to the gym alone when the inviter cannot be resolved', () => {
-    const { html, text } = renderInviteEmail({ ...BASE, role: 'coach', inviterName: null });
+    const { html, text } = renderInviteEmail({
+      ...BASE,
+      role: 'coach',
+      inviterName: null,
+    });
 
     expect(text).toContain("You've been invited to coach at Box One");
     expect(html).not.toContain('null');
@@ -91,5 +103,85 @@ describe('renderInviteEmail', () => {
     expect(
       html.match(/https:\/\/app\.boxops\.dev\/invite\/tok-abc/g)!.length,
     ).toBeGreaterThanOrEqual(2);
+  });
+});
+
+// Baselines captured from the pre-i18n templates: 'en' must stay byte-identical.
+describe('renderInviteEmail locales', () => {
+  const sha = (r: unknown) =>
+    createHash('sha256').update(JSON.stringify(r)).digest('hex');
+  const B = {
+    locale: 'en' as const,
+    gymName: 'Box <b>x</b> {{y}}',
+    inviterName: 'Olive <i>O</i>',
+    inviteLink: 'https://a.dev/i/t?a=1&b="2"',
+    expiresAt: new Date('2026-08-28T23:30:00.000Z'),
+  };
+
+  it('en output is byte-identical to the pre-i18n output', () => {
+    expect(sha(renderInviteEmail({ ...B, role: 'athlete' }))).toBe(
+      'd6ca40978e195e03cbc238773ef129887b524da88b9e2cc4ae51238c50e6a89b',
+    );
+    expect(sha(renderInviteEmail({ ...B, role: 'coach' }))).toBe(
+      'ce3fd915331db7cf413e71418fa82f19f4b14fe10a9c675ab45fc4af1d195ebf',
+    );
+    expect(
+      sha(renderInviteEmail({ ...B, role: 'coach', inviterName: null })),
+    ).toBe('b6c1adab2055a8b45409f0581047feeed1ddc27f166d2e7550325c4c9c729457');
+    expect(
+      sha(renderInviteEmail({ ...B, role: 'athlete', inviterName: null })),
+    ).toBe('55255e5021cf5777b634118ed5bfebc47c817e95e2134cabc3cd2303b59b1548');
+  });
+
+  it('pt-PT renders European Portuguese for athlete and coach', () => {
+    const a = renderInviteEmail({ ...B, locale: 'pt-PT', role: 'athlete' });
+    const c = renderInviteEmail({ ...B, locale: 'pt-PT', role: 'coach' });
+    expect(a.subject).toContain('Foste convidado');
+    expect(c.subject).toContain('convidou-te para treinar');
+    expect(a.html).toContain('<html lang="pt-PT">');
+    expect(a.html).toContain('Ver convite');
+    expect(a.html).not.toContain('Aceitar convite');
+    expect(a.text).toContain('Ver o teu convite:');
+    expect(c.text).toContain('equipa de treinadores');
+    expect(a.text).toContain('28 de agosto de 2026');
+    expect(a.html).not.toContain('View invite');
+  });
+
+  it('uses the accent once and keeps the link identical in pt-PT', () => {
+    const { html, text } = renderInviteEmail({
+      ...B,
+      locale: 'pt-PT',
+      role: 'athlete',
+    });
+    expect(html.match(/#E23B4E/gi)).toHaveLength(1);
+    expect(text).toContain(B.inviteLink);
+    expect(html).toContain('https://a.dev/i/t?a=1&amp;b=&quot;2&quot;');
+  });
+
+  it.each(['en', 'pt-PT'] as const)(
+    'escapes gym and inviter names in html, not in text (%s)',
+    (locale) => {
+      const { html, text } = renderInviteEmail({
+        ...B,
+        locale,
+        role: 'athlete',
+      });
+      expect(html).not.toContain('<b>x</b>');
+      expect(html).toContain('&lt;b&gt;x&lt;/b&gt; {{y}}');
+      expect(html).toContain('Olive &lt;i&gt;O&lt;/i&gt;');
+      expect(text).toContain('Box <b>x</b> {{y}}');
+      expect(text).toContain('Olive <i>O</i>');
+    },
+  );
+
+  it('falls back to en for an unknown locale', () => {
+    const r = renderInviteEmail({
+      ...B,
+      locale: 'xx' as never,
+      role: 'athlete',
+    });
+    expect(sha(r)).toBe(
+      'd6ca40978e195e03cbc238773ef129887b524da88b9e2cc4ae51238c50e6a89b',
+    );
   });
 });

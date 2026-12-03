@@ -157,6 +157,7 @@ export class UserController {
         userId,
         dto.name,
         dto.notificationPreferences,
+        dto.locale,
       ),
     );
   }

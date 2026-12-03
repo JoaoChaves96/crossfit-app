@@ -18,6 +18,7 @@ describe('PasswordChangedMailer', () => {
   const input = {
     email: 'jane@example.com',
     recipientName: 'Jane Doe',
+    locale: 'en' as const,
   };
 
   beforeEach(() => send.mockReset());
@@ -34,6 +35,15 @@ describe('PasswordChangedMailer', () => {
     expect(message.subject).toBe('Your BoxOps password was changed');
     expect(message.html).toContain('Jane Doe');
     expect(message.text).toContain('Jane Doe');
+  });
+
+  it('renders Portuguese for pt-PT', async () => {
+    send.mockResolvedValue(undefined);
+    const mailer = await build();
+
+    await mailer.sendPasswordChangedEmail({ ...input, locale: 'pt-PT' });
+
+    expect(send.mock.calls[0][0].subject).toBe('A tua palavra-passe do BoxOps foi alterada');
   });
 
   it('carries no link — a security notice must not be click-shaped', async () => {

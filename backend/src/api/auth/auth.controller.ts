@@ -64,6 +64,7 @@ export class AuthController {
       body.email,
       body.password,
       body.name,
+      body.locale,
     );
     return { accessToken };
   }

@@ -29,6 +29,7 @@ export class AuthService {
     email: string,
     password: string,
     name: string,
+    locale?: string,
   ): Promise<string> {
     const existing = await this.userRepository.findOne({ where: { email } });
     if (existing) {
@@ -41,6 +42,7 @@ export class AuthService {
       email,
       passwordHash,
       name,
+      locale: locale ?? null,
       status: 'active',
     });
     await this.userRepository.save(user);

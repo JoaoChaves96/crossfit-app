@@ -14,6 +14,8 @@ import { RevokeInviteResponseDto } from '../../api/invite/dto/revoke-invite-resp
 import { ValidateInviteResponseDto } from '../../api/invite/dto/validate-invite-response.dto';
 import { AcceptInviteResponseDto } from '../../api/invite/dto/accept-invite-response.dto';
 import { AuthService } from '../auth/auth.service';
+import { resolveLocale } from '../../infrastructure/i18n/locales';
+import type { Locale } from '../../infrastructure/i18n/locales';
 import { InviteMailer } from '../../infrastructure/mail/invite-mailer';
 import { InviteDeliveryStatus } from './invite-delivery.types';
 import {
@@ -53,6 +55,7 @@ export class InviteService {
     createdByUserId: string,
     inviteeEmail: string,
     role: InviteRole = 'athlete',
+    locale?: Locale,
   ): Promise<InviteResponseDto> {
     // Verify gym exists
     const gym = await this.dataSource.getRepository(GymEntity).findOne({
@@ -101,6 +104,7 @@ export class InviteService {
       expiresAt,
       inviterName: inviter?.name ?? null,
       inviterEmail: inviter?.email ?? null,
+      locale: locale ?? resolveLocale(inviter?.locale),
     });
 
     return {
@@ -436,6 +440,7 @@ export class InviteService {
     expiresAt: Date;
     inviterName: string | null;
     inviterEmail: string | null;
+    locale: Locale;
   }): Promise<InviteDeliveryStatus> {
     try {
       await this.inviteMailer.sendInviteEmail({
@@ -446,6 +451,7 @@ export class InviteService {
         inviterEmail: input.inviterEmail,
         inviteLink: input.inviteLink,
         expiresAt: input.expiresAt,
+        locale: input.locale,
       });
       return 'sent';
     } catch (err) {

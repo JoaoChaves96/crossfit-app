@@ -69,7 +69,9 @@ export class UpdateClassStructureHandler implements ICommandHandler<UpdateClassS
       classEntity.state !== 'published' &&
       classEntity.state !== 'booking_closed'
     ) {
-      throw invalidState('Class structure can only be modified while class is published or booking closed');
+      throw invalidState(
+        'Class structure can only be modified while class is published or booking closed',
+      );
     }
 
     // Validate and apply capacity update if provided
@@ -101,7 +103,7 @@ export class UpdateClassStructureHandler implements ICommandHandler<UpdateClassS
             savedClass.gymId,
             savedClass.id,
             savedClass.classType?.name || 'Class',
-            'location changed',
+            { relocated: true },
             bookedUserIds,
           ),
         );

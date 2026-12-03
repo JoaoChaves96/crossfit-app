@@ -20,6 +20,7 @@ describe('PasswordResetMailer', () => {
     recipientName: 'Jane Doe',
     resetLink: 'https://app.boxops.dev/reset-password/abc123',
     expiresAt: new Date('2026-09-01T12:00:00.000Z'),
+    locale: 'en' as const,
   };
 
   beforeEach(() => send.mockReset());
@@ -36,6 +37,15 @@ describe('PasswordResetMailer', () => {
     expect(message.subject).toBe('Reset your BoxOps password');
     expect(message.html).toContain(input.resetLink);
     expect(message.text).toContain(input.resetLink);
+  });
+
+  it('renders Portuguese for pt-PT', async () => {
+    send.mockResolvedValue(undefined);
+    const mailer = await build();
+
+    await mailer.sendPasswordResetEmail({ ...input, locale: 'pt-PT' });
+
+    expect(send.mock.calls[0][0].subject).toBe('Repõe a tua palavra-passe do BoxOps');
   });
 
   it('sets no replyTo — there is no human sender to reply to', async () => {

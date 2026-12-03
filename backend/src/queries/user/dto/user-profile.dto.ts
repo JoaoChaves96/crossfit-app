@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { ENABLED_LOCALES } from '../../../infrastructure/i18n/locales';
 import { NotificationPreferencesDto } from './notification-preferences.dto';
 
 export class UserProfileDto {
@@ -17,6 +18,14 @@ export class UserProfileDto {
 
   @ApiProperty({ description: 'Email address of the user (read-only)' })
   email: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ENABLED_LOCALES,
+    description: 'Preferred language, or null when not chosen yet',
+  })
+  locale: string | null;
 
   @ApiProperty({
     description: 'Notification preferences',

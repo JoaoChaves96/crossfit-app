@@ -127,7 +127,17 @@ describe('EditClassHandler', () => {
     it('should throw NotFoundException when class does not exist', async () => {
       jest.spyOn(classRepository, 'getClassById').mockResolvedValue(null);
 
-      const command = new EditClassCommand(mockGymId, mockClassId, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
+      const command = new EditClassCommand(
+        mockGymId,
+        mockClassId,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      );
 
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
     });
@@ -148,10 +158,7 @@ describe('EditClassHandler', () => {
         cls.state = state;
         jest.spyOn(classRepository, 'getClassById').mockResolvedValue(cls);
 
-        const command = new EditClassCommand(
-          mockGymId,
-          mockClassId,
-        );
+        const command = new EditClassCommand(mockGymId, mockClassId);
 
         await expect(handler.execute(command)).rejects.toThrow(
           BadRequestException,
@@ -176,9 +183,7 @@ describe('EditClassHandler', () => {
       const saveSpy = jest
         .spyOn(classRepository, 'save')
         .mockResolvedValue(savedEntity);
-      jest
-        .spyOn(bookingRepository, 'countBookedBookings')
-        .mockResolvedValue(5);
+      jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(5);
 
       const command = new EditClassCommand(
         mockGymId,
@@ -218,9 +223,7 @@ describe('EditClassHandler', () => {
       jest
         .spyOn(classRepository, 'save')
         .mockImplementation(async (entity) => buildSavedResponse(entity));
-      jest
-        .spyOn(bookingRepository, 'countBookedBookings')
-        .mockResolvedValue(0);
+      jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(0);
       const saveSpy = jest.spyOn(classRepository, 'save');
 
       const newDay = '2026-08-21';
@@ -252,7 +255,10 @@ describe('EditClassHandler', () => {
         .spyOn(classTypeService, 'getClassTypeById')
         .mockResolvedValue({ id: newClassTypeId, gymId: mockGymId } as any);
 
-      const savedEntity = buildSavedResponse({ ...cls, classTypeId: newClassTypeId });
+      const savedEntity = buildSavedResponse({
+        ...cls,
+        classTypeId: newClassTypeId,
+      });
       jest.spyOn(classRepository, 'save').mockResolvedValue(savedEntity);
       jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(0);
 
@@ -264,7 +270,8 @@ describe('EditClassHandler', () => {
 
       await handler.execute(command);
 
-      const entityPassedToSave = (classRepository.save as jest.Mock).mock.calls[0][0];
+      const entityPassedToSave = (classRepository.save as jest.Mock).mock
+        .calls[0][0];
       expect(entityPassedToSave.classTypeId).toBe(newClassTypeId);
     });
 
@@ -277,7 +284,10 @@ describe('EditClassHandler', () => {
         .spyOn(gymStaffService, 'getGymStaffByUserAndGym')
         .mockResolvedValue({ role: 'coach', status: 'active' } as any);
 
-      const savedEntity = buildSavedResponse({ ...cls, coachUserId: newCoachId });
+      const savedEntity = buildSavedResponse({
+        ...cls,
+        coachUserId: newCoachId,
+      });
       jest.spyOn(classRepository, 'save').mockResolvedValue(savedEntity);
       jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(0);
 
@@ -290,7 +300,8 @@ describe('EditClassHandler', () => {
 
       await handler.execute(command);
 
-      const entityPassedToSave = (classRepository.save as jest.Mock).mock.calls[0][0];
+      const entityPassedToSave = (classRepository.save as jest.Mock).mock
+        .calls[0][0];
       expect(entityPassedToSave.coachUserId).toBe(newCoachId);
     });
 
@@ -317,7 +328,8 @@ describe('EditClassHandler', () => {
 
       await handler.execute(command);
 
-      const entityPassedToSave = (classRepository.save as jest.Mock).mock.calls[0][0];
+      const entityPassedToSave = (classRepository.save as jest.Mock).mock
+        .calls[0][0];
       expect(entityPassedToSave.spaceId).toBe(newSpaceId);
     });
   });
@@ -335,9 +347,7 @@ describe('EditClassHandler', () => {
       const saveSpy = jest
         .spyOn(classRepository, 'save')
         .mockResolvedValue(savedEntity);
-      jest
-        .spyOn(bookingRepository, 'countBookedBookings')
-        .mockResolvedValue(0);
+      jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(0);
 
       const command = new EditClassCommand(mockGymId, mockClassId);
 
@@ -375,13 +385,11 @@ describe('EditClassHandler', () => {
         .spyOn(classTypeService, 'getClassTypeById')
         .mockResolvedValue({ id: 'ct-other', gymId: 'other-gym' } as any);
 
-      const command = new EditClassCommand(
-        mockGymId,
-        mockClassId,
-        'ct-other',
-      );
+      const command = new EditClassCommand(mockGymId, mockClassId, 'ct-other');
 
-      await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
+      await expect(handler.execute(command)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw NotFoundException when coachUserId is not a member of the gym', async () => {
@@ -439,7 +447,9 @@ describe('EditClassHandler', () => {
         'athlete-user-id',
       );
 
-      await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
+      await expect(handler.execute(command)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw BadRequestException when coach is not active', async () => {
@@ -456,7 +466,9 @@ describe('EditClassHandler', () => {
         'inactive-coach',
       );
 
-      await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
+      await expect(handler.execute(command)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw NotFoundException when spaceId does not exist', async () => {
@@ -490,7 +502,9 @@ describe('EditClassHandler', () => {
         'space-other',
       );
 
-      await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
+      await expect(handler.execute(command)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw BadRequestException when new capacity is less than current booked count', async () => {
@@ -511,7 +525,9 @@ describe('EditClassHandler', () => {
         5,
       );
 
-      await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
+      await expect(handler.execute(command)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
@@ -530,9 +546,7 @@ describe('EditClassHandler', () => {
       jest.spyOn(classRepository, 'getClassById').mockResolvedValue(cls);
       jest
         .spyOn(classRepository, 'save')
-        .mockImplementation(async (entity) =>
-          buildSavedResponse(entity as ClassEntity),
-        );
+        .mockImplementation(async (entity) => buildSavedResponse(entity));
       jest.spyOn(bookingRepository, 'countBookedBookings').mockResolvedValue(2);
       jest
         .spyOn(bookingRepository, 'getBookedBookingsByClass')
@@ -565,7 +579,9 @@ describe('EditClassHandler', () => {
       expect(event.gymId).toBe(mockGymId);
       expect(event.classId).toBe(mockClassId);
       expect(event.classTypeName).toBe('WOD');
-      expect(event.changes).toBe('moved to 2026-06-01 at 18:30');
+      expect(event.changes).toEqual({
+        movedTo: { date: '2026-06-01', time: '18:30' },
+      });
       expect(event.bookedUserIds).toEqual(['athlete-1', 'athlete-2']);
     });
 
@@ -583,7 +599,9 @@ describe('EditClassHandler', () => {
         ),
       );
 
-      expect(emittedEvent().changes).toBe('moved to 2026-06-08 at 09:00');
+      expect(emittedEvent().changes).toEqual({
+        movedTo: { date: '2026-06-08', time: '09:00' },
+      });
     });
 
     it('should emit when the space changes', async () => {
@@ -602,7 +620,7 @@ describe('EditClassHandler', () => {
         ),
       );
 
-      expect(emittedEvent().changes).toBe('location changed');
+      expect(emittedEvent().changes).toEqual({ relocated: true });
     });
 
     it('should describe a combined date, time and space change in one event', async () => {
@@ -624,9 +642,10 @@ describe('EditClassHandler', () => {
       );
 
       expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
-      expect(emittedEvent().changes).toBe(
-        'moved to 2026-06-08 at 18:30, location changed',
-      );
+      expect(emittedEvent().changes).toEqual({
+        movedTo: { date: '2026-06-08', time: '18:30' },
+        relocated: true,
+      });
     });
 
     it('should not emit for a coach-only change', async () => {

@@ -28,6 +28,10 @@ export class UserEntity {
   @Column('varchar', { nullable: true })
   avatarKey: string | null;
 
+  /** Preferred language; null means not chosen yet (resolved to the default at use). */
+  @Column('varchar', { nullable: true })
+  locale: string | null;
+
   @Column({
     type: 'varchar',
     enum: ['active', 'inactive', 'pending'],

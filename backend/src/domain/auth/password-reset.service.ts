@@ -1,3 +1,4 @@
+import { resolveLocale } from '../../infrastructure/i18n/locales';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, MoreThan, Repository, IsNull } from 'typeorm';
@@ -140,6 +141,7 @@ export class PasswordResetService {
       await this.mailer.sendPasswordResetEmail({
         email: user.email,
         recipientName: user.name ?? null,
+        locale: resolveLocale(user.locale),
         resetLink: this.buildResetLink(token),
         expiresAt,
       });

@@ -104,6 +104,8 @@ export class InviteController {
         gymId,
         userId,
         createInviteDto.inviteeEmail,
+        'athlete',
+        createInviteDto.locale,
       );
     } catch (err) {
       if (err instanceof GymNotFoundError) {

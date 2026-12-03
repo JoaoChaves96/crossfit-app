@@ -196,6 +196,39 @@ describe('InviteService — coach invites', () => {
       expect(input.expiresAt).toBeInstanceOf(Date);
     });
 
+    describe('email language', () => {
+      const inviter = (locale: string | null) => ({
+        id: OWNER_ID,
+        name: 'Olive Owner',
+        email: 'olive@example.com',
+        locale,
+      });
+
+      it('uses the explicit locale when given', async () => {
+        userFindOne.mockResolvedValue(inviter(null));
+        await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com', 'athlete', 'pt-PT');
+        expect(sendInviteEmail.mock.calls[0][0].locale).toBe('pt-PT');
+      });
+
+      it('falls back to the inviter locale', async () => {
+        userFindOne.mockResolvedValue(inviter('pt-PT'));
+        await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com');
+        expect(sendInviteEmail.mock.calls[0][0].locale).toBe('pt-PT');
+      });
+
+      it('is English for a null-locale inviter', async () => {
+        userFindOne.mockResolvedValue(inviter(null));
+        await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com');
+        expect(sendInviteEmail.mock.calls[0][0].locale).toBe('en');
+      });
+
+      it('is English for an unknown stored inviter locale', async () => {
+        userFindOne.mockResolvedValue(inviter('xx'));
+        await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com');
+        expect(sendInviteEmail.mock.calls[0][0].locale).toBe('en');
+      });
+    });
+
     // The row is saved before delivery is attempted. A send failure that
     // destroyed the invite would cost the owner a valid token over something
     // they can still work around by copying the link.

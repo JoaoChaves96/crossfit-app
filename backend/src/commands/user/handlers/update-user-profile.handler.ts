@@ -20,6 +20,10 @@ export class UpdateUserProfileHandler implements ICommandHandler<UpdateUserProfi
       user.name = command.name;
     }
 
+    if (command.locale !== undefined) {
+      user.locale = command.locale;
+    }
+
     if (command.notificationPreferences !== undefined) {
       // Only merge keys that were actually sent. With `useDefineForClassFields`
       // (TS target ES2023), class-transformer instantiates the nested DTO with

@@ -14,7 +14,10 @@
  *   click from their inbox — a promise the link does not keep.
  */
 
+import { Locale } from '../../i18n/locales';
+
 export interface InviteEmailInput {
+  locale: Locale;
   role: 'athlete' | 'coach';
   gymName: string;
   inviterName: string | null;
@@ -34,7 +37,8 @@ const INK_MUTED = '#5C5C5C';
 const HAIRLINE = '#E5E2DD';
 const PAPER = '#FBFAF8';
 
-const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+const SANS =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 function escapeHtml(value: string): string {
   return value
@@ -44,46 +48,88 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function formatExpiry(expiresAt: Date): string {
-  return expiresAt.toLocaleDateString('en-GB', {
+interface InviteCopy {
+  dateLocale: string;
+  subject: (role: InviteEmailInput['role'], gymName: string) => string;
+  intro: (
+    role: InviteEmailInput['role'],
+    gymName: string,
+    inviterName: string | null,
+  ) => string;
+  detail: Record<InviteEmailInput['role'], string>;
+  viewYourInvite: string;
+  viewInvite: string;
+  pasteHint: string;
+  expires: (expiry: string) => string;
+}
+
+const COPY: Record<Locale, InviteCopy> = {
+  en: {
+    dateLocale: 'en-GB',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} invited you to coach on BoxOps`
+        : `You're invited to join ${gymName} on BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const verb = role === 'coach' ? 'coach at' : 'join';
+      return inviterName
+        ? `${inviterName} invited you to ${verb} ${gymName}.`
+        : `You've been invited to ${verb} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Accepting adds you to their coaching staff — you will be able to see your assigned ' +
+        'classes, mark attendance, and view results.',
+      athlete: 'Accepting lets you book classes and log your results.',
+    },
+    viewYourInvite: 'View your invite:',
+    viewInvite: 'View invite',
+    pasteHint: 'Or paste this into your browser:',
+    expires: (expiry) =>
+      `This link expires on ${expiry} — 7 days from when it was sent.`,
+  },
+  // Draft pt-PT copy (European Portuguese); the owner reviews it.
+  'pt-PT': {
+    dateLocale: 'pt-PT',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} convidou-te para treinar no BoxOps`
+        : `Foste convidado para te juntares a ${gymName} no BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'treinar em' : 'te juntares a';
+      return inviterName
+        ? `${inviterName} convidou-te para ${what} ${gymName}.`
+        : `Foste convidado para ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Ao aceitares, passas a fazer parte da equipa de treinadores — vais poder ver as tuas ' +
+        'aulas atribuídas, registar presenças e consultar resultados.',
+      athlete:
+        'Ao aceitares, podes reservar aulas e registar os teus resultados.',
+    },
+    viewYourInvite: 'Ver o teu convite:',
+    viewInvite: 'Ver convite',
+    pasteHint: 'Ou cola isto no teu navegador:',
+    expires: (expiry) =>
+      `Esta ligação expira a ${expiry} — 7 dias após o envio.`,
+  },
+};
+
+export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {
+  const locale: Locale = input.locale in COPY ? input.locale : 'en';
+  const c = COPY[locale];
+  const { role, gymName, inviterName } = input;
+  const subject = c.subject(role, gymName);
+  const intro = c.intro(role, gymName, inviterName);
+  const detail = c.detail[role];
+  // timeZone pinned to UTC so the day does not depend on the host's clock zone.
+  const expiry = input.expiresAt.toLocaleDateString(c.dateLocale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   });
-}
-
-function copyFor(input: InviteEmailInput): {
-  subject: string;
-  intro: string;
-  detail: string;
-} {
-  const { role, gymName, inviterName } = input;
-
-  if (role === 'coach') {
-    return {
-      subject: `${gymName} invited you to coach on BoxOps`,
-      intro: inviterName
-        ? `${inviterName} invited you to coach at ${gymName}.`
-        : `You've been invited to coach at ${gymName}.`,
-      detail:
-        'Accepting adds you to their coaching staff — you will be able to see your assigned ' +
-        'classes, mark attendance, and view results.',
-    };
-  }
-
-  return {
-    subject: `You're invited to join ${gymName} on BoxOps`,
-    intro: inviterName
-      ? `${inviterName} invited you to join ${gymName}.`
-      : `You've been invited to join ${gymName}.`,
-    detail: 'Accepting lets you book classes and log your results.',
-  };
-}
-
-export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {
-  const { subject, intro, detail } = copyFor(input);
-  const expiry = formatExpiry(input.expiresAt);
   const link = input.inviteLink;
 
   const text = [
@@ -91,16 +137,16 @@ export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {
     '',
     detail,
     '',
-    'View your invite:',
+    c.viewYourInvite,
     link,
     '',
-    `This link expires on ${expiry} — 7 days from when it was sent.`,
+    c.expires(expiry),
     '',
     'BoxOps',
   ].join('\n');
 
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -134,13 +180,13 @@ export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {
         <tr>
           <td style="padding:0 28px 24px 28px;">
             <a href="${escapeHtml(link)}" style="display:inline-block;background-color:${ACCENT};color:#FFFFFF;font-family:${SANS};font-size:15px;font-weight:600;text-decoration:none;padding:12px 22px;">
-              View invite
+              ${c.viewInvite}
             </a>
           </td>
         </tr>
         <tr>
           <td style="padding:0 28px 24px 28px;font-family:${SANS};font-size:13px;line-height:1.5;color:${INK_MUTED};">
-            Or paste this into your browser:<br />
+            ${c.pasteHint}<br />
             <span style="word-break:break-all;">${escapeHtml(link)}</span>
           </td>
         </tr>
@@ -151,7 +197,7 @@ export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {
         </tr>
         <tr>
           <td style="padding:16px 28px 24px 28px;font-family:${SANS};font-size:12px;line-height:1.5;color:${INK_MUTED};">
-            This link expires on ${escapeHtml(expiry)} — 7 days from when it was sent.
+            ${escapeHtml(c.expires(expiry))}
           </td>
         </tr>
       </table>

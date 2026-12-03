@@ -1,5 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  ValidateIf,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
+import { ENABLED_LOCALES } from '../../../infrastructure/i18n/locales';
+import type { Locale } from '../../../infrastructure/i18n/locales';
 
 export class RegisterDto {
   @ApiProperty({
@@ -24,4 +33,13 @@ export class RegisterDto {
   @IsString()
   @MinLength(1)
   name: string;
+
+  @ApiProperty({
+    description: 'Preferred language',
+    enum: ENABLED_LOCALES,
+    required: false,
+  })
+  @ValidateIf((_, v) => v !== undefined)
+  @IsIn([...ENABLED_LOCALES])
+  locale?: Locale;
 }

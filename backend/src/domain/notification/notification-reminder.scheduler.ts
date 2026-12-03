@@ -69,8 +69,13 @@ export class NotificationReminderScheduler {
         }
 
         const title = 'Starting Soon';
-        const body = `${cls.classType?.name || 'Class'} in ${REMINDER_MINUTES_BEFORE} minutes`;
-        const data = { classId: cls.id };
+        const classTypeName = cls.classType?.name || 'Class';
+        const body = `${classTypeName} in ${REMINDER_MINUTES_BEFORE} minutes`;
+        const data = {
+          classId: cls.id,
+          classTypeName,
+          minutes: String(REMINDER_MINUTES_BEFORE),
+        };
 
         await this.notificationService.createNotification({
           userId: booking.userId,
