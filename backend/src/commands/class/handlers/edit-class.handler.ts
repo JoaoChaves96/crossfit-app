@@ -117,7 +117,8 @@ export class EditClassHandler implements ICommandHandler<EditClassCommand> {
 
     const rescheduled =
       toCalendarDay(cls.scheduledDate) !== before.scheduledDate ||
-      cls.scheduledTime !== before.scheduledTime;
+      // The column reads back as HH:mm:ss, the API sends HH:mm: compare minutes only.
+      cls.scheduledTime.slice(0, 5) !== before.scheduledTime.slice(0, 5);
     const relocated = cls.spaceId !== before.spaceId;
 
     if (rescheduled) {

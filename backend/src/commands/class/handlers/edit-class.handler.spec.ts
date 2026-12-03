@@ -585,6 +585,28 @@ describe('EditClassHandler', () => {
       expect(event.bookedUserIds).toEqual(['athlete-1', 'athlete-2']);
     });
 
+    it('should not emit when the sent time equals the stored HH:mm:ss time', async () => {
+      const cls = buildPublishedClass();
+      cls.scheduledTime = '09:00:00';
+      arrange(cls);
+
+      await handler.execute(
+        new EditClassCommand(
+          mockGymId,
+          mockClassId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          '09:00',
+          undefined,
+          30,
+        ),
+      );
+
+      expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+
     it('should emit when the scheduled date changes', async () => {
       arrange();
 
