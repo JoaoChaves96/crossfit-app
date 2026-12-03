@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-03
+
+- **Translations, stage 1.** English and pt-PT, per person: screens, notifications, three emails, dates; machinery for eight locales, six still to be translated. Spec `docs/log/specs/2026-12-02-translations-design.md`, plan `docs/log/plans/2026-12-02-translations.md`. Uncommitted at time of writing.
+
 ## 2026-12-02
 
 - **Announcements.** An owner sends plain text to every active member and coach of the gym as one notification each; nothing is stored, so no edit or delete. The send confirm names the audience instead of a count, since the count is only known after posting (`POST /api/gyms/:gymId/announcements`, owner screen `announcements`).

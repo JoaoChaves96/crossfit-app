@@ -42,6 +42,9 @@ appended to the end of their area and added to the index.
 | Personal Records Belong To The Athlete, Not To A Gym | Product and domain | 2026-11-30 | active |
 | A Profile Photo Belongs To The User And Lives In Public R2 | Product and domain | 2026-12-02 | active |
 | Announcements Are Notification-Only, Owner-Sent, And Cannot Be Retracted | Product and domain | 2026-12-02 | active |
+| Language Is A Per-Person Setting, Not A Per-Gym One | Product and domain | 2026-12-03 | active |
+| Gym- And User-Authored Text Is Never Translated | Product and domain | 2026-12-03 | active |
+| A Null Locale Means Unchosen, And The Client Syncs The Device Language Once | Product and domain | 2026-12-03 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -730,6 +733,36 @@ Adding the table later would not link to notifications already sent.
 **Relationship to other entries:** supersedes the deferral of announcements in `MVP_SCREENS.md`,
 `DATA_MODEL.md` and `COMMAND_MODEL.md` (`PostAnnouncement`); Phase 2 keeps whatever those documents still
 defer (a board, edit, delete). Push stays out of MVP scope, so delivery is the in-app list only.
+
+## Language Is A Per-Person Setting, Not A Per-Gym One (2026-12-03)
+
+The language is stored on the account (`users.locale`) and follows the person across gyms and devices. A gym
+has no language. Enabled locales are one list per side (`backend/src/infrastructure/i18n/locales.ts`,
+`frontend/i18n/locales.ts`); only enabled locales appear in the picker and are accepted by the API.
+
+**Rationale:** the people who run a Portuguese box and the people who train there read different languages, and
+one person can belong to two gyms. Notifications and the invite, reset and password-changed emails are rendered in
+the reader's language, so the language had to live where the reader is known.
+
+**Revisit when** a gym needs a house language for its own communications.
+
+## Gym- And User-Authored Text Is Never Translated (2026-12-03)
+
+Gym names, plan, class-type and space names, programming, result notes, member names and **announcements** are shown as written.
+Movement and benchmark names (Back Squat, Fran) stay as they are, as do WOD, box, RX, Scaled, PR, 1RM to 10RM, AMRAP and EMOM.
+Notification rows created before translations, and every announcement, return their stored text.
+
+**Rationale:** an owner writes an announcement in their own language and members read it as written; machine
+translation at runtime is out of scope. CrossFit vocabulary is English in Portugal.
+
+## A Null Locale Means Unchosen, And The Client Syncs The Device Language Once (2026-12-03)
+
+`users.locale` is nullable and `null` means the person has not chosen. After login the client silently sends the
+device language once for a `null` account; from then on the account value wins on every device. Logged-out screens
+follow the device language; register sends it. Until `pt-BR` is enabled, Brazilian devices map to `pt-PT`.
+
+**Rationale:** existing accounts must start somewhere without a migration guessing, and an English account on a
+Portuguese device flips to Portuguese once, with the profile picker as the way back.
 
 # Area: Auth and security
 
