@@ -245,7 +245,7 @@ export default function ScheduleDashboard() {
 
   const [weekStart, setWeekStart] = useState<Date>(() => getWeekStart(new Date()));
   const [viewMode, setViewMode] = useState<ViewMode>('week');
-  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
+  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(() => (new Date().getDay() + 6) % 7); // today, Monday-first
   const [classes, setClasses] = useState<GymClass[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

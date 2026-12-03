@@ -402,49 +402,53 @@ describe('ScheduleDashboard', () => {
     });
 
     it('shows only the selected day’s classes, and switches on day-pill press', async () => {
-      // Arrange — one class on Monday, one on Wednesday of the current week
+      // Arrange — one class today, one on another day of the current week
       const mockApi = createMockApiClient();
       const weekStart = getWeekStart(new Date());
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      const otherIdx = (todayIdx + 1) % 7;
       mockApi.get.mockResolvedValueOnce(
         buildScheduleResponse([
-          buildGymClass({ id: 'mon', scheduledDate: toApiDate(weekStart), classTypeName: 'Monday CrossFit' }),
-          buildGymClass({ id: 'wed', scheduledDate: toApiDate(addDays(weekStart, 2)), classTypeName: 'Wednesday Gymnastics' }),
+          buildGymClass({ id: 'today', scheduledDate: toApiDate(addDays(weekStart, todayIdx)), classTypeName: 'Today CrossFit' }),
+          buildGymClass({ id: 'other', scheduledDate: toApiDate(addDays(weekStart, otherIdx)), classTypeName: 'Other Gymnastics' }),
         ])
       );
 
-      // Act — Monday (index 0) is selected on mount
+      // Act — today is selected on mount, not Monday
       renderScreen(mockApi);
 
       // Assert
       await waitFor(() => {
-        expect(screen.getByText('Monday CrossFit')).toBeTruthy();
+        expect(screen.getByText('Today CrossFit')).toBeTruthy();
       });
-      expect(screen.queryByText('Wednesday Gymnastics')).toBeNull();
+      expect(screen.queryByText('Other Gymnastics')).toBeNull();
 
-      // Act — select Wednesday
-      fireEvent.press(screen.getByTestId('day-pill-2'));
+      // Act — select the other day
+      fireEvent.press(screen.getByTestId(`day-pill-${otherIdx}`));
 
       // Assert — the two days trade places
       await waitFor(() => {
-        expect(screen.getByText('Wednesday Gymnastics')).toBeTruthy();
+        expect(screen.getByText('Other Gymnastics')).toBeTruthy();
       });
-      expect(screen.queryByText('Monday CrossFit')).toBeNull();
+      expect(screen.queryByText('Today CrossFit')).toBeNull();
     });
 
     it('shows the empty state when the selected day has no classes', async () => {
-      // Arrange — a class on Monday only
+      // Arrange — a class today only
       const mockApi = createMockApiClient();
       const weekStart = getWeekStart(new Date());
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      const otherIdx = (todayIdx + 1) % 7;
       mockApi.get.mockResolvedValueOnce(
-        buildScheduleResponse([buildGymClass({ scheduledDate: toApiDate(weekStart) })])
+        buildScheduleResponse([buildGymClass({ scheduledDate: toApiDate(addDays(weekStart, todayIdx)) })])
       );
 
       // Act
       renderScreen(mockApi);
       await waitFor(() => {
-        expect(screen.getByTestId('day-pill-4')).toBeTruthy();
+        expect(screen.getByTestId(`day-pill-${otherIdx}`)).toBeTruthy();
       });
-      fireEvent.press(screen.getByTestId('day-pill-4')); // Friday
+      fireEvent.press(screen.getByTestId(`day-pill-${otherIdx}`));
 
       // Assert
       await waitFor(() => {
@@ -458,7 +462,7 @@ describe('ScheduleDashboard', () => {
       const weekStart = getWeekStart(new Date());
       mockApi.get.mockResolvedValueOnce(
         buildScheduleResponse([
-          buildGymClass({ scheduledDate: toApiDate(weekStart), bookedCount: 5, capacity: 20 }),
+          buildGymClass({ scheduledDate: toApiDate(addDays(weekStart, (new Date().getDay() + 6) % 7)), bookedCount: 5, capacity: 20 }),
         ])
       );
 
