@@ -114,6 +114,154 @@ const COPY: Record<Locale, InviteCopy> = {
     expires: (expiry) =>
       `Esta ligação expira a ${expiry} — 7 dias após o envio.`,
   },
+  'pt-BR': {
+    dateLocale: 'pt-BR',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} convidou você para treinar no BoxOps`
+        : `Você recebeu um convite para entrar em ${gymName} no BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'treinar em' : 'entrar em';
+      return inviterName
+        ? `${inviterName} convidou você para ${what} ${gymName}.`
+        : `Você recebeu um convite para ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Ao aceitar, você passa a fazer parte da equipe de treinadores — poderá ver suas ' +
+        'aulas atribuídas, registrar presenças e consultar resultados.',
+      athlete: 'Ao aceitar, você poderá reservar aulas e registrar seus resultados.',
+    },
+    viewYourInvite: 'Ver seu convite:',
+    viewInvite: 'Ver convite',
+    pasteHint: 'Ou cole isto no seu navegador:',
+    expires: (expiry) => `Este link expira em ${expiry} — 7 dias após o envio.`,
+  },
+  de: {
+    dateLocale: 'de-DE',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} hat dich eingeladen, bei BoxOps als Coach zu arbeiten`
+        : `Du wurdest eingeladen, ${gymName} auf BoxOps beizutreten`,
+    intro: (role, gymName, inviterName) => {
+      const what =
+        role === 'coach'
+          ? `als Coach bei ${gymName} zu arbeiten`
+          : `${gymName} beizutreten`;
+      return inviterName
+        ? `${inviterName} hat dich eingeladen, ${what}.`
+        : `Du wurdest eingeladen, ${what}.`;
+    },
+    detail: {
+      coach:
+        'Mit der Annahme gehörst du zum Coaching-Team — du kannst deine zugewiesenen ' +
+        'Kurse sehen, Anwesenheiten erfassen und Ergebnisse einsehen.',
+      athlete: 'Mit der Annahme kannst du Kurse buchen und deine Ergebnisse festhalten.',
+    },
+    viewYourInvite: 'Deine Einladung ansehen:',
+    viewInvite: 'Einladung ansehen',
+    pasteHint: 'Oder füge das in deinen Browser ein:',
+    expires: (expiry) =>
+      `Dieser Link läuft am ${expiry} ab — 7 Tage nach dem Versand.`,
+  },
+  es: {
+    dateLocale: 'es-ES',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} te ha invitado a ser coach en BoxOps`
+        : `Te han invitado a unirte a ${gymName} en BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'ser coach en' : 'unirte a';
+      return inviterName
+        ? `${inviterName} te ha invitado a ${what} ${gymName}.`
+        : `Te han invitado a ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Al aceptar, pasas a formar parte del equipo de coaches — podrás ver tus clases ' +
+        'asignadas, marcar la asistencia y consultar los resultados.',
+      athlete: 'Al aceptar, podrás reservar clases y registrar tus resultados.',
+    },
+    viewYourInvite: 'Ver tu invitación:',
+    viewInvite: 'Ver invitación',
+    pasteHint: 'O pega esto en tu navegador:',
+    expires: (expiry) =>
+      `Este enlace caduca el ${expiry} — 7 días después de su envío.`,
+  },
+  fr: {
+    dateLocale: 'fr-FR',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} t'invite à coacher sur BoxOps`
+        : `Invitation à rejoindre ${gymName} sur BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'coacher chez' : 'rejoindre';
+      return inviterName
+        ? `${inviterName} t'a envoyé une invitation pour ${what} ${gymName}.`
+        : `Tu as reçu une invitation pour ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        "En acceptant, tu rejoins l'équipe des coachs — tu pourras voir tes cours " +
+        'attribués, noter les présences et consulter les résultats.',
+      athlete:
+        'En acceptant, tu pourras réserver des cours et enregistrer tes résultats.',
+    },
+    viewYourInvite: 'Voir ton invitation :',
+    viewInvite: "Voir l'invitation",
+    pasteHint: 'Ou colle ceci dans ton navigateur :',
+    expires: (expiry) =>
+      `Ce lien expire le ${expiry} — 7 jours après son envoi.`,
+  },
+  it: {
+    dateLocale: 'it-IT',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `Hai ricevuto un invito da ${gymName} per fare il coach su BoxOps`
+        : `Hai ricevuto un invito per unirti a ${gymName} su BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'fare il coach presso' : 'unirti a';
+      return inviterName
+        ? `${inviterName} ti ha mandato un invito per ${what} ${gymName}.`
+        : `Hai ricevuto un invito per ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Accettando, entri a far parte dello staff dei coach — potrai vedere i tuoi corsi ' +
+        'assegnati, segnare le presenze e consultare i risultati.',
+      athlete:
+        'Accettando, potrai prenotare le lezioni e registrare i tuoi risultati.',
+    },
+    viewYourInvite: 'Vedi il tuo invito:',
+    viewInvite: 'Vedi invito',
+    pasteHint: 'Oppure incolla questo nel tuo browser:',
+    expires: (expiry) =>
+      `Questo link scade il ${expiry} — 7 giorni dopo l'invio.`,
+  },
+  nl: {
+    dateLocale: 'nl-NL',
+    subject: (role, gymName) =>
+      role === 'coach'
+        ? `${gymName} nodigt je uit om coach te worden op BoxOps`
+        : `Je bent uitgenodigd om lid te worden van ${gymName} op BoxOps`,
+    intro: (role, gymName, inviterName) => {
+      const what = role === 'coach' ? 'coach te worden bij' : 'lid te worden van';
+      return inviterName
+        ? `${inviterName} heeft je uitgenodigd om ${what} ${gymName}.`
+        : `Je bent uitgenodigd om ${what} ${gymName}.`;
+    },
+    detail: {
+      coach:
+        'Als je accepteert, word je onderdeel van het coachteam — je kunt dan je ' +
+        'toegewezen lessen zien, aanwezigheid registreren en resultaten bekijken.',
+      athlete: 'Als je accepteert, kun je lessen boeken en je resultaten registreren.',
+    },
+    viewYourInvite: 'Bekijk je uitnodiging:',
+    viewInvite: 'Uitnodiging bekijken',
+    pasteHint: 'Of plak dit in je browser:',
+    expires: (expiry) =>
+      `Deze link verloopt op ${expiry} — 7 dagen na verzending.`,
+  },
 };
 
 export function renderInviteEmail(input: InviteEmailInput): RenderedEmail {

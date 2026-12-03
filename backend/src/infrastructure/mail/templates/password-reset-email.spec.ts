@@ -91,6 +91,26 @@ describe('renderPasswordResetEmail locales', () => {
     expect(text).toContain(I.resetLink);
   });
 
+  it.each([
+    ['pt-BR', 'Redefina sua senha do BoxOps', 'Olá Jane', '28 de agosto de 2026'],
+    ['de', 'Setze dein BoxOps-Passwort zurück', 'Hallo Jane', '28. August 2026'],
+    ['es', 'Restablece tu contraseña de BoxOps', 'Hola Jane', '28 de agosto de 2026'],
+    ['fr', 'Réinitialise ton mot de passe BoxOps', 'Bonjour Jane', '28 août 2026'],
+    ['it', 'Reimposta la tua password di BoxOps', 'Ciao Jane', '28 agosto 2026'],
+    ['nl', 'Stel je BoxOps-wachtwoord opnieuw in', 'Hoi Jane', '28 augustus 2026'],
+  ] as const)('%s renders its own wording', (locale, subj, hello, date) => {
+    const { subject, html, text } = renderPasswordResetEmail({
+      ...I,
+      locale,
+    });
+    expect(subject).toBe(subj);
+    expect(text).toContain(`${hello} <b>,`);
+    expect(html).toContain(`${hello} &lt;b&gt;`);
+    expect(text).toContain(date);
+    expect(text).toContain(I.resetLink);
+    expect(html.match(/#E23B4E/g)).toHaveLength(1);
+  });
+
   it('pt-PT greets without a name when there is none', () => {
     const { html } = renderPasswordResetEmail({
       ...I,

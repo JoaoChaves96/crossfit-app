@@ -147,6 +147,26 @@ describe('renderInviteEmail locales', () => {
     expect(a.html).not.toContain('View invite');
   });
 
+  it.each([
+    ['pt-BR', 'Ver convite', '28 de agosto de 2026'],
+    ['de', 'Einladung ansehen', '28. August 2026'],
+    ['es', 'Ver invitación', '28 de agosto de 2026'],
+    ['fr', "Voir l'invitation", '28 août 2026'],
+    ['it', 'Vedi invito', '28 agosto 2026'],
+    ['nl', 'Uitnodiging bekijken', '28 augustus 2026'],
+  ] as const)('renders %s for athlete and coach', (locale, cta, date) => {
+    const a = renderInviteEmail({ ...B, locale, role: 'athlete' });
+    const c = renderInviteEmail({ ...B, locale, role: 'coach' });
+    expect(a.html).toContain(`<html lang="${locale}">`);
+    expect(a.html).toContain(cta);
+    expect(a.text).toContain(date);
+    expect(a.subject).toContain(B.gymName);
+    expect(c.subject).toContain(B.gymName);
+    expect(a.text).not.toBe(c.text);
+    expect(a.html).not.toContain('View invite');
+    expect(a.html.match(/#E23B4E/gi)).toHaveLength(1);
+  });
+
   it('uses the accent once and keeps the link identical in pt-PT', () => {
     const { html, text } = renderInviteEmail({
       ...B,

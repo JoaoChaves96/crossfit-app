@@ -56,6 +56,66 @@ const DICTIONARY: Record<Locale, Partial<Record<Type, Fmt>>> = {
       body: `${d.classTypeName} dentro de ${d.minutes} minutos`,
     }),
   },
+  'pt-BR': {
+    booking_confirmed: classAt('Reserva confirmada', 'às', 'em'),
+    waitlist_promoted: classAt('Você entrou!', 'às', 'em'),
+    class_cancelled: classAt('Aula cancelada', 'às', 'em'),
+    class_changed: changed('Aula atualizada', 'mudou para', 'às', 'local alterado'),
+    class_reminder: (d) => ({
+      title: 'Começa em breve',
+      body: `${d.classTypeName} em ${d.minutes} minutos`,
+    }),
+  },
+  de: {
+    booking_confirmed: classAt('Buchung bestätigt', 'um', 'am'),
+    waitlist_promoted: classAt('Du bist dabei!', 'um', 'am'),
+    class_cancelled: classAt('Klasse abgesagt', 'um', 'am'),
+    class_changed: changed('Klasse geändert', 'verschoben auf', 'um', 'Ort geändert'),
+    class_reminder: (d) => ({
+      title: 'Gleich geht es los',
+      body: `${d.classTypeName} in ${d.minutes} Minuten`,
+    }),
+  },
+  es: {
+    booking_confirmed: classAt('Reserva confirmada', 'a las', 'el'),
+    waitlist_promoted: classAt('¡Tienes plaza!', 'a las', 'el'),
+    class_cancelled: classAt('Clase cancelada', 'a las', 'el'),
+    class_changed: changed('Clase actualizada', 'cambiada a', 'a las', 'lugar cambiado'),
+    class_reminder: (d) => ({
+      title: 'Empieza pronto',
+      body: `${d.classTypeName} en ${d.minutes} minutos`,
+    }),
+  },
+  fr: {
+    booking_confirmed: classAt('Réservation confirmée', 'à', 'le'),
+    waitlist_promoted: classAt('Tu as une place !', 'à', 'le'),
+    class_cancelled: classAt('Cours annulé', 'à', 'le'),
+    class_changed: changed('Cours modifié', 'déplacé au', 'à', 'lieu modifié'),
+    class_reminder: (d) => ({
+      title: 'Ça commence bientôt',
+      body: `${d.classTypeName} dans ${d.minutes} minutes`,
+    }),
+  },
+  it: {
+    booking_confirmed: classAt('Prenotazione confermata', 'alle', 'il'),
+    waitlist_promoted: classAt('Sei dentro!', 'alle', 'il'),
+    class_cancelled: classAt('Lezione annullata', 'alle', 'il'),
+    class_changed: changed('Lezione aggiornata', 'spostata al', 'alle', 'luogo cambiato'),
+    class_reminder: (d) => ({
+      title: 'Inizia a breve',
+      body: `${d.classTypeName} tra ${d.minutes} minuti`,
+    }),
+  },
+  nl: {
+    booking_confirmed: classAt('Reservering bevestigd', 'om', 'op'),
+    waitlist_promoted: classAt('Je doet mee!', 'om', 'op'),
+    class_cancelled: classAt('Les geannuleerd', 'om', 'op'),
+    class_changed: changed('Les gewijzigd', 'verplaatst naar', 'om', 'locatie gewijzigd'),
+    class_reminder: (d) => ({
+      title: 'Begint binnenkort',
+      body: `${d.classTypeName} over ${d.minutes} minuten`,
+    }),
+  },
 };
 
 const REQUIRED: Record<Type, string[]> = {

@@ -4,7 +4,7 @@ describe('locales', () => {
   it.each([
     ['pt-PT', 'pt-PT'],
     ['en', 'en'],
-    ['de', 'en'],
+    ['ja', 'en'],
     ['', 'en'],
     [null, 'en'],
     [undefined, 'en'],

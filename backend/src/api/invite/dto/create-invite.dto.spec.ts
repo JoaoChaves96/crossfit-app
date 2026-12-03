@@ -12,7 +12,7 @@ describe('CreateInviteDto locale', () => {
     expect(await errorsFor({ ...base, locale })).toHaveLength(0);
   });
 
-  it.each([['de'], [null], ['']])('rejects %p', async (locale) => {
+  it.each([['ja'], [null], ['']])('rejects %p', async (locale) => {
     expect(await errorsFor({ ...base, locale })).not.toHaveLength(0);
   });
 });

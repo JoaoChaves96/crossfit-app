@@ -108,6 +108,125 @@ const COPY: Record<Locale, ResetCopy> = {
     htmlExpiry: (expiry) =>
       `Esta ligação funciona durante 1 hora — até ${expiry} (UTC) — e só pode ser usada uma vez.`,
   },
+  'pt-BR': {
+    dateLocale: 'pt-BR',
+    subject: 'Redefina sua senha do BoxOps',
+    greeting: (name) => (name ? `Olá ${name}` : 'Olá'),
+    title: 'Redefina sua senha',
+    textBody:
+      'Alguém pediu para redefinir a senha da sua conta BoxOps. Se foi você, abra este link para escolher uma nova:',
+    textExpiry: (expiry) =>
+      `O link funciona por 1 hora (até ${expiry}, UTC) e só pode ser usado uma vez.`,
+    textIgnore:
+      'Se não foi você, ignore este e-mail — sua senha não foi alterada.',
+    htmlIntro: 'alguém pediu para redefinir a senha da sua conta BoxOps.',
+    htmlDetail:
+      'Se foi você, escolha uma nova abaixo. Se não foi, ignore este e-mail — sua senha não foi alterada.',
+    cta: 'Criar nova senha',
+    pasteHint: 'Ou cole isto no seu navegador:',
+    htmlExpiry: (expiry) =>
+      `Este link funciona por 1 hora — até ${expiry} (UTC) — e só pode ser usado uma vez.`,
+  },
+  de: {
+    dateLocale: 'de-DE',
+    subject: 'Setze dein BoxOps-Passwort zurück',
+    greeting: (name) => (name ? `Hallo ${name}` : 'Hallo'),
+    title: 'Passwort zurücksetzen',
+    textBody:
+      'Jemand hat darum gebeten, das Passwort deines BoxOps-Kontos zurückzusetzen. Wenn du das warst, öffne diesen Link, um ein neues zu wählen:',
+    textExpiry: (expiry) =>
+      `Der Link gilt 1 Stunde (bis ${expiry}, UTC) und kann nur einmal verwendet werden.`,
+    textIgnore:
+      'Wenn du das nicht warst, ignoriere diese E-Mail — dein Passwort wurde nicht geändert.',
+    htmlIntro:
+      'jemand hat darum gebeten, das Passwort deines BoxOps-Kontos zurückzusetzen.',
+    htmlDetail:
+      'Wenn du das warst, wähle unten ein neues. Wenn nicht, ignoriere diese E-Mail — dein Passwort wurde nicht geändert.',
+    cta: 'Neues Passwort festlegen',
+    pasteHint: 'Oder füge das in deinen Browser ein:',
+    htmlExpiry: (expiry) =>
+      `Dieser Link gilt 1 Stunde — bis ${expiry} (UTC) — und kann nur einmal verwendet werden.`,
+  },
+  es: {
+    dateLocale: 'es-ES',
+    subject: 'Restablece tu contraseña de BoxOps',
+    greeting: (name) => (name ? `Hola ${name}` : 'Hola'),
+    title: 'Restablece tu contraseña',
+    textBody:
+      'Alguien ha pedido restablecer la contraseña de tu cuenta de BoxOps. Si has sido tú, abre este enlace para elegir una nueva:',
+    textExpiry: (expiry) =>
+      `El enlace funciona durante 1 hora (hasta ${expiry}, UTC) y solo se puede usar una vez.`,
+    textIgnore:
+      'Si no has sido tú, ignora este correo — tu contraseña no ha cambiado.',
+    htmlIntro:
+      'alguien ha pedido restablecer la contraseña de tu cuenta de BoxOps.',
+    htmlDetail:
+      'Si has sido tú, elige una nueva abajo. Si no, ignora este correo — tu contraseña no ha cambiado.',
+    cta: 'Elegir nueva contraseña',
+    pasteHint: 'O pega esto en tu navegador:',
+    htmlExpiry: (expiry) =>
+      `Este enlace funciona durante 1 hora — hasta ${expiry} (UTC) — y solo se puede usar una vez.`,
+  },
+  fr: {
+    dateLocale: 'fr-FR',
+    subject: 'Réinitialise ton mot de passe BoxOps',
+    greeting: (name) => (name ? `Bonjour ${name}` : 'Bonjour'),
+    title: 'Réinitialise ton mot de passe',
+    textBody:
+      "Quelqu'un a demandé la réinitialisation du mot de passe de ton compte BoxOps. Si c'est toi, ouvre ce lien pour en choisir un nouveau :",
+    textExpiry: (expiry) =>
+      `Le lien est valable 1 heure (jusqu'au ${expiry}, UTC) et ne peut être utilisé qu'une seule fois.`,
+    textIgnore:
+      "Si ce n'est pas toi, ignore cet e-mail — ton mot de passe n'a pas changé.",
+    htmlIntro:
+      "quelqu'un a demandé la réinitialisation du mot de passe de ton compte BoxOps.",
+    htmlDetail:
+      "Si c'est toi, choisis-en un nouveau ci-dessous. Sinon, ignore cet e-mail — ton mot de passe n'a pas changé.",
+    cta: 'Choisir un nouveau mot de passe',
+    pasteHint: 'Ou colle ceci dans ton navigateur :',
+    htmlExpiry: (expiry) =>
+      `Ce lien est valable 1 heure — jusqu'au ${expiry} (UTC) — et ne peut être utilisé qu'une seule fois.`,
+  },
+  it: {
+    dateLocale: 'it-IT',
+    subject: 'Reimposta la tua password di BoxOps',
+    greeting: (name) => (name ? `Ciao ${name}` : 'Ciao'),
+    title: 'Reimposta la tua password',
+    textBody:
+      'Qualcuno ha chiesto di reimpostare la password del tuo account BoxOps. Se sei stato tu, apri questo link per sceglierne una nuova:',
+    textExpiry: (expiry) =>
+      `Il link è valido per 1 ora (fino al ${expiry}, UTC) e può essere usato una sola volta.`,
+    textIgnore:
+      'Se non sei stato tu, ignora questa email — la tua password non è cambiata.',
+    htmlIntro:
+      'qualcuno ha chiesto di reimpostare la password del tuo account BoxOps.',
+    htmlDetail:
+      'Se sei stato tu, scegline una nuova qui sotto. Altrimenti ignora questa email — la tua password non è cambiata.',
+    cta: 'Scegli una nuova password',
+    pasteHint: 'Oppure incolla questo nel tuo browser:',
+    htmlExpiry: (expiry) =>
+      `Questo link è valido per 1 ora — fino al ${expiry} (UTC) — e può essere usato una sola volta.`,
+  },
+  nl: {
+    dateLocale: 'nl-NL',
+    subject: 'Stel je BoxOps-wachtwoord opnieuw in',
+    greeting: (name) => (name ? `Hoi ${name}` : 'Hoi'),
+    title: 'Stel je wachtwoord opnieuw in',
+    textBody:
+      'Iemand heeft gevraagd om het wachtwoord van je BoxOps-account opnieuw in te stellen. Was jij dat, open dan deze link om een nieuw wachtwoord te kiezen:',
+    textExpiry: (expiry) =>
+      `De link is 1 uur geldig (tot ${expiry}, UTC) en kan één keer worden gebruikt.`,
+    textIgnore:
+      'Was jij het niet, negeer dan deze e-mail — je wachtwoord is niet gewijzigd.',
+    htmlIntro:
+      'iemand heeft gevraagd om het wachtwoord van je BoxOps-account opnieuw in te stellen.',
+    htmlDetail:
+      'Was jij dat, kies dan hieronder een nieuw wachtwoord. Zo niet, negeer dan deze e-mail — je wachtwoord is niet gewijzigd.',
+    cta: 'Nieuw wachtwoord kiezen',
+    pasteHint: 'Of plak dit in je browser:',
+    htmlExpiry: (expiry) =>
+      `Deze link is 1 uur geldig — tot ${expiry} (UTC) — en kan één keer worden gebruikt.`,
+  },
 };
 
 export function renderPasswordResetEmail(

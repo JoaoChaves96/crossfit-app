@@ -90,7 +90,7 @@ describe('User locale (e2e)', () => {
   });
 
   it('reads a bad stored value back as en', async () => {
-    await dataSource.query(`UPDATE users SET locale = 'de' WHERE id = $1`, [
+    await dataSource.query(`UPDATE users SET locale = 'ja' WHERE id = $1`, [
       userAId,
     ]);
     expect((await getMe()).locale).toBe('en');
@@ -133,7 +133,7 @@ describe('User locale (e2e)', () => {
     expect(await localeOf('id', userBId)).toBeNull();
   });
 
-  it.each([['de'], ['']])('400s on locale %j', async (locale) => {
+  it.each([['ja'], ['']])('400s on locale %j', async (locale) => {
     await patch({ locale }).expect(400);
   });
 

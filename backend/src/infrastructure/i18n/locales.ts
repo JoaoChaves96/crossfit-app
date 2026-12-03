@@ -1,4 +1,4 @@
-export const ENABLED_LOCALES = ['en', 'pt-PT'] as const;
+export const ENABLED_LOCALES = ['en', 'pt-PT', 'pt-BR', 'de', 'es', 'fr', 'it', 'nl'] as const;
 export type Locale = (typeof ENABLED_LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 

@@ -54,6 +54,40 @@ describe('renderNotification', () => {
     });
   });
 
+  it.each([
+    ['pt-BR', 'Reserva confirmada', 'WOD às 18:30 em ', 'WOD em 30 minutos'],
+    ['de', 'Buchung bestätigt', 'WOD um 18:30 am ', 'WOD in 30 Minuten'],
+    ['es', 'Reserva confirmada', 'WOD a las 18:30 el ', 'WOD en 30 minutos'],
+    ['fr', 'Réservation confirmée', 'WOD à 18:30 le ', 'WOD dans 30 minutes'],
+    ['it', 'Prenotazione confermata', 'WOD alle 18:30 il ', 'WOD tra 30 minuti'],
+    ['nl', 'Reservering bevestigd', 'WOD om 18:30 op ', 'WOD over 30 minuten'],
+  ] as const)('renders %s copy', (locale, title, bodyStart, reminder) => {
+    const booked = renderNotification(row('booking_confirmed', cls), locale);
+    expect(booked.title).toBe(title);
+    expect(booked.body).toContain(bodyStart);
+    expect(booked.body).toContain('2026');
+    expect(
+      renderNotification(
+        row('class_reminder', { classTypeName: 'WOD', minutes: '30' }),
+        locale,
+      ).body,
+    ).toBe(reminder);
+    for (const type of [
+      'waitlist_promoted',
+      'class_cancelled',
+    ] as const) {
+      expect(renderNotification(row(type, cls), locale).title).not.toBe(
+        'STORED TITLE',
+      );
+    }
+    expect(
+      renderNotification(
+        row('class_changed', { classTypeName: 'WOD', relocated: 'true' }),
+        locale,
+      ).body,
+    ).toMatch(/^WOD — \S/);
+  });
+
   it('does not shift the calendar day', () => {
     expect(
       renderNotification(
@@ -95,7 +129,7 @@ describe('renderNotification', () => {
 
   it('falls back to en for a locale missing from the dictionary', () => {
     expect(
-      renderNotification(row('class_cancelled', cls), 'fr' as never).title,
+      renderNotification(row('class_cancelled', cls), 'ja' as never).title,
     ).toBe('Class Cancelled');
   });
 

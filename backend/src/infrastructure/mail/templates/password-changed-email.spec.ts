@@ -82,6 +82,24 @@ describe('renderPasswordChangedEmail locales', () => {
     expect(html).not.toContain('#E23B4E');
   });
 
+  it.each([
+    ['pt-BR', 'Sua senha do BoxOps foi alterada', 'Olá Jane'],
+    ['de', 'Dein BoxOps-Passwort wurde geändert', 'Hallo Jane'],
+    ['es', 'Tu contraseña de BoxOps ha cambiado', 'Hola Jane'],
+    ['fr', 'Ton mot de passe BoxOps a été modifié', 'Bonjour Jane'],
+    ['it', 'La tua password di BoxOps è stata modificata', 'Ciao Jane'],
+    ['nl', 'Je BoxOps-wachtwoord is gewijzigd', 'Hoi Jane'],
+  ] as const)('%s renders its own wording, escaped in html only', (locale, subj, hello) => {
+    const { subject, html, text } = renderPasswordChangedEmail({
+      locale,
+      recipientName: 'Jane <b>',
+    });
+    expect(subject).toBe(subj);
+    expect(html).toContain(`${hello} &lt;b&gt;`);
+    expect(text).toContain(`${hello} <b>,`);
+    expect(html).not.toContain('#E23B4E');
+  });
+
   it('falls back to en for an unknown locale', () => {
     expect(
       sha(
