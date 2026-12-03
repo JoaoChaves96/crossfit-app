@@ -260,7 +260,9 @@
       "cutoffNote": "Ta formule couvre les cours jusqu'au {{date}}. Parles-en à ton coach pour la renouveler.",
       "emptyTitle": "Aucun cours planifié",
       "emptyDesc": "Il n'y a aucun cours sur cette période. Essaie de changer de jour ou d'ajuster tes filtres.",
-      "noMatch": "Aucun cours ne correspond aux filtres sélectionnés."
+      "noMatch": "Aucun cours ne correspond aux filtres sélectionnés.",
+      "noClassesWeek": "Aucun cours n'est programmé cette semaine.",
+      "noClassesDay": "Aucun cours n'est programmé aujourd'hui."
     },
     "bookings": {
       "title": "Mes réservations",
@@ -698,7 +700,7 @@
       "noCoach": "Aucun coach assigné",
       "spots": "{{booked}}/{{capacity}} places",
       "noClasses": "Aucun cours",
-      "noClassesWeek": "Aucun cours planifié cette semaine",
+      "noClassesWeek": "Aucun cours n'est programmé cette semaine.",
       "list": "Liste"
     },
     "settings": {

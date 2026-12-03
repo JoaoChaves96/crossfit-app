@@ -260,7 +260,9 @@
       "cutoffNote": "Tu plan cubre las clases hasta el {{date}}. Habla con tu coach para renovarlo.",
       "emptyTitle": "No hay clases programadas",
       "emptyDesc": "No hay clases en este periodo. Prueba a cambiar el día o los filtros.",
-      "noMatch": "Ninguna clase coincide con los filtros seleccionados."
+      "noMatch": "Ninguna clase coincide con los filtros seleccionados.",
+      "noClassesWeek": "No hay clases programadas para esta semana.",
+      "noClassesDay": "No hay clases programadas para hoy."
     },
     "bookings": {
       "title": "Mis reservas",
@@ -698,7 +700,7 @@
       "noCoach": "Sin coach asignado",
       "spots": "{{booked}}/{{capacity}} plazas",
       "noClasses": "Sin clases",
-      "noClassesWeek": "No hay clases programadas esta semana",
+      "noClassesWeek": "No hay clases programadas para esta semana.",
       "list": "Lista"
     },
     "settings": {

@@ -260,7 +260,9 @@
       "cutoffNote": "Seu plano cobre aulas até {{date}}. Fale com o seu treinador para renovar.",
       "emptyTitle": "Nenhuma aula agendada",
       "emptyDesc": "Não há aulas neste período. Tente mudar o dia ou ajustar os filtros.",
-      "noMatch": "Nenhuma aula corresponde aos filtros selecionados."
+      "noMatch": "Nenhuma aula corresponde aos filtros selecionados.",
+      "noClassesWeek": "Não há aulas agendadas para esta semana.",
+      "noClassesDay": "Não há aulas agendadas para hoje."
     },
     "bookings": {
       "title": "Minhas reservas",
@@ -698,7 +700,7 @@
       "noCoach": "Nenhum treinador atribuído",
       "spots": "{{booked}}/{{capacity}} vagas",
       "noClasses": "Sem aulas",
-      "noClassesWeek": "Nenhuma aula agendada esta semana",
+      "noClassesWeek": "Não há aulas agendadas para esta semana.",
       "list": "Lista"
     },
     "settings": {

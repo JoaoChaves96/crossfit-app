@@ -92,7 +92,7 @@ function buildGymClass(overrides?: Partial<GymClass>): GymClass {
     id: 'class-1',
     classTypeId: 'ct-1',
     classTypeName: 'CrossFit',
-    scheduledDate: '2025-05-06',
+    scheduledDate: todayIso(),
     scheduledTime: '07:00',
     coachUserId: 'coach-1',
     coachName: 'Jane Smith',
@@ -640,29 +640,38 @@ describe('ScheduleScreen — Week/Day toggle', () => {
     jest.clearAllMocks();
   });
 
-  it('narrows the list to today\'s classes when "Day" is selected', async () => {
-    // Arrange — one class today, one on a fixed past date
+  const mockClasses = (classes: GymClass[]) => {
     const mockApi = createMockApiClient();
-    const todayClass = buildGymClass({ id: 'c-today', scheduledDate: todayIso(), scheduledTime: '07:00' });
-    const otherDayClass = buildGymClass({ id: 'c-other', scheduledDate: '2025-05-06', scheduledTime: '09:00' });
     mockApi.get.mockImplementation((url: string) => {
-      if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([todayClass, otherDayClass]));
+      if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse(classes));
       if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([]));
       return Promise.reject(new Error(`Unexpected GET: ${url}`));
     });
     renderScreen(mockApi);
-    await waitFor(() => {
-      expect(screen.getByText('09:00 – 10:00')).toBeTruthy();
-    });
+  };
 
-    // Act — switch to Day view
+  it('shows only today in Day view and hides classes from past weeks in Week view', async () => {
+    mockClasses([
+      buildGymClass({ id: 'c-today', scheduledDate: todayIso(), scheduledTime: '07:00' }),
+      buildGymClass({ id: 'c-old', scheduledDate: '2025-05-06', scheduledTime: '09:00' }),
+    ]);
+    await waitFor(() => expect(screen.getByText('07:00 – 08:00')).toBeTruthy());
+    expect(screen.queryByText('09:00 – 10:00')).toBeNull();
+
     fireEvent.press(screen.getByTestId('schedule-toggle-day'));
 
-    // Assert — only today's class remains
-    await waitFor(() => {
-      expect(screen.queryByText('09:00 – 10:00')).toBeNull();
-    });
-    expect(screen.getByText('07:00 – 08:00')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('07:00 – 08:00')).toBeTruthy());
+    expect(screen.queryByText('09:00 – 10:00')).toBeNull();
+  });
+
+  it('says there are no classes this week / today when only old classes exist', async () => {
+    mockClasses([buildGymClass({ id: 'c-old', scheduledDate: '2025-05-06', scheduledTime: '09:00' })]);
+    await waitFor(() => expect(screen.getByText('There are no classes scheduled for this week.')).toBeTruthy());
+    expect(screen.queryByText('09:00 – 10:00')).toBeNull();
+
+    fireEvent.press(screen.getByTestId('schedule-toggle-day'));
+
+    await waitFor(() => expect(screen.getByText('There are no classes scheduled for today.')).toBeTruthy());
   });
 
   it('decides "today" in the gym zone, not the device zone', async () => {
@@ -752,7 +761,7 @@ describe('ScheduleScreen — desktop register', () => {
     const classes = Array.from({ length: 7 }, (_, i) =>
       buildGymClass({
         id: `class-${i}`,
-        scheduledDate: '2025-05-06',
+        scheduledDate: todayIso(),
         scheduledTime: `0${i + 1}:00`,
       })
     );
@@ -776,8 +785,8 @@ describe('ScheduleScreen — desktop register', () => {
     // suite covers are proven to survive the grid path too
     const mockApi = mockSchedule(
       [
-        buildGymClass({ id: 'booked-cls', scheduledDate: '2025-05-06', bookedCount: 5, capacity: 20 }),
-        buildGymClass({ id: 'full-cls', scheduledDate: '2025-05-06', bookedCount: 20, capacity: 20, classTypeName: 'Olympic Lifting' }),
+        buildGymClass({ id: 'booked-cls', scheduledDate: todayIso(), bookedCount: 5, capacity: 20 }),
+        buildGymClass({ id: 'full-cls', scheduledDate: todayIso(), bookedCount: 20, capacity: 20, classTypeName: 'Olympic Lifting' }),
       ],
       [buildUserBooking({ classId: 'booked-cls', status: 'booked' })]
     );

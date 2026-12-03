@@ -260,7 +260,9 @@
       "cutoffNote": "Il tuo piano copre le lezioni fino al {{date}}. Parla con il tuo coach per rinnovarlo.",
       "emptyTitle": "Nessuna lezione in programma",
       "emptyDesc": "Non ci sono lezioni in questo periodo. Prova a cambiare giorno o a modificare i filtri.",
-      "noMatch": "Nessuna lezione corrisponde ai filtri selezionati."
+      "noMatch": "Nessuna lezione corrisponde ai filtri selezionati.",
+      "noClassesWeek": "Non ci sono lezioni in programma per questa settimana.",
+      "noClassesDay": "Non ci sono lezioni in programma per oggi."
     },
     "bookings": {
       "title": "Le mie prenotazioni",
@@ -698,7 +700,7 @@
       "noCoach": "Nessun coach assegnato",
       "spots": "{{booked}}/{{capacity}} posti",
       "noClasses": "Nessuna lezione",
-      "noClassesWeek": "Nessuna lezione in programma questa settimana",
+      "noClassesWeek": "Non ci sono lezioni in programma per questa settimana.",
       "list": "Elenco"
     },
     "settings": {

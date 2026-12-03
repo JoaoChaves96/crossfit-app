@@ -260,7 +260,9 @@
       "cutoffNote": "Dein Tarif deckt Klassen bis {{date}}. Sprich mit deinem Coach, um zu verlängern.",
       "emptyTitle": "Keine Klassen geplant",
       "emptyDesc": "Für diesen Zeitraum gibt es keine Klassen. Ändere den Tag oder passe deine Filter an.",
-      "noMatch": "Keine Klassen entsprechen den gewählten Filtern."
+      "noMatch": "Keine Klassen entsprechen den gewählten Filtern.",
+      "noClassesWeek": "Für diese Woche sind keine Klassen geplant.",
+      "noClassesDay": "Für heute sind keine Klassen geplant."
     },
     "bookings": {
       "title": "Meine Buchungen",
@@ -698,7 +700,7 @@
       "noCoach": "Kein Coach zugewiesen",
       "spots": "{{booked}}/{{capacity}} Plätze",
       "noClasses": "Keine Klassen",
-      "noClassesWeek": "Diese Woche sind keine Klassen geplant",
+      "noClassesWeek": "Für diese Woche sind keine Klassen geplant.",
       "list": "Liste"
     },
     "settings": {

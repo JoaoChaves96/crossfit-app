@@ -260,7 +260,9 @@
       "cutoffNote": "Je abonnement dekt lessen tot en met {{date}}. Vraag je coach om te verlengen.",
       "emptyTitle": "Geen lessen gepland",
       "emptyDesc": "Er zijn geen lessen in deze periode. Probeer een andere dag of pas je filters aan.",
-      "noMatch": "Geen lessen die bij de gekozen filters passen."
+      "noMatch": "Geen lessen die bij de gekozen filters passen.",
+      "noClassesWeek": "Er zijn geen lessen gepland voor deze week.",
+      "noClassesDay": "Er zijn geen lessen gepland voor vandaag."
     },
     "bookings": {
       "title": "Mijn boekingen",
@@ -698,7 +700,7 @@
       "noCoach": "Geen coach toegewezen",
       "spots": "{{booked}}/{{capacity}} plekken",
       "noClasses": "Geen lessen",
-      "noClassesWeek": "Geen lessen gepland deze week",
+      "noClassesWeek": "Er zijn geen lessen gepland voor deze week.",
       "list": "Lijst"
     },
     "settings": {

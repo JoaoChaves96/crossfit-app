@@ -260,7 +260,9 @@
       "cutoffNote": "Your plan covers classes through {{date}}. Talk to your coach to renew.",
       "emptyTitle": "No classes scheduled",
       "emptyDesc": "There are no classes for this period. Try changing the day or adjusting your filters.",
-      "noMatch": "No classes match the selected filters."
+      "noMatch": "No classes match the selected filters.",
+      "noClassesWeek": "There are no classes scheduled for this week.",
+      "noClassesDay": "There are no classes scheduled for today."
     },
     "bookings": {
       "title": "My Bookings",
@@ -698,7 +700,7 @@
       "noCoach": "No coach assigned",
       "spots": "{{booked}}/{{capacity}} spots",
       "noClasses": "No classes",
-      "noClassesWeek": "No classes scheduled this week",
+      "noClassesWeek": "There are no classes scheduled for this week.",
       "list": "List"
     },
     "settings": {

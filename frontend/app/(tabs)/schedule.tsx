@@ -421,24 +421,18 @@ export default function ScheduleScreen() {
     );
   }, [classes, activeFilter]);
 
-  // In Day view we focus a single day. Prefer today; otherwise the soonest
-  // upcoming day that has classes; otherwise the most recent past day. This
-  // avoids the empty screen that appeared when nothing was scheduled today.
-  const focusedDay = useMemo(() => {
-    const dates = Array.from(new Set(typeFilteredClasses.map((c) => c.scheduledDate))).sort();
-    if (dates.length === 0) return null;
-    if (dates.includes(todayIso)) return todayIso;
-    const upcoming = dates.find((d) => d >= todayIso);
-    return upcoming ?? dates[dates.length - 1];
-  }, [typeFilteredClasses, todayIso]);
-
-  // Client-side filtering over already-fetched classes:
-  //  - Week shows all matching classes (grouped by date on render).
-  //  - Day narrows to the focused day's classes.
+  // Week = Monday–Sunday containing today; Day = today only. Both in the gym's
+  // zone. Nothing outside the period is shown, so a quiet week reads as empty
+  // instead of surfacing old classes. shortcut: Monday-start weeks, not locale-aware.
   const visibleClasses = useMemo(() => {
-    if (timeView === 'week') return typeFilteredClasses;
-    return typeFilteredClasses.filter((cls) => cls.scheduledDate === focusedDay);
-  }, [typeFilteredClasses, timeView, focusedDay]);
+    if (timeView === 'day') return typeFilteredClasses.filter((c) => c.scheduledDate === todayIso);
+    const d = new Date(`${todayIso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const weekStart = d.toISOString().slice(0, 10);
+    d.setUTCDate(d.getUTCDate() + 6);
+    const weekEnd = d.toISOString().slice(0, 10);
+    return typeFilteredClasses.filter((c) => c.scheduledDate >= weekStart && c.scheduledDate <= weekEnd);
+  }, [typeFilteredClasses, timeView, todayIso]);
 
   // Consecutive date buckets for rendering one separator per real day.
   const dateGroups = useMemo(() => groupByDate(visibleClasses), [visibleClasses]);
@@ -582,6 +576,11 @@ export default function ScheduleScreen() {
     </View>
   ) : null;
 
+  const emptyMessage =
+    activeFilter !== ALL_FILTER
+      ? t('tabs.schedule.noMatch')
+      : t(timeView === 'week' ? 'tabs.schedule.noClassesWeek' : 'tabs.schedule.noClassesDay');
+
   // ── Date separator ─────────────────────────────────────────────────────────
   const renderDateSeparator = (iso: string) => (
     <View testID={`day-section-${iso}`} style={styles.dateSep}>
@@ -635,7 +634,7 @@ export default function ScheduleScreen() {
               {dateGroups.length === 0 ? (
                 <View style={styles.filteredEmpty}>
                   <Text size="body" tone={Ink.faint} style={{ textAlign: 'center' }}>
-                    {t('tabs.schedule.noMatch')}
+                    {emptyMessage}
                   </Text>
                 </View>
               ) : (
@@ -702,7 +701,7 @@ export default function ScheduleScreen() {
         ListEmptyComponent={
           <View style={styles.filteredEmpty}>
             <Text size="body" tone={Ink.faint} style={{ textAlign: 'center' }}>
-              {t('tabs.schedule.noMatch')}
+              {emptyMessage}
             </Text>
           </View>
         }
