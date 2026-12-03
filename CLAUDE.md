@@ -363,6 +363,25 @@ Workflow:
 
 **Current State:** All existing components migrated to generated types (schedule-dashboard, (tabs)/schedule, (tabs)/my-bookings, class-details)
 
+### 4. New Text Is Translated In The Same Change
+
+Every user-visible string ships in all enabled languages (currently all eight; see
+`docs/dev/TRANSLATIONS.md`). Adding a button, label, message or notification means:
+
+- **Frontend:** add a key to `frontend/locales/en.json`, use it through `t()` (never a literal
+  string), and add the same key, with the same `{{placeholders}}`, to every other file in
+  `frontend/locales/`. Plurals use the suffix set of each language. The parity test
+  (`frontend/__tests__/i18n/locales.parity.test.ts`) fails otherwise.
+- **Backend:** a new notification type or email text gets an entry for every locale in
+  `notification-copy.ts` / the email `COPY` objects.
+- Never translate user- or gym-authored text, movement and benchmark names, or the CrossFit terms
+  listed in the guide. New languages are drafted by Claude and flagged for native review.
+
+**Why:** a screen that is half English in a Portuguese box is a launch blocker, and the parity test
+only catches missing keys, not a string that was never moved into a key.
+
+**Enforcement:** restated in `backend-developer.md` and `frontend-developer.md`.
+
 ---
 
 ## Delegating to Subagents

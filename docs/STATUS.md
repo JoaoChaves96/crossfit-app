@@ -24,7 +24,7 @@ they disagree, and history lives in `docs/log/`.**
 | Owner schedule | Week view with a date range and booked counts | `GymScheduleController`; `schedule-dashboard` |
 | Personal records | Athletes log lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes benchmark results (time or rounds+reps, RX or scaled, note), as a logbook feed with PRs marked, a whiteboard page per benchmark and a ladder per lift, each with a trend chart over time; per athlete, not per gym; athlete-only | `PersonalRecordController` (`/api/athletes/me/records`); `(tabs)/records`, `movements`, `record-detail` |
 | Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
-| Translations | English and European Portuguese (`pt-PT`), per person (`users.locale`, picker on the profile). Screens, in-app notifications (rendered at read time in the reader's language), the invite, reset and password-changed emails, dates (numbers and currency are not yet locale-formatted). Gym- and user-authored text and announcements are never translated | `frontend/i18n/`, `frontend/locales/`, `backend/src/infrastructure/i18n/`, `notification-copy.ts`, `infrastructure/mail/templates/`; `docs/dev/TRANSLATIONS.md` |
+| Translations | Eight languages (English, `pt-PT`, `pt-BR`, German, Spanish, French, Italian, Dutch), per person (`users.locale`, picker on the profile). Screens, in-app notifications (rendered at read time in the reader's language), the invite, reset and password-changed emails, dates (numbers and currency are not yet locale-formatted). Gym- and user-authored text and announcements are never translated | `frontend/i18n/`, `frontend/locales/`, `backend/src/infrastructure/i18n/`, `notification-copy.ts`, `infrastructure/mail/templates/`; `docs/dev/TRANSLATIONS.md` |
 
 Class and gym changes are tenant-scoped everywhere: every query and mutation is bound to a `gymId`.
 
@@ -44,7 +44,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 
 ## Open
 
-- **Remaining six languages (pt-BR, de, es, fr, it, nl):** translation files plus enabling each tag on both sides; the very next piece of work. The pt-PT text still needs the owner's read-through before launch (`docs/dev/TRANSLATIONS.md`).
+- **Native review of the translations:** `pt-PT` needs the owner's read-through; `pt-BR`, `de`, `es`, `fr`, `it` and `nl` were drafted by Claude and are live (enabled) without a native reader. Review lists are in `docs/dev/TRANSLATIONS.md`.
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
 - **Profile photos on production:** dev and staging are verified with real uploads (2026-12-02); production has no bucket, domain or token until it exists (`docs/dev/PRE_PROD_CHECKLIST.md`).

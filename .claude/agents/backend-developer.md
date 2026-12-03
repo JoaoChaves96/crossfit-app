@@ -231,6 +231,10 @@ Failure to meet these requirements is a task failure.
 
 ---
 
+## Translations
+
+A new notification type or email text needs an entry for every locale in `notification-copy.ts` / the email `COPY` objects. Never translate user- or gym-authored text. See CLAUDE.md workflow 4 and `docs/dev/TRANSLATIONS.md`.
+
 ## Guiding Principle
 
 > Own the how, respect the what.

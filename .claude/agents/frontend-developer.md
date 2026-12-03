@@ -281,6 +281,10 @@ Failure to meet these requirements is a task failure.
 
 ---
 
+## Translations
+
+Never hard-code user-visible text. Add the key to `frontend/locales/en.json`, use `t()`, and add the same key (same placeholders) to every other file in `frontend/locales/`; run `npx jest __tests__/i18n`. See CLAUDE.md workflow 4 and `docs/dev/TRANSLATIONS.md`.
+
 ## Guiding Principle
 
 > Own the how, respect the what.
