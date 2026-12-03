@@ -43,7 +43,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 
 ## Open
 
-- **Native review of the translations:** `pt-PT` needs the owner's read-through; `pt-BR`, `de`, `es`, `fr`, `it` and `nl` were drafted by Claude and are live (enabled) without a native reader. Review lists are in `docs/dev/TRANSLATIONS.md`.
+- **Native review of the translations:** `pt-PT` has been read through by the owner; `pt-BR`, `de`, `es`, `fr`, `it` and `nl` were drafted by Claude and are live (enabled) without a native reader. Review lists are in `docs/dev/TRANSLATIONS.md`.
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
 - **Profile photos on production:** dev and staging are verified with real uploads (2026-12-02); production has no bucket, domain or token until it exists (`docs/dev/PRE_PROD_CHECKLIST.md`).
