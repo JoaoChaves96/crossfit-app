@@ -35,6 +35,7 @@ import { showConfirm, showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
 import { Space, Accent, Ink, Status } from '@/constants/design';
 import { formatTimeRange, todayInZone } from '@/utils/datetime';
+import { DayStrip } from '@/components/DayStrip';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
@@ -47,7 +48,6 @@ import {
   StatusChip,
   ChipTone,
   Button,
-  SegmentedToggle,
   FilterChips,
 } from '@/components/cleanink';
 import { styles, desktopStyles } from '@/screen-styles/schedule.styles';
@@ -92,7 +92,18 @@ const CHIP_CONFIG: Record<CardStatus, { tone: ChipTone; labelKey: string }> = {
 const ALL_FILTER = 'All';
 const CANONICAL_CLASS_TYPES = ['CrossFit', 'Gymnastics', 'Hyrox'] as const;
 
-type TimeView = 'week' | 'day';
+// Calendar-day arithmetic on "YYYY-MM-DD" strings (UTC, so no timezone drift).
+function addDaysIso(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Monday-start week containing `iso`. shortcut: not locale-aware.
+function weekDaysOf(iso: string): string[] {
+  const monday = addDaysIso(iso, -((new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => addDaysIso(monday, i));
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 // Format a "YYYY-MM-DD" schedule date into a human separator label.
@@ -328,10 +339,20 @@ function DesktopGrid({ classes, onClassPress, onCancelBooking, cancellingBooking
   );
 }
 
-// ─── Controls (Week/Day toggle + class-type filter chips) ──────────────────────
+function formatWeekRange(weekDays: string[]): string {
+  const fmt = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return formatDate(new Date(y, m - 1, d), { month: 'short', day: 'numeric' }, 'en-US');
+  };
+  return `${fmt(weekDays[0])} – ${fmt(weekDays[6])}`;
+}
+
+// ─── Controls (week stepper + day strip + class-type filter chips) ──────────────────────
 interface ScheduleControlsProps {
-  timeView: TimeView;
-  onTimeViewChange: (view: TimeView) => void;
+  anchorIso: string;
+  todayIso: string;
+  markedDays: Set<string>;
+  onAnchorChange: (iso: string) => void;
   typeFilters: string[];
   activeFilter: string;
   onFilterChange: (filter: string) => void;
@@ -339,25 +360,48 @@ interface ScheduleControlsProps {
 }
 
 function ScheduleControls({
-  timeView,
-  onTimeViewChange,
+  anchorIso,
+  todayIso,
+  markedDays,
+  onAnchorChange,
   typeFilters,
   activeFilter,
   onFilterChange,
   containerStyle,
 }: ScheduleControlsProps) {
   const { t } = useTranslation();
+  const weekDays = weekDaysOf(anchorIso);
   return (
     <View style={[styles.controls, containerStyle]}>
-      <SegmentedToggle<TimeView>
-        options={[
-          { value: 'week', label: t('tabs.schedule.week') },
-          { value: 'day', label: t('tabs.schedule.day') },
-        ]}
-        value={timeView}
-        onChange={onTimeViewChange}
-        testIDPrefix="schedule-toggle"
-      />
+      <View style={styles.stepper}>
+        <Pressable
+          testID="schedule-prev-week"
+          accessibilityRole="button"
+          accessibilityLabel={t('tabs.schedule.prevWeek')}
+          hitSlop={Space.sm}
+          onPress={() => onAnchorChange(addDaysIso(anchorIso, -7))}>
+          <Icon name="back" size={22} tone={Ink.strong} />
+        </Pressable>
+        <View style={styles.stepperLabel}>
+          <Text size="body" weight="semibold" tone={Ink.strong}>
+            {formatWeekRange(weekDays)}
+          </Text>
+          {anchorIso !== todayIso ? (
+            <Pressable testID="schedule-today" accessibilityRole="button" onPress={() => onAnchorChange(todayIso)}>
+              <Text size="meta" weight="semibold" tone={Ink.muted}>{t('tabs.schedule.today')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <Pressable
+          testID="schedule-next-week"
+          accessibilityRole="button"
+          accessibilityLabel={t('tabs.schedule.nextWeek')}
+          hitSlop={Space.sm}
+          onPress={() => onAnchorChange(addDaysIso(anchorIso, 7))}>
+          <Icon name="chevronForward" size={22} tone={Ink.strong} />
+        </Pressable>
+      </View>
+      <DayStrip days={weekDays} selected={anchorIso} marked={markedDays} onSelect={onAnchorChange} />
       <FilterChips
         options={typeFilters}
         active={activeFilter}
@@ -391,7 +435,8 @@ export default function ScheduleScreen() {
   const hasLoadedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
-  const [timeView, setTimeView] = useState<TimeView>('week');
+  // null = follow today (which depends on the gym's zone, known once the schedule loads).
+  const [pickedIso, setPickedIso] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>(ALL_FILTER);
 
   // Today as "YYYY-MM-DD" in the GYM's zone: class dates are the gym's wall
@@ -421,18 +466,15 @@ export default function ScheduleScreen() {
     );
   }, [classes, activeFilter]);
 
-  // Week = Monday–Sunday containing today; Day = today only. Both in the gym's
-  // zone. Nothing outside the period is shown, so a quiet week reads as empty
-  // instead of surfacing old classes. shortcut: Monday-start weeks, not locale-aware.
-  const visibleClasses = useMemo(() => {
-    if (timeView === 'day') return typeFilteredClasses.filter((c) => c.scheduledDate === todayIso);
-    const d = new Date(`${todayIso}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-    const weekStart = d.toISOString().slice(0, 10);
-    d.setUTCDate(d.getUTCDate() + 6);
-    const weekEnd = d.toISOString().slice(0, 10);
-    return typeFilteredClasses.filter((c) => c.scheduledDate >= weekStart && c.scheduledDate <= weekEnd);
-  }, [typeFilteredClasses, timeView, todayIso]);
+  // Only the selected day's classes are listed. The anchor is today until the
+  // athlete steps a week or picks a day; the strip's dots show where the rest are.
+  const anchorIso = pickedIso ?? todayIso;
+  const visibleClasses = useMemo(
+    () => typeFilteredClasses.filter((c) => c.scheduledDate === anchorIso),
+    [typeFilteredClasses, anchorIso],
+  );
+
+  const markedDays = useMemo(() => new Set(typeFilteredClasses.map((c) => c.scheduledDate)), [typeFilteredClasses]);
 
   // Consecutive date buckets for rendering one separator per real day.
   const dateGroups = useMemo(() => groupByDate(visibleClasses), [visibleClasses]);
@@ -579,7 +621,7 @@ export default function ScheduleScreen() {
   const emptyMessage =
     activeFilter !== ALL_FILTER
       ? t('tabs.schedule.noMatch')
-      : t(timeView === 'week' ? 'tabs.schedule.noClassesWeek' : 'tabs.schedule.noClassesDay');
+      : t(anchorIso === todayIso ? 'tabs.schedule.noClassesDay' : 'tabs.schedule.noClassesOther');
 
   // ── Date separator ─────────────────────────────────────────────────────────
   const renderDateSeparator = (iso: string) => (
@@ -623,8 +665,10 @@ export default function ScheduleScreen() {
         <View style={desktopStyles.contentArea}>
           <View style={desktopStyles.innerWrap}>
             <ScheduleControls
-              timeView={timeView}
-              onTimeViewChange={setTimeView}
+              anchorIso={anchorIso}
+              todayIso={todayIso}
+              markedDays={markedDays}
+              onAnchorChange={setPickedIso}
               typeFilters={typeFilters}
               activeFilter={activeFilter}
               onFilterChange={setActiveFilter}
@@ -668,8 +712,10 @@ export default function ScheduleScreen() {
 
   const controls = (
     <ScheduleControls
-      timeView={timeView}
-      onTimeViewChange={setTimeView}
+      anchorIso={anchorIso}
+      todayIso={todayIso}
+      markedDays={markedDays}
+      onAnchorChange={setPickedIso}
       typeFilters={typeFilters}
       activeFilter={activeFilter}
       onFilterChange={setActiveFilter}

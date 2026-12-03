@@ -244,7 +244,6 @@
       "chipCompleted": "Afgerond",
       "filterAll": "Alles",
       "week": "Week",
-      "day": "Dag",
       "spots": "{{booked}} / {{capacity}} plekken",
       "fullWaitlistOpen": "Vol · Wachtlijst open",
       "cancelBooking": "Boeking annuleren",
@@ -261,8 +260,11 @@
       "emptyTitle": "Geen lessen gepland",
       "emptyDesc": "Er zijn geen lessen in deze periode. Probeer een andere dag of pas je filters aan.",
       "noMatch": "Geen lessen die bij de gekozen filters passen.",
-      "noClassesWeek": "Er zijn geen lessen gepland voor deze week.",
-      "noClassesDay": "Er zijn geen lessen gepland voor vandaag."
+      "noClassesDay": "Er zijn geen lessen gepland voor vandaag.",
+      "prevWeek": "Vorige week",
+      "nextWeek": "Volgende week",
+      "today": "Terug naar vandaag",
+      "noClassesOther": "Er zijn geen lessen gepland voor deze dag."
     },
     "bookings": {
       "title": "Mijn boekingen",

@@ -244,7 +244,6 @@
       "chipCompleted": "Concluída",
       "filterAll": "Todas",
       "week": "Semana",
-      "day": "Dia",
       "spots": "{{booked}} / {{capacity}} lugares",
       "fullWaitlistOpen": "Cheia · Lista de espera aberta",
       "cancelBooking": "Cancelar reserva",
@@ -261,8 +260,11 @@
       "emptyTitle": "Sem aulas marcadas",
       "emptyDesc": "Não há aulas neste período. Experimenta mudar o dia ou ajustar os filtros.",
       "noMatch": "Nenhuma aula corresponde aos filtros selecionados.",
-      "noClassesWeek": "Não há aulas agendadas para esta semana.",
-      "noClassesDay": "Não há aulas agendadas para hoje."
+      "noClassesDay": "Não há aulas agendadas para hoje.",
+      "prevWeek": "Semana anterior",
+      "nextWeek": "Semana seguinte",
+      "today": "Voltar a hoje",
+      "noClassesOther": "Não há aulas agendadas para este dia."
     },
     "bookings": {
       "title": "As minhas reservas",

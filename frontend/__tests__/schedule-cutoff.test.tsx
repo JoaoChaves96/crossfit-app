@@ -85,8 +85,9 @@ function mockSchedule(planExpiresAt: string | null) {
 // (desktop ScrollView tail / mobile FlatList footer) rather than the
 // top-level "no classes at all" empty-state branch the three tests above all
 // land in. Date is relative to today, not hardcoded, per project convention.
-const CLASS_DATE = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-const CLASS_DAY = CLASS_DATE.toISOString().slice(0, 10);
+// Today, in the device's zone (the response names no gym zone): the screen lists one day.
+const NOW = new Date();
+const CLASS_DAY = `${NOW.getFullYear()}-${String(NOW.getMonth() + 1).padStart(2, '0')}-${String(NOW.getDate()).padStart(2, '0')}`;
 
 function scheduleResponseWithClass(planExpiresAt: string | null) {
   return {

@@ -244,7 +244,6 @@
       "chipCompleted": "Finalizada",
       "filterAll": "Todas",
       "week": "Semana",
-      "day": "Día",
       "spots": "{{booked}} / {{capacity}} plazas",
       "fullWaitlistOpen": "Completa · Lista de espera abierta",
       "cancelBooking": "Cancelar reserva",
@@ -261,8 +260,11 @@
       "emptyTitle": "No hay clases programadas",
       "emptyDesc": "No hay clases en este periodo. Prueba a cambiar el día o los filtros.",
       "noMatch": "Ninguna clase coincide con los filtros seleccionados.",
-      "noClassesWeek": "No hay clases programadas para esta semana.",
-      "noClassesDay": "No hay clases programadas para hoy."
+      "noClassesDay": "No hay clases programadas para hoy.",
+      "prevWeek": "Semana anterior",
+      "nextWeek": "Semana siguiente",
+      "today": "Volver a hoy",
+      "noClassesOther": "No hay clases programadas para este día."
     },
     "bookings": {
       "title": "Mis reservas",

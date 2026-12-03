@@ -6,6 +6,8 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-03
 
+- **Athlete schedule reaches any week.** Week/Day toggle replaced by a week stepper, "Back to today" and a Mon–Sun day strip (dots mark days with classes); the list shows the selected day. Four new strings in all eight locales, non-English drafted by Claude.
+
 - **Owner mobile schedule opens on today.** The day strip preselected Monday; it now starts on today's weekday. Three tests that assumed Monday are weekday-independent.
 
 - **Recurring series management.** Owners cancel or edit "this and following" from any series class (two routes, per-class skip reasons, per-class notifications); waitlisted athletes are now told of a cancellation. Also fixed: editing coach, space or class type never saved. Uncommitted at time of writing.

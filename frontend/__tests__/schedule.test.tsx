@@ -636,7 +636,7 @@ describe('ScheduleScreen — class-type filter chips', () => {
   });
 });
 
-describe('ScheduleScreen — Week/Day toggle', () => {
+describe('ScheduleScreen — week stepper and day strip', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -651,28 +651,65 @@ describe('ScheduleScreen — Week/Day toggle', () => {
     renderScreen(mockApi);
   };
 
-  it('shows only today in Day view and hides classes from past weeks in Week view', async () => {
+  it('lists only today at first, hiding other days and old classes', async () => {
     mockClasses([
       buildGymClass({ id: 'c-today', scheduledDate: todayIso(), scheduledTime: '07:00' }),
       buildGymClass({ id: 'c-old', scheduledDate: '2025-05-06', scheduledTime: '09:00' }),
     ]);
     await waitFor(() => expect(screen.getByText('07:00 – 08:00')).toBeTruthy());
     expect(screen.queryByText('09:00 – 10:00')).toBeNull();
+  });
 
-    fireEvent.press(screen.getByTestId('schedule-toggle-day'));
-
-    await waitFor(() => expect(screen.getByText('07:00 – 08:00')).toBeTruthy());
+  it('says there are no classes today when only old classes exist', async () => {
+    mockClasses([buildGymClass({ id: 'c-old', scheduledDate: '2025-05-06', scheduledTime: '09:00' })]);
+    await waitFor(() => expect(screen.getByText('There are no classes scheduled for today.')).toBeTruthy());
     expect(screen.queryByText('09:00 – 10:00')).toBeNull();
   });
 
-  it('says there are no classes this week / today when only old classes exist', async () => {
-    mockClasses([buildGymClass({ id: 'c-old', scheduledDate: '2025-05-06', scheduledTime: '09:00' })]);
-    await waitFor(() => expect(screen.getByText('There are no classes scheduled for this week.')).toBeTruthy());
-    expect(screen.queryByText('09:00 – 10:00')).toBeNull();
+  // Day `idx` (0 = Monday) of NEXT week, as YYYY-MM-DD.
+  const nextWeekDay = (idx: number) => {
+    const d = new Date(`${todayIso()}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 7 + idx);
+    return d.toISOString().slice(0, 10);
+  };
 
-    fireEvent.press(screen.getByTestId('schedule-toggle-day'));
-
+  it('steps to the same weekday next week, and "Back to today" returns', async () => {
+    const d = new Date(`${todayIso()}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 7);
+    mockClasses([buildGymClass({ id: 'c-next', scheduledDate: d.toISOString().slice(0, 10), scheduledTime: '18:00' })]);
     await waitFor(() => expect(screen.getByText('There are no classes scheduled for today.')).toBeTruthy());
+    expect(screen.queryByTestId('schedule-today')).toBeNull();
+
+    fireEvent.press(screen.getByTestId('schedule-next-week'));
+
+    await waitFor(() => expect(screen.getByText('18:00 – 19:00')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('schedule-today'));
+    await waitFor(() => expect(screen.queryByText('18:00 – 19:00')).toBeNull());
+    expect(screen.queryByTestId('schedule-today')).toBeNull();
+  });
+
+  it('reaches a class on any day of next week from the day strip', async () => {
+    mockClasses([
+      buildGymClass({ id: 'c-mon', scheduledDate: nextWeekDay(0), scheduledTime: '07:00' }),
+      buildGymClass({ id: 'c-sun', scheduledDate: nextWeekDay(6), scheduledTime: '16:00' }),
+    ]);
+    await waitFor(() => expect(screen.getByTestId('schedule-next-week')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('schedule-next-week'));
+
+    fireEvent.press(screen.getByTestId(`schedule-day-${nextWeekDay(6)}`));
+
+    await waitFor(() => expect(screen.getByText('16:00 – 17:00')).toBeTruthy());
+    expect(screen.queryByText('07:00 – 08:00')).toBeNull();
+  });
+
+  it('uses the neutral empty message when the stepped-to period has no classes', async () => {
+    mockClasses([buildGymClass({ id: 'c-today', scheduledDate: todayIso(), scheduledTime: '07:00' })]);
+    await waitFor(() => expect(screen.getByText('07:00 – 08:00')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('schedule-next-week'));
+
+    await waitFor(() =>
+      expect(screen.getByText('There are no classes scheduled for this day.')).toBeTruthy());
   });
 
   it('decides "today" in the gym zone, not the device zone', async () => {
@@ -702,9 +739,6 @@ describe('ScheduleScreen — Week/Day toggle', () => {
       await waitFor(() => {
         expect(screen.getByText('09:00 – 10:00')).toBeTruthy();
       });
-
-      // Act
-      fireEvent.press(screen.getByTestId('schedule-toggle-day'));
 
       // Assert — the gym's today (the 28th) is focused, not the device's 29th
       await waitFor(() => {

@@ -244,7 +244,6 @@
       "chipCompleted": "Conclusa",
       "filterAll": "Tutte",
       "week": "Settimana",
-      "day": "Giorno",
       "spots": "{{booked}} / {{capacity}} posti",
       "fullWaitlistOpen": "Piena · Lista d'attesa aperta",
       "cancelBooking": "Annulla prenotazione",
@@ -261,8 +260,11 @@
       "emptyTitle": "Nessuna lezione in programma",
       "emptyDesc": "Non ci sono lezioni in questo periodo. Prova a cambiare giorno o a modificare i filtri.",
       "noMatch": "Nessuna lezione corrisponde ai filtri selezionati.",
-      "noClassesWeek": "Non ci sono lezioni in programma per questa settimana.",
-      "noClassesDay": "Non ci sono lezioni in programma per oggi."
+      "noClassesDay": "Non ci sono lezioni in programma per oggi.",
+      "prevWeek": "Settimana precedente",
+      "nextWeek": "Settimana successiva",
+      "today": "Torna a oggi",
+      "noClassesOther": "Non ci sono lezioni in programma per questo giorno."
     },
     "bookings": {
       "title": "Le mie prenotazioni",

@@ -244,7 +244,6 @@
       "chipCompleted": "Completed",
       "filterAll": "All",
       "week": "Week",
-      "day": "Day",
       "spots": "{{booked}} / {{capacity}} spots",
       "fullWaitlistOpen": "Full · Waitlist open",
       "cancelBooking": "Cancel Booking",
@@ -261,8 +260,11 @@
       "emptyTitle": "No classes scheduled",
       "emptyDesc": "There are no classes for this period. Try changing the day or adjusting your filters.",
       "noMatch": "No classes match the selected filters.",
-      "noClassesWeek": "There are no classes scheduled for this week.",
-      "noClassesDay": "There are no classes scheduled for today."
+      "noClassesDay": "There are no classes scheduled for today.",
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Back to today",
+      "noClassesOther": "There are no classes scheduled for this day."
     },
     "bookings": {
       "title": "My Bookings",

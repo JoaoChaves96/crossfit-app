@@ -54,6 +54,15 @@ export const styles = StyleSheet.create({
     gap: Space.md,
     marginBottom: Space.xs,
   },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  stepperLabel: {
+    alignItems: 'center',
+    gap: Space.hair,
+  },
   // List
   listContent: {
     paddingHorizontal: Space.lg,
