@@ -1,8 +1,14 @@
 import en from '@/locales/en.json';
 import ptPT from '@/locales/pt-PT.json';
+import ptBR from '@/locales/pt-BR.json';
+import de from '@/locales/de.json';
+import es from '@/locales/es.json';
+import fr from '@/locales/fr.json';
+import itIT from '@/locales/it.json';
+import nl from '@/locales/nl.json';
 import { ENABLED_LOCALES } from '@/i18n/locales';
 
-const byLocale: Record<string, unknown> = { en, 'pt-PT': ptPT };
+const byLocale: Record<string, unknown> = { en, 'pt-PT': ptPT, 'pt-BR': ptBR, de, es, fr, it: itIT, nl };
 
 function flatten(obj: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};

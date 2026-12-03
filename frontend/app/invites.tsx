@@ -538,7 +538,7 @@ export default function InvitesScreen() {
               activeOpacity={0.7}
             >
               <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.invites.create')}</Text>
+              <Text size="body" weight="semibold" tone={Accent.on} numberOfLines={1}>{t('owner.invites.create')}</Text>
             </TouchableOpacity>
           </View>
         </SafeScreen>

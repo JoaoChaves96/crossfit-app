@@ -162,7 +162,7 @@ export default function NotificationsScreen() {
               onPress={markAllAsRead}
               testID="mark-all-read-button"
             >
-              <Text size="meta" weight="semibold" tone={Ink.strong}>{t('notifications.markAllRead')}</Text>
+              <Text size="meta" weight="semibold" tone={Ink.strong} numberOfLines={1}>{t('notifications.markAllRead')}</Text>
             </TouchableOpacity>
           )}
           {readCount > 0 && (

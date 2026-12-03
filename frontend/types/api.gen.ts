@@ -2874,7 +2874,7 @@ export interface components {
              * @description Preferred language, or null when not chosen yet
              * @enum {string|null}
              */
-            locale: "en" | "pt-PT" | null;
+            locale: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl" | null;
             /** @description Notification preferences */
             notificationPreferences: components["schemas"]["NotificationPreferencesDto"];
             /**
@@ -2900,7 +2900,7 @@ export interface components {
              * @description Preferred language
              * @enum {string}
              */
-            locale?: "en" | "pt-PT";
+            locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
             /** @description Notification preferences (partial update) */
             notificationPreferences?: components["schemas"]["UpdateNotificationPreferencesDto"];
         };
@@ -3161,7 +3161,7 @@ export interface components {
              * @description Language of the invite email. Defaults to the inviter's language.
              * @enum {string}
              */
-            locale?: "en" | "pt-PT";
+            locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
         };
         InviteResponseDto: {
             /**
@@ -3717,7 +3717,7 @@ export interface components {
              * @description Preferred language
              * @enum {string}
              */
-            locale?: "en" | "pt-PT";
+            locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
         };
         LoginResponseDto: {
             /**

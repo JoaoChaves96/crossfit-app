@@ -41,11 +41,13 @@ export const styles = StyleSheet.create({
     gap: Space.sm,
   },
   headerActions: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
   },
   createBtn: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Accent.base,

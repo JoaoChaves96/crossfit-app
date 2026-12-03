@@ -103,7 +103,7 @@ describe('LocaleProvider', () => {
 
   it('a server locale that is not enabled falls back to the device mapping', async () => {
     mockTags = [{ languageTag: 'pt-PT' }];
-    const a = api('de');
+    const a = api('ja');
     const { getByTestId } = mount(AUTHED);
     await waitFor(() => expect(getByTestId('save').props.children).toBe('Guardar'));
     expect(a.patch).not.toHaveBeenCalled();

@@ -1,12 +1,18 @@
 import { getLocales } from 'expo-localization';
 
 export const SUPPORTED_LOCALES = ['en', 'pt-PT', 'pt-BR', 'de', 'es', 'fr', 'it', 'nl'] as const;
-export const ENABLED_LOCALES = ['en', 'pt-PT'] as const;
+export const ENABLED_LOCALES = ['en', 'pt-PT', 'pt-BR', 'de', 'es', 'fr', 'it', 'nl'] as const;
 export type Locale = (typeof ENABLED_LOCALES)[number];
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   'pt-PT': 'Português (Portugal)',
+  'pt-BR': 'Português (Brasil)',
+  de: 'Deutsch',
+  es: 'Español',
+  fr: 'Français',
+  it: 'Italiano',
+  nl: 'Nederlands',
 };
 
 const normalise = (tag: string) => tag.replace(/_/g, '-').toLowerCase();
