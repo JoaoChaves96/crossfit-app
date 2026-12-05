@@ -12,15 +12,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { GymMenu } from '@/components/GymMenu';
-import { NotificationBell } from '@/components/NotificationBell';
 import { Text, Icon, StatusChip, Button, SegmentedToggle } from '@/components/cleanink';
 import { Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { formatDayMonthTime } from '@/utils/datetime';
 import { components } from '@/types/api.gen';
-import { CoachSidebar, COACH_NAV_ITEMS } from '@/components/CoachSidebar';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { stateLabel, STATE_CHIP_TONE } from '@/components/class-management/classStates';
 import { styles, mobileStyles } from '@/screen-styles/coach-classes.styles';
 
@@ -157,7 +156,6 @@ export default function CoachClassesScreen() {
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [allClasses, setAllClasses] = useState<CoachClassItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -211,12 +209,6 @@ export default function CoachClassesScreen() {
         state: gymClass.state,
       },
     });
-  };
-
-  const handleSidebarNav = (key: string) => {
-    setDrawerOpen(false);
-    const target = COACH_NAV_ITEMS.find((item) => item.key === key);
-    if (target?.route) router.push(target.route as never);
   };
 
   const emptyState = (
@@ -307,39 +299,13 @@ export default function CoachClassesScreen() {
   };
 
   return (
-    <View style={styles.root} testID="coach-classes-screen">
-      {!isMobile && <CoachSidebar activeItem="classes" onNavigate={handleSidebarNav} />}
-
-      {/* Mobile drawer */}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <CoachSidebar activeItem="classes" onNavigate={handleSidebarNav} />
-        </OwnerNavDrawer>
-      )}
-
+    <View style={[styles.root, isMobile && styles.rootMobile]} testID="coach-classes-screen">
+      {!isMobile && <DesktopNav activeItem="coach-classes" />}
+      {isMobile && <MobileHeader activeItem="coach-classes" />}
       <SafeScreen
         style={[styles.main, isMobile && styles.mainMobile]}
-        applyTopInset={isMobile}
-        extraTopPadding={Space.base}>
-        {/* Identity row, mobile only: the gym menu names the gym, offers the
-            others, and owns sign-out — the same control the athlete header
-            carries. On desktop it lives in the sidebar's top-left slot
-            instead, so this row would be a second copy of it. */}
-        {isMobile && (
-          <View style={styles.identityRow}>
-            <TouchableOpacity
-              testID="hamburger-btn"
-              style={styles.hamburgerBtn}
-              onPress={() => setDrawerOpen(true)}>
-              <Icon name="menu" size={24} tone="strong" />
-            </TouchableOpacity>
-            <GymMenu />
-            <View style={{ marginLeft: 'auto' }}>
-              <NotificationBell />
-            </View>
-          </View>
-        )}
-
+        applyTopInset={false}
+        extraTopPadding={isMobile ? 0 : Space.base}>
         {/* Header */}
         <View style={styles.header}>
           <Text size="screen" weight="bold" tone="strong">{t('classes.coachList.title')}</Text>
@@ -359,6 +325,7 @@ export default function CoachClassesScreen() {
         {/* Content */}
         {renderContent()}
       </SafeScreen>
+      {isMobile && <MobileTabBar />}
     </View>
   );
 }

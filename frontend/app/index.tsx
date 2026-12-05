@@ -8,7 +8,7 @@ import { AppColors } from '@/constants/theme';
 // authenticated user's role home (mirroring login's routeForRole) or to
 // /login when signed out. Kept in sync with app/login.tsx.
 function homeForRole(role: string | null): string {
-  if (role === 'owner') return '/schedule-dashboard';
+  if (role === 'owner') return '/(tabs)/schedule';
   if (role === 'coach') return '/coach-classes';
   if (role === 'athlete') return '/(tabs)/schedule';
   return '/no-gym';

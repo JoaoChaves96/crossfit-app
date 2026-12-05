@@ -114,89 +114,53 @@ export async function createClassViaForm(page: Page, input: CreateClassInput): P
   await expect(visibleTestId(page, 'create-class-btn')).toBeVisible({ timeout: 20_000 });
 }
 
-/** The calendar days the owner dashboard currently has columns for. */
-async function renderedWeekDays(page: Page): Promise<CalendarDay[]> {
-  const columns = await page.getByTestId(/^day-column-/).all();
-  const testIds = await Promise.all(columns.map((c) => c.getAttribute('data-testid')));
-  return testIds
-    .map((id) => id?.replace('day-column-', ''))
-    .filter((d): d is CalendarDay => !!d)
-    .sort();
-}
-
 /**
- * Moves the owner dashboard's week view to the week containing `day`.
+ * Moves the Schedule tab to the day `day` (stepping weeks as needed) and selects it.
  *
- * The dashboard opens on the current week and walks in whichever direction the
- * target lies — forward for a bookable class a few days out, BACKWARD for the
- * completed classes the attendance and result journeys need. A one-directional
- * walk would simply never reach a `pastDay()` fixture, and would blame the date.
- *
- * Direction is read off the grid rather than computed here: Node keeps the
- * machine's zone while the browser is pinned elsewhere, so "which week is the
- * dashboard on" is a question only the dashboard can answer. Bounded either way,
- * and it fails with the days it did see — never silently gives up, which is the
- * behaviour that let the old suite skip itself.
- *
- * "Is the target week on screen?" must be a RETRYING question, not a reading. A
- * bare `count()` returns 0 both when the week is elsewhere and when the grid has
- * not rendered — and after `page.reload()` the grid renders, then Expo Router's
- * client boot tears the tree down and renders it again, so any single reading can
- * land in that gap. Observed: a `toBeVisible` on the grid passed, and the very
- * next `count()` in the same tick saw an empty DOM. The walk then advanced three
- * weeks past a column that was already there and blamed the fixture's date.
- *
- * So each week gets its own bounded wait for the column to APPEAR, and only a
- * week that genuinely does not contain the day moves the view.
+ * The strip shows one week; direction is unknown to Node (the browser zone is pinned
+ * elsewhere), so try the week on screen, then walk forwards, then backwards. Each
+ * week gets a bounded wait, because the strip renders late after a reload. Returns
+ * the day's section so callers can assert inside it.
  */
 export async function showWeekContaining(page: Page, day: CalendarDay): Promise<Locator> {
-  const column = page.getByTestId(`day-column-${day}`);
-  const MAX_STEPS = 3;
-  const seen: CalendarDay[] = [];
+  const dayButton = page.getByTestId(`schedule-day-${day}`);
+  const MAX_STEPS = 8;
 
-  for (let step = 0; step <= MAX_STEPS; step += 1) {
+  async function visibleHere(): Promise<boolean> {
     try {
-      await expect(column).toHaveCount(1, { timeout: 8_000 });
-      await expect(column).toBeVisible();
-      return column;
+      await expect(dayButton).toBeVisible({ timeout: 4_000 });
+      return true;
     } catch {
-      // Not this week — or not yet rendered, which the wait above has now ruled
-      // out. Moving the view is safe.
+      return false;
     }
-
-    if (step === MAX_STEPS) break;
-
-    const rendered = await renderedWeekDays(page);
-    seen.push(...rendered);
-
-    // An empty grid says nothing about direction; assume the common case
-    // (a fixture dated forwards) rather than stalling.
-    const forwards = rendered.length === 0 || day > rendered[rendered.length - 1];
-    if (!forwards && day > rendered[0]) {
-      throw new Error(
-        `The owner dashboard is showing the week that contains ${day} ` +
-          `(${rendered[0]}–${rendered[rendered.length - 1]}) but has no column for it. ` +
-          `That is a missing column, not a navigation problem.`,
-      );
-    }
-
-    await visibleTestId(page, forwards ? 'week-nav-next-btn' : 'week-nav-prev-btn').click();
-    await page.waitForTimeout(250);
   }
 
-  const rendered = await renderedWeekDays(page);
-  throw new Error(
-    `Could not reach the week containing ${day} on the owner dashboard within ${MAX_STEPS} steps. ` +
-      `Columns now visible: ${rendered.join(', ') || '(none)'}. ` +
-      `Columns seen along the way: ${seen.join(', ') || '(none)'}.`,
-  );
+  let found = await visibleHere();
+  for (const dir of ['schedule-next-week', 'schedule-prev-week']) {
+    for (let step = 0; !found && step < MAX_STEPS; step += 1) {
+      await visibleTestId(page, dir).click();
+      found = await visibleHere();
+    }
+    // Walk back to where we started before trying the other direction.
+    if (!found) {
+      for (let step = 0; step < MAX_STEPS; step += 1) {
+        await visibleTestId(page, dir === 'schedule-next-week' ? 'schedule-prev-week' : 'schedule-next-week').click();
+      }
+    }
+  }
+  if (!found) throw new Error(`Could not reach the week containing ${day} on the Schedule tab.`);
+
+  await dayButton.click();
+  const section = page.getByTestId(`day-section-${day}`);
+  await expect(section).toBeVisible({ timeout: 10_000 });
+  return section;
 }
 
 /**
  * Opens an owner section from the sidebar and waits for the route to settle.
  *
- * `key` is the sidebar item's key (`members`, `coaches`, `gym-settings`), which
- * `OwnerSidebar` templates into `nav-${key}` — so a section renamed in one place
+ * `key` is the sidebar item's key (`members`, `coaches`, `settings`, `schedule`), which
+ * `AppSidebar` templates into `nav-${key}` — so a section renamed in one place
  * fails here loudly rather than in whichever journey happened to use it.
  */
 export async function openOwnerSection(page: Page, key: string): Promise<void> {

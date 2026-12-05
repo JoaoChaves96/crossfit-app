@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -21,9 +20,9 @@ import { Ink, Accent, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
-import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { NotificationBell } from '@/components/NotificationBell';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { styles } from '@/screen-styles/coaches.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -545,7 +544,6 @@ function CoachCard({ coach, onChangeStatus, isChangingStatus }: CoachCardProps) 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function CoachesScreen() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -556,7 +554,6 @@ export default function CoachesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [changingStatusId, setChangingStatusId] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedCoachUserId, setSelectedCoachUserId] = useState<string | null>(null);
   const [pendingInvites, setPendingInvites] = useState<CoachInvite[]>([]);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
@@ -653,55 +650,31 @@ export default function CoachesScreen() {
     }
   }
 
-  const handleSidebarNav = (key: string) => {
-    setDrawerOpen(false);
-    const target = OWNER_NAV_ITEMS.find((item) => item.key === key);
-    if (target?.route) router.push(target.route as never);
-  };
+  const inviteBtn = (
+    <TouchableOpacity
+      testID="invite-coach-btn"
+      style={styles.createIconBtn}
+      onPress={() => setModalVisible(true)}>
+      <Icon name="add" size={24} tone={Accent.on} />
+    </TouchableOpacity>
+  );
 
   return (
-    <View style={styles.root}>
-      {!isMobile && <OwnerSidebar activeItem="coaches" onNavigate={handleSidebarNav} />}
-
-      {/* Mobile drawer */}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <OwnerSidebar activeItem="coaches" onNavigate={handleSidebarNav} />
-        </OwnerNavDrawer>
-      )}
-
-      <SafeScreen style={[styles.main, isMobile && styles.mainMobile]} applyTopInset={isMobile} extraTopPadding={Space.base}>
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="coaches" />}
+      {isMobile && <MobileHeader activeItem="coaches" right={inviteBtn} />}
+      <SafeScreen style={[styles.main, isMobile && styles.mainMobile]} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
         {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            {isMobile && (
-              <TouchableOpacity
-                testID="hamburger-btn"
-                style={styles.hamburgerBtn}
-                onPress={() => setDrawerOpen(true)}>
-                <Icon name="menu" size={24} tone="strong" />
-              </TouchableOpacity>
-            )}
-            <View style={styles.headerTitleWrap}>
-              <Text size="screen" weight="bold">{t('nav.coaches')}</Text>
-              {!isMobile && (
+        {!isMobile && (
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <View style={styles.headerTitleWrap}>
+                <Text size="screen" weight="bold">{t('nav.coaches')}</Text>
                 <Text size="meta" tone="muted">
                   {t('owner.coaches.subtitle')}
                 </Text>
-              )}
+              </View>
             </View>
-          </View>
-          {isMobile ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <NotificationBell />
-            <TouchableOpacity
-              testID="invite-coach-btn"
-              style={styles.createIconBtn}
-              onPress={() => setModalVisible(true)}>
-              <Icon name="add" size={24} tone={Accent.on} />
-            </TouchableOpacity>
-            </View>
-          ) : (
             <TouchableOpacity
               testID="invite-coach-btn"
               style={styles.createBtn}
@@ -709,8 +682,14 @@ export default function CoachesScreen() {
               <Icon name="add" size={18} tone={Accent.on} />
               <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.coaches.inviteTitle')}</Text>
             </TouchableOpacity>
-          )}
-        </View>
+          </View>
+        )}
+
+        {isMobile && (
+          <View style={styles.headerMobile}>
+            <Text size="screen" weight="bold">{t('nav.coaches')}</Text>
+          </View>
+        )}
 
         {/* Content */}
         {isLoading ? (
@@ -811,6 +790,7 @@ export default function CoachesScreen() {
           </View>
         )}
       </SafeScreen>
+      {isMobile && <MobileTabBar />}
 
       {currentGymId !== null && currentGymId !== undefined ? (
         <InviteModal

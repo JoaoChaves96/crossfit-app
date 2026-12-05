@@ -8,6 +8,10 @@ export const styles = StyleSheet.create({
     backgroundColor: Ground.base,
   },
 
+  rootMobile: {
+    flexDirection: 'column',
+  },
+
   // Main
   main: {
     flex: 1,
@@ -16,11 +20,21 @@ export const styles = StyleSheet.create({
     gap: Space.xl,
   },
 
+  mainMobile: {
+    paddingHorizontal: Space.base,
+    paddingVertical: Space.base,
+    gap: Space.base,
+  },
+
   // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+
+  headerMobile: {
+    gap: Space.hair,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -290,20 +304,6 @@ export const styles = StyleSheet.create({
   },
   modalActionBtn: {
     minWidth: 110,
-  },
-
-  // Mobile responsive styles
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Space.sm,
-  },
-  mainMobile: {
-    paddingHorizontal: Space.base,
-    paddingVertical: Space.base,
-    gap: Space.base,
   },
 
   // Coach cards (mobile)

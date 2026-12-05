@@ -11,14 +11,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
-import { useSafeAreaTop } from '@/components/SafeScreen';
 import { Text, Icon } from '@/components/cleanink';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { Ink, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { styles } from '@/components/class-management/class-management.styles';
-import { ClassManagementSidebar } from '@/components/class-management/ClassManagementSidebar';
 import { ClassHeader, ClassTitleRow, MobileClassInfoCard, ClassActions } from '@/components/class-management/ClassHeader';
 import { BookingsPanel } from '@/components/class-management/BookingsPanel';
 import { ResultsPanel } from '@/components/class-management/ResultsPanel';
@@ -46,9 +46,7 @@ export default function ClassManagement() {
   const { token, user } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
-  const safeTop = useSafeAreaTop();
   const { classId } = useLocalSearchParams<{ classId: string }>();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>('info');
 
   // The programming input on the Programming tab sits low on the page, so it
@@ -136,18 +134,6 @@ export default function ClassManagement() {
   const bookedList = allBookings.filter((b) => b.status === 'booked');
   const waitlistedList = allBookings.filter((b) => b.status === 'waitlisted');
 
-  const handleNavigate = useCallback(
-    (key: string) => {
-      setDrawerOpen(false);
-      if (key === 'schedule') router.push('/schedule-dashboard' as never);
-      if (key === 'coaches') router.push('/coaches' as never);
-      if (key === 'classes') router.push('/schedule-dashboard' as never);
-      if (key === 'members') router.push('/members' as never);
-      if (key === 'settings') router.push('/gym-settings' as never);
-    },
-    [router]
-  );
-
   const handleMarkAttendance = useCallback(() => {
     if (!classId || !currentGymId) return;
     router.push(`/coach-mark-attendance?classId=${classId}&gymId=${currentGymId}` as never);
@@ -164,49 +150,34 @@ export default function ClassManagement() {
     return <Redirect href={{ pathname: '/coach-class-details', params: { classId } }} />;
   }
 
+  const backBtn = (
+    <TouchableOpacity
+      testID="class-management-back-btn"
+      style={styles.backBtn}
+      onPress={() => router.back()}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+      <Icon name="back" size={24} tone={Ink.strong} />
+    </TouchableOpacity>
+  );
+
   return (
-    <View style={styles.root}>
-      {!isMobile && <ClassManagementSidebar onNavigate={handleNavigate} />}
-
-      {/* Mobile drawer */}
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="schedule" />}
+      {isMobile && <MobileHeader activeItem="schedule" />}
       {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <ClassManagementSidebar onNavigate={handleNavigate} />
-        </OwnerNavDrawer>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Space.base, paddingVertical: Space.sm, gap: Space.base }}>
+          {backBtn}
+          <Text size="screen" weight="bold" tone="strong">{classDetail?.classTypeName || ''}</Text>
+        </View>
       )}
-
       <ScrollView
         ref={kb.scrollRef}
         style={styles.mainScroll}
-        contentContainerStyle={[styles.mainContent, isMobile && styles.mainContentMobile, isMobile && { paddingTop: safeTop + Space.base }, kb.contentInsetStyle]}
+        contentContainerStyle={[styles.mainContent, isMobile && styles.mainContentMobile, isMobile && { paddingTop: Space.base }, kb.contentInsetStyle]}
         showsVerticalScrollIndicator={false}
         {...kb.scrollViewProps}>
 
-        {isMobile ? (
-          <View style={styles.topBar}>
-            <TouchableOpacity
-              testID="class-management-back-btn"
-              style={styles.backBtn}
-              onPress={() => router.back()}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Icon name="back" size={24} tone={Ink.strong} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="hamburger-btn"
-              style={styles.hamburgerBtn}
-              onPress={() => setDrawerOpen(true)}>
-              <Icon name="menu" size={24} tone="strong" />
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity
-            testID="class-management-back-btn"
-            style={styles.backBtn}
-            onPress={() => router.back()}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Icon name="back" size={24} tone={Ink.strong} />
-          </TouchableOpacity>
-        )}
+        {!isMobile && backBtn}
 
         {isLoadingClass ? (
           <View style={styles.centeredFeedback}>
@@ -329,6 +300,7 @@ export default function ClassManagement() {
           </>
         ) : null}
       </ScrollView>
+      {isMobile && <MobileTabBar />}
     </View>
   );
 }

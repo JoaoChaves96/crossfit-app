@@ -38,7 +38,8 @@
 import { type Page } from '@playwright/test';
 import { expect, newActorPage, test } from '../fixtures';
 import { loginAs, visibleTestId } from '../helpers/auth';
-import { bookableDay } from '../helpers/dates';
+import { bookableDay, type CalendarDay } from '../helpers/dates';
+import { showWeekContaining } from '../helpers/actions';
 import { seedBooking, seedClass, seedGym } from '../helpers/seed';
 
 /**
@@ -70,8 +71,9 @@ async function advanceState(coach: Page, expectedLabel: string): Promise<void> {
  * subject here is the class screen's content, not how one arrives at it
  * (journey 1 owns the card route).
  */
-async function openClassAsAthlete(athlete: Page, classId: string): Promise<void> {
+async function openClassAsAthlete(athlete: Page, classId: string, day: CalendarDay): Promise<void> {
   await athlete.goto('/schedule');
+  await showWeekContaining(athlete, day);
   const card = athlete.getByTestId(`athlete-class-card-${classId}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.click();
@@ -114,12 +116,12 @@ test('the class lifecycle removes the athlete’s actions one state at a time', 
 
     // ── While published: A can give the spot up, B can take one ─────────────
     await loginAs(a, athleteA);
-    await openClassAsAthlete(a, cls.id);
+    await openClassAsAthlete(a, cls.id, day);
     await expect(a.getByTestId('cancel-booking-btn')).toBeVisible();
     await expect(a.getByText(/BOOKED\s*[–—-]\s*Confirmed/).first()).toBeVisible();
 
     await loginAs(b, athleteB);
-    await openClassAsAthlete(b, cls.id);
+    await openClassAsAthlete(b, cls.id, day);
     await expect(b.getByTestId('book-btn')).toHaveText(/BOOK CLASS/i);
 
     // A's other surface offers the cancellation too — the one the athlete is
@@ -131,7 +133,7 @@ test('the class lifecycle removes the athlete’s actions one state at a time', 
     // ── booking_closed: both athletes lose their action, A keeps the spot ────
     await advanceState(page, 'Booking Closed');
 
-    await openClassAsAthlete(a, cls.id);
+    await openClassAsAthlete(a, cls.id, day);
     // The positive first: the screen rendered AND A is still booked. Only then
     // does the absence of the control mean "cancelling is closed" rather than
     // "nothing loaded" or "the booking vanished".
@@ -151,7 +153,7 @@ test('the class lifecycle removes the athlete’s actions one state at a time', 
     await expect(a.getByTestId(`booking-cancel-btn-${cls.id}`)).toHaveCount(0);
 
     // B is refused the start of the flow, on a screen that demonstrably loaded.
-    await openClassAsAthlete(b, cls.id);
+    await openClassAsAthlete(b, cls.id, day);
     await expect(b.getByTestId('class-details-title')).toHaveText(gym.classTypes.crossfit.name, {
       timeout: 15_000,
     });
@@ -166,13 +168,13 @@ test('the class lifecycle removes the athlete’s actions one state at a time', 
     await expect(inProgressCard.getByText(/IN PROGRESS/)).toBeVisible();
     await expect(a.getByTestId(`booking-cancel-btn-${cls.id}`)).toHaveCount(0);
 
-    await openClassAsAthlete(a, cls.id);
+    await openClassAsAthlete(a, cls.id, day);
     await expect(a.getByText(/BOOKED\s*[–—-]\s*Confirmed/).first()).toBeVisible({
       timeout: 15_000,
     });
     await expect(a.getByTestId('cancel-booking-btn')).toHaveCount(0);
 
-    await openClassAsAthlete(b, cls.id);
+    await openClassAsAthlete(b, cls.id, day);
     await expect(b.getByTestId('class-details-title')).toBeVisible({ timeout: 15_000 });
     await expect(b.getByTestId('book-btn')).toHaveCount(0);
 

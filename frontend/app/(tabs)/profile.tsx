@@ -25,6 +25,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useSafeAreaTop } from '@/components/SafeScreen';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
+import { NavButton } from '@/components/NavButton';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/hooks/useLocale';
 import { LOCALE_LABELS, type Locale } from '@/i18n/locales';
@@ -397,7 +398,10 @@ export default function ProfileScreen() {
     <View style={styles.screen}>
       {/* Header — white surface bar with a hairline bottom rule */}
       <View style={[styles.header, { paddingTop: safeTop + Space.md }]}>
-        <Text size="screen" weight="bold" tracking="tight">{t('nav.profile')}</Text>
+        <View style={styles.headerLeft}>
+          <NavButton activeItem="profile" />
+          <Text size="screen" weight="bold" tracking="tight">{t('nav.profile')}</Text>
+        </View>
         <NotificationBell />
       </View>
 

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { NotificationBell } from '@/components/NotificationBell';
-import { OwnerSidebar } from '@/components/OwnerSidebar';
-import { Text, Icon } from '@/components/cleanink';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
+import { Text } from '@/components/cleanink';
 import { Ink, Space } from '@/constants/design';
 import { styles } from '@/components/gym-settings/gym-settings.styles';
 import { SettingsTabBar, ActiveTab } from '@/components/gym-settings/SettingsTabBar';
@@ -32,35 +32,14 @@ export default function GymSettings() {
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
   const [activeTab, setActiveTab] = useState<ActiveTab>('spaces');
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <View style={styles.root}>
-      {!isMobile && <OwnerSidebar activeItem="settings" />}
-
-      {/* Mobile drawer */}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <OwnerSidebar activeItem="settings" />
-        </OwnerNavDrawer>
-      )}
-
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="settings" />}
+      {isMobile && <MobileHeader activeItem="settings" />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
-        <SafeScreen style={styles.pageTitleRow} applyTopInset={isMobile} extraTopPadding={Space.base}>
-          {isMobile && (
-            <TouchableOpacity
-              testID="hamburger-btn"
-              style={styles.hamburgerBtn}
-              onPress={() => setDrawerOpen(true)}>
-              <Icon name="menu" size={24} tone="strong" />
-            </TouchableOpacity>
-          )}
+        <SafeScreen style={styles.pageTitleRow} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
           <Text size="screen" weight="bold" tone="strong">{t('owner.settings.title')}</Text>
-          {isMobile && (
-            <View style={{ marginLeft: 'auto' }}>
-              <NotificationBell />
-            </View>
-          )}
         </SafeScreen>
 
         <SettingsTabBar activeTab={activeTab} onTabChange={setActiveTab} />
@@ -95,6 +74,7 @@ export default function GymSettings() {
           )}
         </ScrollView>
       </View>
+      {isMobile && <MobileTabBar />}
     </View>
   );
 }

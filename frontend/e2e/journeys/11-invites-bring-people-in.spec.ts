@@ -188,7 +188,6 @@ test('an invited stranger registers, accepts, and works as a coach', async ({ pa
     // The picker only offers active coaches of this gym, so choosing them by the
     // name they registered under is itself the assignability claim.
     const day = bookableDay();
-    // Sidebar key, not route: the Schedule item points at `/schedule-dashboard`.
     await openOwnerSection(page, 'schedule');
     await createClassViaForm(page, {
       date: day,

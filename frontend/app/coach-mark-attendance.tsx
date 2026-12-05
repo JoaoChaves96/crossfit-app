@@ -12,7 +12,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { CoachSidebar } from '@/components/CoachSidebar';
+import { NavButton } from '@/components/NavButton';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { Text, Icon, StatusChip, Button, Avatar } from '@/components/cleanink';
 import { Ink, Space, Status } from '@/constants/design';
 import { ApiError, createApiClient } from '@/utils/api-client';
@@ -273,95 +275,101 @@ export default function CoachMarkAttendanceScreen() {
   if (isMobile) {
     const ms = mobileStyles;
     return (
-      <SafeScreen style={ms.root} extraTopPadding={Space.base} testID="mark-attendance-screen">
-        <ScrollView
-          style={ms.main}
-          contentContainerStyle={ms.scrollContent}
-          showsVerticalScrollIndicator={false}>
-          {/* Header */}
-          <View style={ms.header}>
-            <Pressable style={ms.backBtn} onPress={() => router.back()}>
-              <Icon name="back" size={18} tone="muted" />
-              <Text size="body" tone="muted">{t('common.back')}</Text>
-            </Pressable>
-            <Text size="screen" weight="bold" tone="strong" numberOfLines={2}>{headerTitle}</Text>
-          </View>
+      <View style={ms.root} testID="mark-attendance-screen">
+        <SafeScreen style={{ flex: 1 }} extraTopPadding={Space.base}>
+          <ScrollView
+            style={ms.main}
+            contentContainerStyle={ms.scrollContent}
+            showsVerticalScrollIndicator={false}>
+            {/* Header */}
+            <View style={ms.header}>
+              <View style={ms.headerLeading}>
+                <NavButton activeItem="coach-classes" />
+                <Pressable style={ms.backBtn} onPress={() => router.back()}>
+                  <Icon name="back" size={18} tone="muted" />
+                  <Text size="body" tone="muted">{t('common.back')}</Text>
+                </Pressable>
+              </View>
+              <Text size="screen" weight="bold" tone="strong" numberOfLines={2}>{headerTitle}</Text>
+            </View>
 
-          {/* Subheader with Select All */}
-          <View style={ms.subHeaderRow}>
-            <Text size="meta" tone="muted">
-              {t('classes.athleteBookedMany', { n: isLoadingBookings ? bookedCountNum : slots.length })}
-            </Text>
-            {slots.length > 0 && !isLoadingBookings ? (
-              <Pressable testID="select-all-btn" style={ms.selectAllBtn} onPress={handleSelectAll}>
-                <Text size="meta" weight="semibold" tone="strong">
-                  {allPresent ? t('classes.attendance.deselectAll') : t('classes.attendance.selectAll')}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
+            {/* Subheader with Select All */}
+            <View style={ms.subHeaderRow}>
+              <Text size="meta" tone="muted">
+                {t('classes.athleteBookedMany', { n: isLoadingBookings ? bookedCountNum : slots.length })}
+              </Text>
+              {slots.length > 0 && !isLoadingBookings ? (
+                <Pressable testID="select-all-btn" style={ms.selectAllBtn} onPress={handleSelectAll}>
+                  <Text size="meta" weight="semibold" tone="strong">
+                    {allPresent ? t('classes.attendance.deselectAll') : t('classes.attendance.selectAll')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
 
-          {/* Attendance card */}
-          <View style={ms.attendanceCard}>
-            {isLoadingBookings ? (
-              <View style={ms.emptyState}>
-                <ActivityIndicator size="small" color={Ink.muted} />
-              </View>
-            ) : bookingsError !== null ? (
-              <View style={ms.emptyState}>
-                <Text size="meta" tone={Ink.muted} style={{ textAlign: 'center' }}>{bookingsError}</Text>
-              </View>
-            ) : slots.length === 0 ? (
-              <View style={ms.emptyState}>
-                <Text size="title" weight="semibold" tone="muted" style={{ textAlign: 'center' }}>
-                  {t('classes.attendance.noAthletes')}
-                </Text>
-              </View>
-            ) : (
-              slots.map((slot, index) => (
-                <MobileAthleteRow
-                  key={slot.athleteUserId}
-                  slot={slot}
-                  onToggle={handleToggle}
-                  isFirst={index === 0}
+            {/* Attendance card */}
+            <View style={ms.attendanceCard}>
+              {isLoadingBookings ? (
+                <View style={ms.emptyState}>
+                  <ActivityIndicator size="small" color={Ink.muted} />
+                </View>
+              ) : bookingsError !== null ? (
+                <View style={ms.emptyState}>
+                  <Text size="meta" tone={Ink.muted} style={{ textAlign: 'center' }}>{bookingsError}</Text>
+                </View>
+              ) : slots.length === 0 ? (
+                <View style={ms.emptyState}>
+                  <Text size="title" weight="semibold" tone="muted" style={{ textAlign: 'center' }}>
+                    {t('classes.attendance.noAthletes')}
+                  </Text>
+                </View>
+              ) : (
+                slots.map((slot, index) => (
+                  <MobileAthleteRow
+                    key={slot.athleteUserId}
+                    slot={slot}
+                    onToggle={handleToggle}
+                    isFirst={index === 0}
+                  />
+                ))
+              )}
+
+              {/* Feedback — Clean Ink has no success role; a quiet meta line marks it saved. */}
+              {successMessage !== null && (
+                <View style={ms.feedbackRow}>
+                  <Text size="meta" tone="muted">{successMessage}</Text>
+                </View>
+              )}
+              {submitError !== null && (
+                <View style={ms.feedbackRow}>
+                  <Text size="meta" tone={Status.danger}>{submitError}</Text>
+                </View>
+              )}
+
+              {/* Footer count */}
+              {slots.length > 0 && !isLoadingBookings ? (
+                <View style={ms.footerRow}>
+                  <Text size="meta" tone="muted">
+                    {t('classes.attendance.markedPresent', { present: markedPresentCount, total: slots.length })}
+                  </Text>
+                </View>
+              ) : null}
+
+              {/* Submit */}
+              {slots.length > 0 && !isLoadingBookings && (
+                <Button
+                  testID="submit-attendance-btn"
+                  label={t('classes.attendance.submit')}
+                  variant="primary"
+                  loading={isSubmitting}
+                  onPress={handleSubmit}
                 />
-              ))
-            )}
-
-            {/* Feedback — Clean Ink has no success role; a quiet meta line marks it saved. */}
-            {successMessage !== null && (
-              <View style={ms.feedbackRow}>
-                <Text size="meta" tone="muted">{successMessage}</Text>
-              </View>
-            )}
-            {submitError !== null && (
-              <View style={ms.feedbackRow}>
-                <Text size="meta" tone={Status.danger}>{submitError}</Text>
-              </View>
-            )}
-
-            {/* Footer count */}
-            {slots.length > 0 && !isLoadingBookings ? (
-              <View style={ms.footerRow}>
-                <Text size="meta" tone="muted">
-                  {t('classes.attendance.markedPresent', { present: markedPresentCount, total: slots.length })}
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Submit */}
-            {slots.length > 0 && !isLoadingBookings && (
-              <Button
-                testID="submit-attendance-btn"
-                label={t('classes.attendance.submit')}
-                variant="primary"
-                loading={isSubmitting}
-                onPress={handleSubmit}
-              />
-            )}
-          </View>
-        </ScrollView>
-      </SafeScreen>
+              )}
+            </View>
+          </ScrollView>
+        </SafeScreen>
+        <MobileTabBar />
+      </View>
     );
   }
 
@@ -369,8 +377,7 @@ export default function CoachMarkAttendanceScreen() {
 
   return (
     <View style={styles.root} testID="mark-attendance-screen">
-      <CoachSidebar activeItem="classes" />
-
+      <DesktopNav activeItem="coach-classes" />
       <SafeScreen style={styles.main} applyTopInset={false}>
         {/* Header */}
         <View style={styles.header}>

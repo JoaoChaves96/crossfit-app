@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Platform,
   ScrollView,
   TextInput,
@@ -19,7 +18,9 @@ import { Text, Icon, Button, SelectField } from '@/components/cleanink';
 import { Ink, Accent, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { OwnerSidebar } from '@/components/OwnerSidebar';
+import { NavButton } from '@/components/NavButton';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { formatShortDate, formatTime12h } from '@/utils/datetime';
 import { styles, webDateTimeInputStyle } from '@/screen-styles/create-class.styles';
 
@@ -514,13 +515,6 @@ export default function CreateClassScreen() {
   const spaceItems =
     spacesFetch.status === 'success' ? spacesFetch.data : [];
 
-  const handleSidebarNav = (key: string) => {
-    if (key === 'schedule') router.push('/schedule-dashboard' as never);
-    if (key === 'members') router.push('/members' as never);
-    if (key === 'coaches') router.push('/coaches' as never);
-    if (key === 'settings') router.push('/gym-settings' as never);
-  };
-
   // Keyboard handling (inset, focus-follow) comes from useKeyboardAwareScroll —
   // a KeyboardAvoidingView only shrinks this container, it never scrolls the
   // focused field into view.
@@ -534,13 +528,16 @@ export default function CreateClassScreen() {
         {/* Header */}
         <View style={styles.header}>
           {isMobile && (
-            <TouchableOpacity
-              testID="create-class-back-btn"
-              style={styles.backBtn}
-              onPress={() => router.back()}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Icon name="back" size={24} tone={Ink.strong} />
-            </TouchableOpacity>
+            <View style={styles.headerLeading}>
+              <NavButton activeItem="schedule" />
+              <TouchableOpacity
+                testID="create-class-back-btn"
+                style={styles.backBtn}
+                onPress={() => router.back()}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Icon name="back" size={24} tone={Ink.strong} />
+              </TouchableOpacity>
+            </View>
           )}
           <Text size="screen" weight="bold">{t('classes.create.title')}</Text>
           <Text size="meta" tone="muted" style={styles.headerSubtitle}>
@@ -790,12 +787,17 @@ export default function CreateClassScreen() {
   );
 
   if (isMobile) {
-    return formContent;
+    return (
+      <View style={[styles.root, styles.rootMobile]}>
+        {formContent}
+        <MobileTabBar />
+      </View>
+    );
   }
 
   return (
     <View style={styles.root}>
-      <OwnerSidebar activeItem="classes" onNavigate={handleSidebarNav} />
+      <DesktopNav activeItem="schedule" />
       {formContent}
     </View>
   );

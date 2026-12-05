@@ -30,6 +30,15 @@ export const desktopStyles = StyleSheet.create({
   controls: {
     gap: Space.base,
   },
+  emptyCreate: {
+    alignSelf: 'center',
+    width: 1000,
+    maxWidth: '100%',
+    paddingTop: Space.xl,
+  },
+  createRow: {
+    alignItems: 'flex-end',
+  },
 });
 
 // ── Shared / mobile ─────────────────────────────────────────────────────────
@@ -48,6 +57,21 @@ export const styles = StyleSheet.create({
     paddingVertical: Space.md,
     borderBottomWidth: 1,
     borderBottomColor: Line.hairline,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  createIconBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
   },
   // Controls (Week/Day toggle + class-type chips)
   controls: {

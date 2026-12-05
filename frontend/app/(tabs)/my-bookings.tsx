@@ -28,6 +28,7 @@ import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
+import { NavButton } from '@/components/NavButton';
 import {
   Text,
   Icon,
@@ -553,7 +554,10 @@ export default function MyBookingsScreen() {
   return (
     <View style={styles.screen}>
       <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-        <Text size="screen" weight="bold" tracking="tight">{t('tabs.bookings.title')}</Text>
+        <View style={styles.headerLeft}>
+          <NavButton activeItem="my-bookings" />
+          <Text size="screen" weight="bold" tracking="tight">{t('tabs.bookings.title')}</Text>
+        </View>
         <NotificationBell />
       </SafeScreen>
 

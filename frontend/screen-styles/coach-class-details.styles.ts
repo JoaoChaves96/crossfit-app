@@ -191,6 +191,10 @@ export const mobileStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  headerLeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',

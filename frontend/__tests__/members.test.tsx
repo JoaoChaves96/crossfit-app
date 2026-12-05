@@ -17,6 +17,26 @@ jest.mock('@/utils/api-client', () => ({ createApiClient: () => mockApiClient })
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ token: 'test-token' }) }));
 jest.mock('@/hooks/useGym', () => ({ useGym: () => ({ currentGymId: 'gym-abc' }) }));
 
+jest.mock('@/hooks/useUserGyms', () => ({
+  useUserGyms: () => ({
+    gyms: [{ gymId: 'gym-abc', gymName: 'The Box', role: 'owner' }],
+    currentGymId: 'gym-abc',
+    currentGymName: 'The Box',
+    canSwitch: false,
+    error: null,
+    select: jest.fn(),
+  }),
+}));
+
+jest.mock('@/hooks/useNotifications', () => ({
+  useNotifications: () => ({
+    notifications: [],
+    unreadCount: 0,
+    loading: false,
+    refresh: jest.fn(),
+  }),
+}));
+
 import MembersScreen from '@/app/members';
 
 // expiresAt marks the last day a plan covers, and per the product ruling the

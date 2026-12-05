@@ -13,6 +13,7 @@ import type { components } from '@/types/api.gen';
 import { Ink, Status } from '@/constants/design';
 import { RecordsRoute } from '@/constants/records-routes';
 import { NotificationBell } from '@/components/NotificationBell';
+import { NavButton } from '@/components/NavButton';
 import { Button, FilterChips, Icon, Text } from '@/components/cleanink';
 import { ScreenShell } from '@/components/records/ScreenShell';
 import { FeedEntry } from '@/components/records/FeedEntry';
@@ -149,6 +150,7 @@ export default function RecordsScreen() {
   return (
     <ScreenShell
       title={t('tabs.records.title')}
+      headerLeft={<NavButton activeItem="records" />}
       headerRight={<NotificationBell />}
       action={
         <Button

@@ -73,7 +73,7 @@ test('a new space and class type reach create-class, and the space caps the clas
   const day = bookableDay();
 
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   // ── The owner adds a space that holds exactly one athlete ─────────────────
   await openOwnerSection(page, 'settings');
@@ -107,7 +107,7 @@ test('a new space and class type reach create-class, and the space caps the clas
 
   // ── Both are offered where they are meant to be used ──────────────────────
   await visibleTestId(page, 'nav-schedule').click();
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   await visibleTestId(page, 'create-class-btn').click();
   await expect(page.getByTestId('create-class-save-btn')).toBeVisible();
@@ -163,6 +163,7 @@ test('a new space and class type reach create-class, and the space caps the clas
   try {
     await loginAs(bActor.page, athleteB);
     await openAthleteSchedule(bActor.page);
+    await showWeekContaining(bActor.page, day);
     await bActor.page.getByTestId(`athlete-class-card-${cls.id}`).click();
 
     // One athlete filled the space. The label is the assertion: the same control

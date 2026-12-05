@@ -59,7 +59,7 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
   };
 
   return (
-    <View>
+    <View style={menuStyles.wrapper} testID="gym-menu">
       <Pressable
         style={menuStyles.selector}
         onPress={() => setOpen(true)}
@@ -67,7 +67,7 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
         accessibilityLabel={displayName ?? t('nav.gymMenu')}
       >
         {displayName ? (
-          <Text weight="bold" tone="strong" tracking="snug" style={[menuStyles.gymName, nameStyle]}>
+          <Text weight="bold" tone="strong" tracking="snug" numberOfLines={1} style={[menuStyles.gymName, nameStyle]}>
             {displayName}
           </Text>
         ) : null}
@@ -137,10 +137,16 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
 }
 
 const menuStyles = StyleSheet.create({
+  wrapper: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
   selector: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
+    flexShrink: 1,
+    minWidth: 0,
   },
   gymName: {
     // Clean Ink lead size for the header gym label; face/tone from the Text primitive.

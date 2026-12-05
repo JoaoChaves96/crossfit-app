@@ -14,6 +14,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Ground.base,
   },
+  rootMobile: {
+    flexDirection: 'column',
+  },
 
   // Main area
   main: {
@@ -36,13 +39,6 @@ export const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Space.sm,
   },
 
   // Filter row

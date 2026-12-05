@@ -8,7 +8,8 @@
  * suite was built to catch.
  */
 import { expect, type Page } from '@playwright/test';
-import { addDays, type CalendarDay } from './dates';
+import type { CalendarDay } from './dates';
+import { showWeekContaining } from './actions';
 
 /**
  * The owner's dashboard shows the class in the column for `day` — and in no
@@ -24,31 +25,8 @@ export async function expectClassInDayColumn(
   classId: string,
   day: CalendarDay,
 ): Promise<void> {
-  const card = page.getByTestId(`class-card-${classId}`);
-  const correctColumn = page.getByTestId(`day-column-${day}`);
-
-  await expect(card.first()).toBeVisible({ timeout: 15_000 });
-
-  const inCorrectColumn = correctColumn.getByTestId(`class-card-${classId}`);
-  if ((await inCorrectColumn.count()) === 0) {
-    const neighbours = [addDays(day, -1), addDays(day, 1)];
-    for (const neighbour of neighbours) {
-      const strayed = page
-        .getByTestId(`day-column-${neighbour}`)
-        .getByTestId(`class-card-${classId}`);
-      if ((await strayed.count()) > 0) {
-        throw new Error(
-          `Class ${classId} was created for ${day} but the owner's dashboard renders it under ` +
-            `${neighbour}. This is the calendar-date seam, not a flake: a bare 'YYYY-MM-DD' ` +
-            `parsed with new Date() becomes UTC midnight, and reading it back with local ` +
-            `getters shifts the day west of UTC. Compare with utils/datetime.ts, which parses ` +
-            `these strings without ever constructing a UTC instant.`,
-        );
-      }
-    }
-  }
-
-  await expect(inCorrectColumn).toHaveCount(1);
+  await expect(page.getByTestId(`athlete-class-card-${classId}`)).toBeVisible({ timeout: 15_000 });
+  await expectClassOnAthleteDay(page, classId, day);
 }
 
 /**
@@ -63,6 +41,8 @@ export async function expectClassOnAthleteDay(
   classId: string,
   day: CalendarDay,
 ): Promise<void> {
+  // The schedule shows one day at a time: select the class's day first.
+  await showWeekContaining(page, day);
   await expect(page.getByTestId(`athlete-class-card-${classId}`)).toBeVisible({ timeout: 15_000 });
 
   const section = page.getByTestId(`day-section-${day}`);
@@ -126,8 +106,11 @@ export async function expectOwnerBookingCount(
   booked: number,
   capacity: number,
 ): Promise<void> {
-  await expect(page.getByTestId(`class-card-${classId}-spots`)).toHaveText(
-    `${booked}/${capacity} spots`,
+  const spots = page.getByTestId(`athlete-class-card-${classId}-spots`);
+  // A full class shows "Full · Waitlist open" instead of the count; the row also
+  // carries an icon glyph and may use non-breaking spaces, so match loosely.
+  await expect(spots).toContainText(
+    booked >= capacity ? /Full/ : new RegExp(`${booked}\\s*/\\s*${capacity}\\s+spots`),
     { timeout: 15_000 },
   );
 }

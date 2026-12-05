@@ -10,7 +10,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useLocale } from '@/hooks/useLocale';
@@ -25,9 +25,9 @@ import { Text, Icon, Button, StatusChip, SelectField } from '@/components/cleani
 import type { ChipTone } from '@/components/cleanink';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { NotificationBell } from '@/components/NotificationBell';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { styles } from '@/screen-styles/invites.styles';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -337,7 +337,6 @@ function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function InvitesScreen() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { user, token } = useAuth();
   const { currentGymId } = useGym();
@@ -347,7 +346,6 @@ export default function InvitesScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalPrefillEmail, setModalPrefillEmail] = useState('');
   const [revokingToken, setRevokingToken] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   // `?new=1` opens the create modal straight away, so arriving from Members'
   // "Invite member" lands on the form rather than on a list the owner then has
@@ -362,17 +360,12 @@ export default function InvitesScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSidebarNav = (key: string) => {
-    setDrawerOpen(false);
-    const target = OWNER_NAV_ITEMS.find((item) => item.key === key);
-    if (target?.route) router.push(target.route as never);
-  };
-
   // Guard: athletes cannot access this screen
   if (!user || user.role === 'athlete') {
     return (
-      <View style={styles.root}>
-        {!isMobile && <OwnerSidebar activeItem="invites" onNavigate={handleSidebarNav} />}
+      <View style={[styles.root, isMobile && styles.rootMobile]}>
+        {!isMobile && <DesktopNav activeItem="invites" />}
+        {isMobile && <MobileHeader activeItem="invites" />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -380,14 +373,16 @@ export default function InvitesScreen() {
             </Text>
           </View>
         </View>
+        {isMobile && <MobileTabBar />}
       </View>
     );
   }
 
   if (!token || !currentGymId) {
     return (
-      <View style={styles.root}>
-        {!isMobile && <OwnerSidebar activeItem="invites" onNavigate={handleSidebarNav} />}
+      <View style={[styles.root, isMobile && styles.rootMobile]}>
+        {!isMobile && <DesktopNav activeItem="invites" />}
+        {isMobile && <MobileHeader activeItem="invites" />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -395,6 +390,7 @@ export default function InvitesScreen() {
             </Text>
           </View>
         </View>
+        {isMobile && <MobileTabBar />}
       </View>
     );
   }
@@ -501,52 +497,53 @@ export default function InvitesScreen() {
     />
   );
 
+  const createBtn = (
+    <TouchableOpacity
+      testID="create-invite-btn"
+      style={styles.createBtn}
+      onPress={() => {
+        setModalPrefillEmail('');
+        setModalVisible(true);
+      }}
+      activeOpacity={0.7}
+    >
+      <Icon name="add" size={18} tone={Accent.on} />
+    </TouchableOpacity>
+  );
+
   return (
-    <View style={styles.root}>
-      {!isMobile && <OwnerSidebar activeItem="invites" onNavigate={handleSidebarNav} />}
-
-      {/* Mobile drawer */}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <OwnerSidebar activeItem="invites" onNavigate={handleSidebarNav} />
-        </OwnerNavDrawer>
-      )}
-
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="invites" />}
+      {isMobile && <MobileHeader activeItem="invites" right={createBtn} />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
         {/* Page header */}
-        <SafeScreen style={styles.pageHeader} applyTopInset={isMobile} extraTopPadding={Space.base}>
+        <SafeScreen style={styles.pageHeader} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
           <View style={styles.pageHeaderLeft}>
-            {isMobile && (
-              <TouchableOpacity
-                testID="hamburger-btn"
-                style={styles.hamburgerBtn}
-                onPress={() => setDrawerOpen(true)}>
-                <Icon name="menu" size={24} tone="strong" />
-              </TouchableOpacity>
-            )}
             <Text size="screen" weight="bold">{t('nav.invites')}</Text>
           </View>
-          <View style={styles.headerActions}>
-            {isMobile && <NotificationBell />}
-            <TouchableOpacity
-              testID="create-invite-btn"
-              style={styles.createBtn}
-              onPress={() => {
-                setModalPrefillEmail('');
-                setModalVisible(true);
-              }}
-              activeOpacity={0.7}
-            >
-              <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on} numberOfLines={1}>{t('owner.invites.create')}</Text>
-            </TouchableOpacity>
-          </View>
+          {!isMobile && (
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                testID="create-invite-btn"
+                style={styles.createBtn}
+                onPress={() => {
+                  setModalPrefillEmail('');
+                  setModalVisible(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <Icon name="add" size={18} tone={Accent.on} />
+                <Text size="body" weight="semibold" tone={Accent.on} numberOfLines={1}>{t('owner.invites.create')}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </SafeScreen>
 
         <View style={styles.headerDivider} />
 
         {inviteContent}
       </View>
+      {isMobile && <MobileTabBar />}
       {modal}
     </View>
   );

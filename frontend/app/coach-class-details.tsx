@@ -16,7 +16,9 @@ import { useGym } from '@/hooks/useGym';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { CoachSidebar } from '@/components/CoachSidebar';
+import { NavButton } from '@/components/NavButton';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { Text, Icon, Button, StatusChip } from '@/components/cleanink';
 import { Accent, Ground, Ink, Line, Space, Status } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
@@ -429,7 +431,8 @@ export default function CoachClassDetailsScreen() {
   if (isMobile) {
     const ms = mobileStyles;
     return (
-      <SafeScreen style={ms.root} testID="coach-class-details-screen">
+      <View style={ms.root} testID="coach-class-details-screen">
+        <SafeScreen style={{ flex: 1 }}>
           {/* Keyboard handling (inset, focus-follow, auto-grow-follow) all comes
               from useKeyboardAwareScroll — see that hook for the details. */}
           <ScrollView
@@ -441,13 +444,16 @@ export default function CoachClassDetailsScreen() {
             {/* Header */}
             <View style={ms.header}>
               <View style={ms.headerTopRow}>
-                <Pressable
-                  style={ms.backBtn}
-                  onPress={() => router.back()}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Icon name="back" size={18} tone="muted" />
-                  <Text size="body" tone="muted">{t('common.back')}</Text>
-                </Pressable>
+                <View style={ms.headerLeading}>
+                  <NavButton activeItem="coach-classes" />
+                  <Pressable
+                    style={ms.backBtn}
+                    onPress={() => router.back()}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                    <Icon name="back" size={18} tone="muted" />
+                    <Text size="body" tone="muted">{t('common.back')}</Text>
+                  </Pressable>
+                </View>
                 <StateBadge
                   state={classState}
                   isTransitioning={isTransitioning}
@@ -502,7 +508,9 @@ export default function CoachClassDetailsScreen() {
               <ResultsPanel results={results} />
             </View>
           </ScrollView>
-      </SafeScreen>
+        </SafeScreen>
+        <MobileTabBar />
+      </View>
     );
   }
 
@@ -510,8 +518,7 @@ export default function CoachClassDetailsScreen() {
 
   return (
     <View style={styles.root} testID="coach-class-details-screen">
-      <CoachSidebar activeItem="classes" />
-
+      <DesktopNav activeItem="coach-classes" />
       <View style={styles.main}>
         {/* Header */}
         <View style={styles.header}>

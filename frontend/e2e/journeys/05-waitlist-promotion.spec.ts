@@ -29,7 +29,7 @@
  */
 import { expect, newActorPage, test } from '../fixtures';
 import { loginAs, visibleTestId } from '../helpers/auth';
-import { openAthleteSchedule } from '../helpers/actions';
+import { openAthleteSchedule, showWeekContaining } from '../helpers/actions';
 import { expectClassOnAthleteDay } from '../helpers/assert';
 import { bookableDay } from '../helpers/dates';
 import { countBookings, seedBooking, seedClass, seedGym } from '../helpers/seed';
@@ -84,6 +84,7 @@ test('a cancellation promotes the waitlisted athlete, who sees it and is told ab
     // ── A gives the spot up ───────────────────────────────────────────────────
     await loginAs(page, athleteA);
     await openAthleteSchedule(page);
+    await showWeekContaining(page, day);
     await page.getByTestId(`athlete-class-card-${cls.id}`).click();
 
     const cancelBooking = page.getByTestId('cancel-booking-btn');

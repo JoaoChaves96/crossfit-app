@@ -216,6 +216,10 @@ export const mobileStyles = StyleSheet.create({
     gap: Space.sm,
     paddingTop: Space.sm,
   },
+  headerLeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',

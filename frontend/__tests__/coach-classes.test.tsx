@@ -4,7 +4,7 @@
  *
  * The screen used to carry an inline segmented gym switcher below its title.
  * That control is gone; the coach now switches gyms and signs out from the same
- * GymMenu the athlete uses. On desktop the menu lives in CoachSidebar's
+ * GymMenu the athlete uses. On desktop the menu lives in AppSidebar's
  * top-left slot, so this screen must not draw a second one — and on mobile the
  * sidebar is behind a drawer, so this screen is the only place it can go.
  */
@@ -39,7 +39,7 @@ jest.mock('@/utils/api-client', () => ({
 }));
 
 jest.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ token: 'test-token', logout: jest.fn() }),
+  useAuth: () => ({ token: 'test-token', user: { id: 'u1', role: 'coach', gymId: 'gym-1' }, logout: jest.fn() }),
 }));
 
 jest.mock('@/hooks/useGym', () => ({
@@ -80,7 +80,7 @@ describe('CoachClassesScreen — gym menu placement', () => {
 
     // Beside the hamburger, not inside the drawer it opens: the control that
     // names the gym and signs the coach out has to be reachable without a tap.
-    expect(screen.getByTestId('hamburger-btn')).toBeTruthy();
+    expect(screen.getByTestId('nav-button-open-drawer')).toBeTruthy();
     expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
     expect(screen.getByText('Box One')).toBeTruthy();
   });
@@ -91,8 +91,11 @@ describe('CoachClassesScreen — gym menu placement', () => {
     await renderScreen();
 
     // Exactly one trigger, the sidebar's. A second in the screen header would
-    // be two controls opening the same menu.
+    // be two controls opening the same menu. The sidebar is the persistent
+    // AppSidebar with My Classes active, and NavButton is mobile-only.
     expect(screen.getAllByTestId('gym-menu-trigger')).toHaveLength(1);
+    expect(screen.getByTestId('nav-coach-classes')).toBeTruthy();
+    expect(screen.queryByTestId('nav-button-open-drawer')).toBeNull();
   });
 });
 

@@ -23,6 +23,11 @@ export const desktopStyles = StyleSheet.create({
     gap: Space.xl,
   },
   // White surface cards on the desktop's Ground.base ground.
+  rosterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Space.lg,
+  },
   rightCard: {
     backgroundColor: Ground.surface,
     borderRadius: Radius.card,

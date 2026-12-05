@@ -79,7 +79,7 @@ test('a plan excluding a class type hides it from the athlete until the owner sw
   // absence asserted below would also be satisfied by a class that was never
   // written.
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   await showWeekContaining(page, day);
   await expectClassInDayColumn(page, crossfitClass.id, day);

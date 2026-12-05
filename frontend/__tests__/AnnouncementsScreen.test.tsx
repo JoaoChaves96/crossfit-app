@@ -126,7 +126,7 @@ describe('AnnouncementsScreen', () => {
     mockIsMobile = true;
     render(<AnnouncementsScreen />);
     expect(screen.getByTestId('announcement-input')).toBeTruthy();
-    expect(screen.getByTestId('hamburger-btn')).toBeTruthy();
+    expect(screen.getByTestId('nav-button-open-drawer')).toBeTruthy();
   });
 
   it.each(['athlete', 'coach'])('denies a %s', (role) => {

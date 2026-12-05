@@ -27,6 +27,7 @@ import { formatResultValue, formatMetricLabel } from '@/utils/result-format';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
+import { NavButton } from '@/components/NavButton';
 import { Text, Icon, StatusChip } from '@/components/cleanink';
 import { styles, desktopStyles } from '@/screen-styles/training-history.styles';
 
@@ -241,7 +242,10 @@ export default function TrainingHistoryScreen() {
   return (
     <View style={styles.screen}>
       <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-        <Text size="screen" weight="bold" tracking="tight">{t('tabs.training.title')}</Text>
+        <View style={styles.headerLeft}>
+          <NavButton activeItem="training-history" />
+          <Text size="screen" weight="bold" tracking="tight">{t('tabs.training.title')}</Text>
+        </View>
         <NotificationBell />
       </SafeScreen>
 

@@ -1,4 +1,5 @@
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
+import { View } from 'react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -8,18 +9,27 @@ import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Accent, Ground, Ink, Line, Type } from '@/constants/design';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { useAuth } from '@/hooks/useAuth';
+import { DesktopNav } from '@/components/AppSidebar';
+import { styles } from '@/screen-styles/tabs-layout.styles';
 
 export default function TabLayout() {
   const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const pathname = usePathname();
+  // Staff reach the tab screens from their sidebar on desktop, so the rail stays
+  // beside them; athletes keep the top nav alone, and mobile has the bottom bar.
+  const showRail = isDesktop && (user?.role === 'owner' || user?.role === 'coach');
+  const activeTab = pathname.split('/').filter(Boolean).pop() ?? 'schedule';
   // Base bar content height; the home-indicator inset (0 in Chrome, non-zero on
   // device) is added on top so the Hanken label never gets clipped on web.
   // RN-web is border-box, so the 6px top and bottom padding below come out of this;
   // 68 leaves the 56px the icon + label need.
   const barContentHeight = 68;
 
-  return (
+  const tabs = (
     <Tabs
       screenOptions={{
         // Clean Ink: the one accent marks the active tab; everything else is quiet ink.
@@ -90,5 +100,14 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+  );
+
+  if (!showRail) return tabs;
+
+  return (
+    <View style={styles.row}>
+      <DesktopNav activeItem={activeTab} />
+      <View style={styles.content}>{tabs}</View>
+    </View>
   );
 }

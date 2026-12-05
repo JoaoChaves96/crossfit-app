@@ -8,12 +8,20 @@ export const styles = StyleSheet.create({
     backgroundColor: Ground.base,
   },
 
+  rootMobile: {
+    flexDirection: 'column',
+  },
+
   // Row holding the main content and the (optional) member details panel side
   // by side on desktop; on mobile the panel renders as its own Modal, so this
   // row only ever has one visible child there.
   contentRow: {
     flex: 1,
     flexDirection: 'row',
+  },
+
+  contentRowMobile: {
+    flexDirection: 'column',
   },
 
   // Main area
@@ -24,11 +32,21 @@ export const styles = StyleSheet.create({
     gap: Space.xl,
   },
 
+  mainMobile: {
+    paddingHorizontal: Space.base,
+    paddingVertical: Space.base,
+    gap: Space.base,
+  },
+
   // Page header
   pageHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.md,
+  },
+
+  pageHeaderMobile: {
+    gap: Space.hair,
   },
   countBadge: {
     backgroundColor: Ground.sunken,
@@ -214,20 +232,6 @@ export const styles = StyleSheet.create({
     borderRadius: Radius.control,
     borderWidth: 1,
     borderColor: Line.divider,
-  },
-
-  // Mobile responsive styles
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Space.sm,
-  },
-  mainMobile: {
-    paddingHorizontal: Space.base,
-    paddingVertical: Space.base,
-    gap: Space.base,
   },
 
   // Member cards (mobile)

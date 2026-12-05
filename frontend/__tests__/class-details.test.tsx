@@ -167,6 +167,10 @@ function buildApiForState(
   }
 
   mockApi.get.mockImplementation((url: string) => {
+    // The class roster (booked + waitlisted athletes) lives under the class itself.
+    if (url.endsWith('/bookings') && url.includes('/classes/')) {
+      return Promise.resolve({ bookings: ROSTER });
+    }
     if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([cls]));
     if (url.includes('/bookings')) {
       if (afterCancelBookings && mockApi.delete.mock.calls.length > 0) {
@@ -182,6 +186,11 @@ function buildApiForState(
 
   return mockApi;
 }
+
+const ROSTER = [
+  { bookingId: 'b1', athleteUserId: 'u1', displayName: 'Ada Lovelace', avatarUrl: null, status: 'booked', waitlistPosition: null },
+  { bookingId: 'b2', athleteUserId: 'u2', displayName: 'Grace Hopper', avatarUrl: null, status: 'waitlisted', waitlistPosition: 1 },
+];
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
@@ -354,6 +363,21 @@ describe('ClassDetailsScreen — booking action buttons', () => {
 });
 
 // ─── Cancel flow ───────────────────────────────────────────────────────────────
+
+describe('ClassDetailsScreen — who is booked', () => {
+  it('lists the booked and the waitlisted athletes by full name', async () => {
+    // Arrange
+    const mockApi = buildApiForState('open');
+
+    // Act
+    renderScreen(mockApi);
+
+    // Assert
+    await waitFor(() => expect(screen.getByText('Ada Lovelace')).toBeTruthy());
+    expect(screen.getByText('Grace Hopper')).toBeTruthy();
+    expect(mockApi.get).toHaveBeenCalledWith('/api/gyms/gym-1/classes/class-abc/bookings');
+  });
+});
 
 describe('ClassDetailsScreen — cancel actions', () => {
   beforeEach(() => {

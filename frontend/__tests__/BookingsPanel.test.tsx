@@ -13,8 +13,10 @@
  */
 
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { BookingsPanel } from '@/components/class-management/BookingsPanel';
+import { styles } from '@/components/class-management/class-management.styles';
 import { components } from '@/types/api.gen';
 
 type ClassBookingItem = components['schemas']['ClassBookingItemDto'];
@@ -148,5 +150,17 @@ describe('BookingsPanel — sections', () => {
 
     // Assert
     expect(screen.getByText('2 waiting')).toBeTruthy();
+  });
+});
+
+describe('BookingsPanel — stacked mobile sections', () => {
+  it('sizes by content: flex: 0 would give RN-web a zero basis and collapse the cards', () => {
+    // Arrange / Act
+    const stacked = StyleSheet.flatten(styles.sectionStackedMobile);
+
+    // Assert
+    expect((stacked as { flex?: number }).flex).toBeUndefined();
+    expect(stacked.flexBasis).toBe('auto');
+    expect(stacked.flexGrow).toBe(0);
   });
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet } from 'react-native';
 import { Ground } from '@/constants/design';
 
-// Matches the OwnerSidebar rail width so the sliding panel and the sidebar it
+// Matches the AppSidebar rail width so the sliding panel and the sidebar it
 // holds share one edge — no same-color gap on the right of the rail.
 const DRAWER_WIDTH = 220;
 const DURATION = 220;
@@ -10,7 +10,7 @@ const DURATION = 220;
 interface OwnerNavDrawerProps {
   visible: boolean;
   onClose: () => void;
-  /** The nav shell to render inside the sliding panel (an OwnerSidebar). */
+  /** The nav shell to render inside the sliding panel (an AppSidebar). */
   children: React.ReactNode;
 }
 

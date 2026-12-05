@@ -80,6 +80,7 @@ test('a cancellation returns the spot to the pool, and the next athlete can take
     // ── A gives the spot up ─────────────────────────────────────────────────
     await loginAs(a, athleteA);
     await openAthleteSchedule(a);
+    await showWeekContaining(a, day);
     await a.getByTestId(`athlete-class-card-${cls.id}`).click();
 
     const cancelBooking = a.getByTestId('cancel-booking-btn');

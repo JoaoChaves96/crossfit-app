@@ -14,7 +14,7 @@ jest.mock('@/utils/api-client', () => ({
 
 import { createApiClient } from '@/utils/api-client';
 // jsdom's window is 750px — under the 768px breakpoint — so an unpinned suite
-// only ever renders the mobile register. Desktop mounts the OwnerSidebar beside
+// only ever renders the mobile register. Desktop mounts the AppSidebar beside
 // the form, so pin the register and let the desktop block opt in.
 let mockIsMobile = true;
 jest.mock('@/hooks/useResponsiveLayout', () => ({
@@ -71,12 +71,12 @@ function buildApiClientWithDropdowns(mockApi = createMockApiClient()) {
   return mockApi;
 }
 
-function renderScreen(mockApi = buildApiClientWithDropdowns()) {
+function renderScreen(mockApi = buildApiClientWithDropdowns(), role = 'owner') {
   (createApiClient as jest.Mock).mockReturnValue(mockApi);
 
   return render(
     <GymContext.Provider value={GYM_CONTEXT}>
-      <AuthWrapper>
+      <AuthWrapper value={{ user: { id: 'u1', email: 'o@e.com', role, gymId: 'gym-1' } }}>
         <CreateClassScreen />
       </AuthWrapper>
     </GymContext.Provider>
@@ -337,24 +337,25 @@ describe('CreateClassScreen', () => {
   });
   // ── Desktop register ──────────────────────────────────────────────────────
   //
-  // Mobile returns the bare form; desktop wraps it beside the OwnerSidebar. The
-  // sidebar is genuinely desktop-only here, so it had no coverage at all.
+  // Mobile returns the bare form; desktop wraps it beside the persistent AppSidebar.
   describe('desktop register', () => {
     beforeEach(() => {
       mockIsMobile = false;
     });
 
-    it('mounts the owner sidebar beside the form', async () => {
+    it('mounts the owner sidebar beside the form, with Schedule active', async () => {
       const utils = renderScreen();
 
       await waitFor(() => {
         expect(utils.getByText('Create New Class')).toBeTruthy();
       });
 
-      // Sidebar nav destinations — absent in the mobile register entirely.
+      // Sidebar nav destinations, absent in the mobile register entirely.
       expect(utils.getByText('Members')).toBeTruthy();
       expect(utils.getByText('Coaches')).toBeTruthy();
       expect(utils.getByText('Settings')).toBeTruthy();
+      expect(utils.getByTestId('nav-schedule')).toBeTruthy();
+      expect(utils.queryByTestId('nav-button-open-drawer')).toBeNull();
     });
 
     it('omits the mobile-only back button', async () => {

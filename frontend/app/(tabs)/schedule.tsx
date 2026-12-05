@@ -22,6 +22,7 @@ import {
   View,
   FlatList,
   Pressable,
+  TouchableOpacity,
   ActivityIndicator,
   ScrollView,
   GestureResponderEvent,
@@ -41,6 +42,7 @@ import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
 import { GymMenu } from '@/components/GymMenu';
+import { NavButton } from '@/components/NavButton';
 import { SafeScreen } from '@/components/SafeScreen';
 import {
   Text,
@@ -241,11 +243,13 @@ function CardActionButton({
 interface ClassCardProps {
   item: EnrichedClass;
   onPress: () => void;
+  /** Book / join-waitlist go to the class details, where athletes (and staff) book. */
+  onBook: () => void;
   onCancel: () => void;
   isCancelling: boolean;
 }
 
-function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
+function ClassCard({ item, onPress, onBook, onCancel, isCancelling }: ClassCardProps) {
   const { t } = useTranslation();
   const isFull = item.userBookingStatus === 'full';
   const spotsText = isFull
@@ -272,7 +276,9 @@ function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
 
       {/* Quiet metadata: spots, space, coach */}
       <View style={styles.cardMeta}>
-        <View style={styles.detailRow}>
+        <View
+          style={styles.detailRow}
+          testID={`athlete-class-card-${item.id}-spots`}>
           <Icon name="people" size={15} tone={isFull ? Status.danger : Ink.faint} />
           <Text size="meta" weight={isFull ? 'semibold' : 'regular'} tone={isFull ? Status.danger : Ink.muted}>
             {spotsText}
@@ -293,9 +299,9 @@ function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
       {/* Action */}
       <CardActionButton
         status={item.userBookingStatus}
-        onBook={onPress}
+        onBook={onBook}
         onCancel={onCancel}
-        onWaitlist={onPress}
+        onWaitlist={onBook}
         isCancelling={isCancelling}
       />
     </Pressable>
@@ -306,11 +312,12 @@ function ClassCard({ item, onPress, onCancel, isCancelling }: ClassCardProps) {
 interface DesktopGridProps {
   classes: EnrichedClass[];
   onClassPress: (classId: string) => void;
+  onBookPress: (classId: string) => void;
   onCancelBooking: (classId: string, bookingId: string) => void;
   cancellingBookingId: string | null;
 }
 
-function DesktopGrid({ classes, onClassPress, onCancelBooking, cancellingBookingId }: DesktopGridProps) {
+function DesktopGrid({ classes, onClassPress, onBookPress, onCancelBooking, cancellingBookingId }: DesktopGridProps) {
   const columns: EnrichedClass[][] = [[], [], []];
   classes.forEach((item, index) => {
     columns[index % 3].push(item);
@@ -325,6 +332,7 @@ function DesktopGrid({ classes, onClassPress, onCancelBooking, cancellingBooking
               key={item.id}
               item={item}
               onPress={() => onClassPress(item.id)}
+              onBook={() => onBookPress(item.id)}
               onCancel={() => {
                 if (item.userBookingId) {
                   onCancelBooking(item.id, item.userBookingId);
@@ -414,12 +422,29 @@ function ScheduleControls({
 }
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
+function MobileHeader({ gymName, right }: { gymName?: string; right?: React.ReactNode }) {
+  return (
+    <SafeScreen style={styles.header} extraTopPadding={Space.md}>
+      <View style={styles.headerLeft}>
+        <NavButton activeItem="schedule" />
+        <GymMenu gymName={gymName} />
+      </View>
+      <View style={styles.headerRight}>
+        <NotificationBell />
+        {right}
+      </View>
+    </SafeScreen>
+  );
+}
+
 export default function ScheduleScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { token, isLoading: authLoading } = useAuth();
+  const { token, user, isLoading: authLoading } = useAuth();
   const { currentGymId, isLoading: gymLoading } = useGym();
   const { isDesktop } = useResponsiveLayout();
+  const isStaff = user?.role === 'owner' || user?.role === 'coach';
+  const isOwner = user?.role === 'owner';
 
   const [classes, setClasses] = useState<EnrichedClass[]>([]);
   // Undefined, not a placeholder: the schedule response names the gym, and
@@ -529,10 +554,40 @@ export default function ScheduleScreen() {
   // one on display — focus alone won't fire if no navigation happened on resume.
   useRefreshOnAppActive(fetchData);
 
-  const handleClassPress = (classId: string) => {
+  const handleBookPress = (classId: string) => {
     if (!currentGymId) return;
     router.push({ pathname: '/class-details', params: { gymId: currentGymId, classId } });
   };
+
+  const handleClassPress = (classId: string) => {
+    if (!currentGymId) return;
+    // Staff open the class's management screen; they book themselves from the card buttons.
+    if (isStaff) {
+      router.push(`/class-management?classId=${classId}` as never);
+      return;
+    }
+    router.push({ pathname: '/class-details', params: { gymId: currentGymId, classId } });
+  };
+
+  const createBtn = isOwner ? (
+    <TouchableOpacity
+      testID="create-class-btn"
+      style={styles.createIconBtn}
+      onPress={() => router.push('/create-class' as never)}>
+      <Icon name="add" size={26} tone={Accent.base} />
+    </TouchableOpacity>
+  ) : undefined;
+
+  const desktopCreate = isOwner ? (
+    <View style={desktopStyles.createRow}>
+      <Button
+        testID="create-class-btn"
+        label={t('owner.schedule.createClass')}
+        icon="add"
+        onPress={() => router.push('/create-class' as never)}
+      />
+    </View>
+  ) : null;
 
   const handleCancelBooking = (classId: string, bookingId: string) => {
     showConfirm(
@@ -596,10 +651,7 @@ export default function ScheduleScreen() {
             logging out. The state that strands you is exactly the state that
             needs the way out. */}
         {isDesktop ? <DesktopTopNav /> : (
-          <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-            <GymMenu gymName={gymName} />
-            <NotificationBell />
-          </SafeScreen>
+          <MobileHeader gymName={gymName} right={createBtn} />
         )}
         <View style={styles.centeredState}>
           <Text testID="schedule-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
@@ -638,11 +690,9 @@ export default function ScheduleScreen() {
     return (
       <View style={isDesktop ? desktopStyles.screen : styles.screen}>
         {isDesktop ? <DesktopTopNav /> : (
-          <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-            <GymMenu gymName={gymName} />
-            <NotificationBell />
-          </SafeScreen>
+          <MobileHeader gymName={gymName} right={createBtn} />
         )}
+        {isDesktop && <View style={desktopStyles.emptyCreate}>{desktopCreate}</View>}
         <View style={styles.emptyContainer}>
           <View style={styles.emptyIconCircle}>
             <Icon name="calendar" size={30} tone={Ink.faint} />
@@ -664,6 +714,7 @@ export default function ScheduleScreen() {
         <DesktopTopNav />
         <View style={desktopStyles.contentArea}>
           <View style={desktopStyles.innerWrap}>
+            {desktopCreate}
             <ScheduleControls
               anchorIso={anchorIso}
               todayIso={todayIso}
@@ -688,6 +739,7 @@ export default function ScheduleScreen() {
                     <DesktopGrid
                       classes={group.items}
                       onClassPress={handleClassPress}
+                      onBookPress={handleBookPress}
                       onCancelBooking={handleCancelBooking}
                       cancellingBookingId={cancellingBookingId}
                     />
@@ -704,10 +756,7 @@ export default function ScheduleScreen() {
 
   // ── Mobile list ────────────────────────────────────────────────────────────
   const header = (
-    <SafeScreen style={styles.header} extraTopPadding={Space.md}>
-      <GymMenu gymName={gymName} />
-      <NotificationBell />
-    </SafeScreen>
+    <MobileHeader gymName={gymName} right={createBtn} />
   );
 
   const controls = (
@@ -758,6 +807,7 @@ export default function ScheduleScreen() {
             <ClassCard
               item={row.item}
               onPress={() => handleClassPress(row.item.id)}
+              onBook={() => handleBookPress(row.item.id)}
               onCancel={() => {
                 if (row.item.userBookingId) {
                   handleCancelBooking(row.item.id, row.item.userBookingId);

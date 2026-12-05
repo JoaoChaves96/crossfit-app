@@ -23,6 +23,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Ground.base,
   },
+  rootMobile: {
+    flexDirection: 'column',
+  },
   screen: {
     flex: 1,
     backgroundColor: Ground.base,
@@ -34,13 +37,19 @@ export const styles = StyleSheet.create({
   header: {
     marginBottom: Space.xl,
   },
+  // NavButton leftmost, back button beside it; the row pulls left by the
+  // button's own padding so the icon aligns with the title edge.
+  headerLeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: -Space.md,
+    marginBottom: Space.sm,
+  },
   backBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: -10,
-    marginBottom: Space.sm,
   },
   headerSubtitle: {
     marginTop: Space.hair,

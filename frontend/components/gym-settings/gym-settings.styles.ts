@@ -7,15 +7,11 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Ground.base,
   },
+  rootMobile: {
+    flexDirection: 'column',
+  },
 
   // Header / title
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Space.sm,
-  },
   pageTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',

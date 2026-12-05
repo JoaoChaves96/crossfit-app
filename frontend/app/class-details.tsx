@@ -21,6 +21,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
 import { useNotifications } from '@/hooks/useNotifications';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
+import { BookingsPanel } from '@/components/class-management/BookingsPanel';
 import { Text, Icon, IconName, StatusChip, ChipTone, Button } from '@/components/cleanink';
 import { styles, desktopStyles } from '@/screen-styles/class-details.styles';
 
@@ -29,6 +30,8 @@ type ClassDetailsItem = components['schemas']['ClassScheduleItemDto'];
 type GetUserBookingsResponse = components['schemas']['GetUserBookingsResponseDto'];
 type GetClassScheduleResponse = components['schemas']['GetClassScheduleResponseDto'];
 type GetClassProgrammingResponse = components['schemas']['GetClassProgrammingResponseDto'];
+type ClassBookingItem = components['schemas']['ClassBookingItemDto'];
+type GetClassBookingsResponse = components['schemas']['GetClassBookingsResponseDto'];
 type GetMyClassResultResponse = components['schemas']['GetMyClassResultResponseDto'];
 type OwnResult = components['schemas']['ClassResultItemDto'];
 
@@ -233,6 +236,7 @@ export default function ClassDetailsScreen() {
   const [isLoadingProgramming, setIsLoadingProgramming] = useState(true);
   const [ownResult, setOwnResult] = useState<OwnResult | null>(null);
   const [isLoadingResult, setIsLoadingResult] = useState(true);
+  const [roster, setRoster] = useState<ClassBookingItem[]>([]);
 
   const loadAll = useCallback(() => {
     if (authLoading || gymLoading || !token || !currentGymId || !classId) {
@@ -306,9 +310,22 @@ export default function ClassDetailsScreen() {
       }
     };
 
+    // Who is booked / waitlisted is secondary too: a failure leaves the tables empty.
+    const loadRoster = async () => {
+      try {
+        const res = await client.get<GetClassBookingsResponse>(
+          `/api/gyms/${currentGymId}/classes/${classId}/bookings`,
+        );
+        setRoster(res.bookings);
+      } catch {
+        setRoster([]);
+      }
+    };
+
     load();
     loadProgramming();
     loadOwnResult();
+    loadRoster();
   }, [authLoading, gymLoading, token, currentGymId, classId]);
 
   useEffect(() => {
@@ -335,6 +352,15 @@ export default function ClassDetailsScreen() {
         setBookingStatus(booking.status);
         setBookingId(booking.id);
         setWaitlistPosition(booking.waitlistPosition ?? null);
+      }
+      // The tables show who holds a spot: pull them again now this athlete is in.
+      try {
+        const rosterRes = await client.get<GetClassBookingsResponse>(
+          `/api/gyms/${currentGymId}/classes/${classId}/bookings`,
+        );
+        setRoster(rosterRes.bookings);
+      } catch {
+        // Secondary content: keep the previous tables.
       }
       // Booking creates a server-side notification; refresh the shared badge
       // count once so it updates deterministically rather than on next mount.
@@ -422,6 +448,13 @@ export default function ClassDetailsScreen() {
   // ── Action buttons (shared) ────────────────────────────────────────────────
   // Variants mirror the schedule pilot's CardActionButton: primary book,
   // danger cancel, quiet waitlist. Labels/testIDs are preserved verbatim.
+  const rosterPanel = (
+    <BookingsPanel
+      bookedList={roster.filter((b) => b.status === 'booked')}
+      waitlistedList={roster.filter((b) => b.status === 'waitlisted')}
+    />
+  );
+
   const actionButtons = (
     <View style={isDesktop ? desktopStyles.actionContainer : styles.actionContainer}>
       {canCancel && bookingStatus === 'waitlisted' && (
@@ -521,6 +554,7 @@ export default function ClassDetailsScreen() {
             <View style={desktopStyles.rightCard}>
               <ResultsSection result={ownResult} isLoading={isLoadingResult} />
             </View>
+            <View style={desktopStyles.rosterRow}>{rosterPanel}</View>
           </View>
         </ScrollView>
       </View>
@@ -575,6 +609,11 @@ export default function ClassDetailsScreen() {
 
         {/* Results */}
         <ResultsSection result={ownResult} isLoading={isLoadingResult} />
+
+        <Divider />
+
+        {/* Who is booked and waitlisted */}
+        {rosterPanel}
 
         {/* Mutation error inline */}
         {mutationError !== null && (

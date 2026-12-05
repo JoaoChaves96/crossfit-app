@@ -32,7 +32,8 @@
 import { type Page } from '@playwright/test';
 import { expect, newActorPage, test } from '../fixtures';
 import { loginAs, fillStable } from '../helpers/auth';
-import { bookableDay } from '../helpers/dates';
+import { bookableDay, type CalendarDay } from '../helpers/dates';
+import { showWeekContaining } from '../helpers/actions';
 import { seedBooking, seedClass, seedGym } from '../helpers/seed';
 
 const FIRST_WOD = [
@@ -49,8 +50,9 @@ const SECOND_WOD = [
 ].join('\n');
 
 /** Opens the athlete's view of the class from the schedule they browse. */
-async function openClassAsAthlete(athlete: Page, classId: string): Promise<void> {
+async function openClassAsAthlete(athlete: Page, classId: string, day: CalendarDay): Promise<void> {
   await athlete.goto('/schedule');
+  await showWeekContaining(athlete, day);
   const card = athlete.getByTestId(`athlete-class-card-${classId}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.click();
@@ -89,7 +91,7 @@ test('the WOD a coach saves is the WOD the booked athlete reads', async ({ page,
 
     // ── Nothing posted yet, said in the app's own words ─────────────────────
     await loginAs(a, athlete);
-    await openClassAsAthlete(a, cls.id);
+    await openClassAsAthlete(a, cls.id, day);
     await expect(a.getByText(/No programming has been posted for this class yet/)).toBeVisible({
       timeout: 15_000,
     });

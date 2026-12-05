@@ -46,9 +46,10 @@ jest.mock('@/utils/alert', () => ({
 
 // expo-router global mock (jest-setup.ts) omits useFocusEffect which is
 // imported by schedule.tsx. Override here to include it.
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(() => ({
-    push: jest.fn(),
+    push: mockPush,
     replace: jest.fn(),
     back: jest.fn(),
     navigate: jest.fn(),
@@ -150,11 +151,11 @@ const GYM_CONTEXT = {
   switchGym: jest.fn(),
 };
 
-function renderScreen(mockApi = createMockApiClient()) {
+function renderScreen(mockApi = createMockApiClient(), role: 'athlete' | 'coach' | 'owner' = 'athlete') {
   (createApiClient as jest.Mock).mockReturnValue(mockApi);
 
   return render(
-    <AuthContext.Provider value={AUTH_CONTEXT}>
+    <AuthContext.Provider value={{ ...AUTH_CONTEXT, user: { ...AUTH_CONTEXT.user!, role } }}>
       <GymContext.Provider value={GYM_CONTEXT}>
         <ScheduleScreen />
       </GymContext.Provider>
@@ -919,5 +920,84 @@ describe('ScheduleScreen — refused schedule', () => {
     expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
     expect(screen.getByLabelText('Gym menu')).toBeTruthy();
     expect(screen.queryByText('My Gym')).toBeNull();
+  });
+});
+
+describe('ScheduleScreen — staff', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  function staffApi() {
+    const mockApi = createMockApiClient();
+    mockApi.get.mockImplementation((url: string) => {
+      if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([buildGymClass()]));
+      if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([]));
+      return Promise.reject(new Error(`Unexpected GET: ${url}`));
+    });
+    return mockApi;
+  }
+
+  it.each(['owner', 'coach'] as const)('%s tapping a card opens class management', async (role) => {
+    // Arrange
+    renderScreen(staffApi(), role);
+    const card = await screen.findByTestId('athlete-class-card-class-1');
+
+    // Act
+    fireEvent.press(card);
+
+    // Assert
+    expect(mockPush).toHaveBeenCalledWith('/class-management?classId=class-1');
+  });
+
+  it.each(['owner', 'coach'] as const)('%s pressing Book Class opens class details, not management', async (role) => {
+    // Arrange
+    renderScreen(staffApi(), role);
+    await screen.findByTestId('athlete-class-card-class-1');
+
+    // Act
+    fireEvent.press(screen.getByText('Book Class'), { stopPropagation: jest.fn() });
+
+    // Assert
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/class-details',
+      params: { gymId: 'gym-1', classId: 'class-1' },
+    });
+    expect(mockPush).not.toHaveBeenCalledWith('/class-management?classId=class-1');
+  });
+
+  it('an athlete tapping a card still opens class details', async () => {
+    // Arrange
+    renderScreen(staffApi());
+    const card = await screen.findByTestId('athlete-class-card-class-1');
+
+    // Act
+    fireEvent.press(card);
+
+    // Assert
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/class-details',
+      params: { gymId: 'gym-1', classId: 'class-1' },
+    });
+  });
+
+  it('the owner gets a create-class button that opens /create-class', async () => {
+    // Arrange
+    renderScreen(staffApi(), 'owner');
+
+    // Act
+    fireEvent.press(await screen.findByTestId('create-class-btn'));
+
+    // Assert
+    expect(mockPush).toHaveBeenCalledWith('/create-class');
+  });
+
+  it.each(['coach', 'athlete'] as const)('%s has no create-class button', async (role) => {
+    // Arrange / Act
+    renderScreen(staffApi(), role);
+    await screen.findByTestId('athlete-class-card-class-1');
+
+    // Assert
+    expect(screen.queryByTestId('create-class-btn')).toBeNull();
   });
 });

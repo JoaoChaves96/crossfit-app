@@ -8,6 +8,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Ground.base,
   },
+  rootMobile: {
+    flexDirection: 'column',
+  },
   main: {
     flex: 1,
     backgroundColor: Ground.base,
@@ -17,13 +20,6 @@ export const styles = StyleSheet.create({
   },
 
   // Mobile drawer / hamburger
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Space.sm,
-  },
 
   // Page header
   pageHeader: {

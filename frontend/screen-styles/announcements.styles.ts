@@ -6,13 +6,13 @@ import { styles as shell } from '@/screen-styles/invites.styles';
 // are owner screens with the same chrome.
 export const styles = StyleSheet.create({
   root: shell.root,
+  rootMobile: shell.rootMobile,
   main: shell.main,
   mainMobile: shell.mainMobile,
   pageHeader: shell.pageHeader,
   pageHeaderLeft: shell.pageHeaderLeft,
   headerActions: shell.headerActions,
   headerDivider: shell.headerDivider,
-  hamburgerBtn: shell.hamburgerBtn,
   centeredState: shell.centeredState,
   errorText: shell.errorText,
 

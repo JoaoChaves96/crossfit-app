@@ -3,8 +3,7 @@ import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { renderWithLocale } from '@/test-utils/renderWithLocale';
 import { setActiveLocale } from '@/i18n';
 import ProfileScreen from '@/app/(tabs)/profile';
-import { OwnerSidebar } from '@/components/OwnerSidebar';
-import { CoachSidebar } from '@/components/CoachSidebar';
+import { AppSidebar } from '@/components/AppSidebar';
 import { GymSuspendedBanner } from '@/components/GymSuspendedBanner';
 import { AuthContext, AuthContextType } from '@/context/AuthContext';
 import { createMockApiClient } from '@/test-utils/mock-api-client';
@@ -57,13 +56,13 @@ it('renders the profile screen in pt-PT, interpolating the member-since date and
 });
 
 it('renders owner navigation in pt-PT', () => {
-  renderWithLocale(<AuthContext.Provider value={AUTH}><OwnerSidebar activeItem="schedule" /></AuthContext.Provider>, 'pt-PT');
+  renderWithLocale(<AuthContext.Provider value={AUTH}><AppSidebar role="owner" activeItem="schedule" /></AuthContext.Provider>, 'pt-PT');
   expect(screen.getByText('Treinadores')).toBeTruthy();
   expect(screen.getByText('Terminar sessão')).toBeTruthy();
 });
 
 it('renders coach navigation in pt-PT', () => {
-  renderWithLocale(<CoachSidebar activeItem="classes" />, 'pt-PT');
+  renderWithLocale(<AuthContext.Provider value={AUTH}><AppSidebar role="coach" activeItem="schedule" /></AuthContext.Provider>, 'pt-PT');
   expect(screen.getByText('As minhas aulas')).toBeTruthy();
 });
 

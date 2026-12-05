@@ -48,7 +48,7 @@ test('owner creates a class, athlete books it, and the owner sees the count rise
 
   // ── The owner creates a class for a specific day ──────────────────────────
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   await createClassViaForm(page, {
     date: day,

@@ -8,6 +8,10 @@ export const styles = StyleSheet.create({
     backgroundColor: Ground.base,
   },
 
+  rootMobile: {
+    flexDirection: 'column',
+  },
+
   // Sidebar
   sidebar: {
     width: 220,
@@ -47,7 +51,6 @@ export const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
   backBtn: {
     width: 44,
@@ -55,12 +58,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -10,
-  },
-  hamburgerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 
   // Main content
@@ -304,7 +301,9 @@ export const styles = StyleSheet.create({
   // rather than growing to divide the leftover space.
   sectionStackedMobile: {
     width: '100%',
-    flex: 0,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   listHeader: {
     flexDirection: 'row',

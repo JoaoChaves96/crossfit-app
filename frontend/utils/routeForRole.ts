@@ -10,7 +10,7 @@ export function routeForRole(
   role: string | null,
 ): void {
   if (role === 'owner') {
-    router.replace('/schedule-dashboard' as never);
+    router.replace('/(tabs)/schedule' as never);
   } else if (role === 'coach') {
     router.replace('/coach-classes' as never);
   } else if (role === 'athlete') {

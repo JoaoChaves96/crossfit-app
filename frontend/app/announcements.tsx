@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
@@ -9,11 +8,11 @@ import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
 import { components } from '@/types/api.gen';
 import { Ink, Space, Status } from '@/constants/design';
-import { Text, Icon, Button } from '@/components/cleanink';
+import { Text, Button } from '@/components/cleanink';
 import { SafeScreen } from '@/components/SafeScreen';
-import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { NotificationBell } from '@/components/NotificationBell';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { styles } from '@/screen-styles/announcements.styles';
 
 type PostAnnouncementRequest = components['schemas']['PostAnnouncementRequestDto'];
@@ -22,7 +21,6 @@ type PostAnnouncementResponse = components['schemas']['PostAnnouncementResponseD
 const MAX_LENGTH = 1000;
 
 export default function AnnouncementsScreen() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { token, user } = useAuth();
   const { currentGymId } = useGym();
@@ -31,13 +29,6 @@ export default function AnnouncementsScreen() {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sentCount, setSentCount] = useState<number | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const handleSidebarNav = (key: string) => {
-    setDrawerOpen(false);
-    const target = OWNER_NAV_ITEMS.find((item) => item.key === key);
-    if (target?.route) router.push(target.route as never);
-  };
 
   async function send() {
     const body: PostAnnouncementRequest = { message: message.trim() };
@@ -71,8 +62,9 @@ export default function AnnouncementsScreen() {
 
   if (!user || user.role !== 'owner') {
     return (
-      <View style={styles.root}>
-        {!isMobile && <OwnerSidebar activeItem="announcements" onNavigate={handleSidebarNav} />}
+      <View style={[styles.root, isMobile && styles.rootMobile]}>
+        {!isMobile && <DesktopNav activeItem="announcements" />}
+        {isMobile && <MobileHeader activeItem="announcements" />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -80,33 +72,20 @@ export default function AnnouncementsScreen() {
             </Text>
           </View>
         </View>
+        {isMobile && <MobileTabBar />}
       </View>
     );
   }
 
   return (
-    <View style={styles.root}>
-      {!isMobile && <OwnerSidebar activeItem="announcements" onNavigate={handleSidebarNav} />}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <OwnerSidebar activeItem="announcements" onNavigate={handleSidebarNav} />
-        </OwnerNavDrawer>
-      )}
-
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="announcements" />}
+      {isMobile && <MobileHeader activeItem="announcements" />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
-        <SafeScreen style={styles.pageHeader} applyTopInset={isMobile} extraTopPadding={Space.base}>
+        <SafeScreen style={styles.pageHeader} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
           <View style={styles.pageHeaderLeft}>
-            {isMobile && (
-              <TouchableOpacity
-                testID="hamburger-btn"
-                style={styles.hamburgerBtn}
-                onPress={() => setDrawerOpen(true)}>
-                <Icon name="menu" size={24} tone="strong" />
-              </TouchableOpacity>
-            )}
             <Text size="screen" weight="bold">{t('nav.announcements')}</Text>
           </View>
-          <View style={styles.headerActions}>{isMobile && <NotificationBell />}</View>
         </SafeScreen>
         <View style={styles.headerDivider} />
 
@@ -148,6 +127,7 @@ export default function AnnouncementsScreen() {
           )}
         </ScrollView>
       </View>
+      {isMobile && <MobileTabBar />}
     </View>
   );
 }

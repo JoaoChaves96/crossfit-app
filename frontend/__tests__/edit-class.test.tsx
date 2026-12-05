@@ -17,7 +17,7 @@ jest.mock('@/utils/api-client', () => ({
 import { createApiClient } from '@/utils/api-client';
 // jsdom's window is 750px — under the 768px breakpoint — so an unpinned suite
 // only ever renders the mobile register. The desktop register adds the
-// OwnerSidebar and rearranges the footer, so pin it and let the desktop block
+// AppSidebar and rearranges the footer, so pin it and let the desktop block
 // opt in.
 let mockIsMobile = true;
 jest.mock('@/hooks/useResponsiveLayout', () => ({

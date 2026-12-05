@@ -19,9 +19,9 @@ import { Text, Icon, StatusChip, Avatar } from '@/components/cleanink';
 import { Accent, Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { OwnerSidebar, OWNER_NAV_ITEMS } from '@/components/OwnerSidebar';
-import { OwnerNavDrawer } from '@/components/OwnerNavDrawer';
-import { NotificationBell } from '@/components/NotificationBell';
+import { DesktopNav } from '@/components/AppSidebar';
+import { MobileHeader } from '@/components/MobileHeader';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { MemberDetailsPanel } from '@/components/MemberDetailsPanel';
 import { membershipChipProps } from '@/utils/membership-chip';
 
@@ -205,7 +205,6 @@ export default function MembersScreen() {
   const { token } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [members, setMembers] = useState<GymMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -237,12 +236,6 @@ export default function MembersScreen() {
     fetchMembers();
   }, [fetchMembers]);
 
-  function handleNavigate(key: string) {
-    setDrawerOpen(false);
-    const target = OWNER_NAV_ITEMS.find((item) => item.key === key);
-    if (target?.route) router.push(target.route as never);
-  }
-
   const query = search.trim().toLowerCase();
   const visibleMembers = query
     ? members.filter(
@@ -253,119 +246,122 @@ export default function MembersScreen() {
     : members;
   const selectedMember = visibleMembers.find((m) => m.id === selectedId) ?? null;
 
+  const inviteBtn = (
+    <TouchableOpacity
+      testID="members-invite-btn"
+      accessibilityLabel={t('owner.members.invite')}
+      style={styles.inviteBtnMobile}
+      onPress={() => router.push('/invites?new=1')}
+      activeOpacity={0.7}>
+      <Icon name="add" size={18} tone={Accent.on} />
+    </TouchableOpacity>
+  );
+
   return (
-    <View style={styles.root}>
-      {!isMobile && <OwnerSidebar activeItem="members" onNavigate={handleNavigate} />}
-
-      {/* Mobile drawer */}
-      {isMobile && (
-        <OwnerNavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)}>
-          <OwnerSidebar activeItem="members" onNavigate={handleNavigate} />
-        </OwnerNavDrawer>
-      )}
-
-      <SafeScreen style={styles.contentRow} applyTopInset={isMobile} extraTopPadding={Space.base}>
-        <View style={[styles.main, isMobile && styles.mainMobile]}>
-          {/* Page Header */}
-          <View style={styles.pageHeader}>
-            {isMobile && (
-              <TouchableOpacity
-                testID="hamburger-btn"
-                style={styles.hamburgerBtn}
-                onPress={() => setDrawerOpen(true)}>
-                <Icon name="menu" size={24} tone="strong" />
-              </TouchableOpacity>
+    <View style={[styles.root, isMobile && styles.rootMobile]}>
+      {!isMobile && <DesktopNav activeItem="members" />}
+      {isMobile && <MobileHeader activeItem="members" right={inviteBtn} />}
+      <SafeScreen style={[styles.contentRow, isMobile && styles.contentRowMobile]} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
+          <View style={[styles.main, isMobile && styles.mainMobile]}>
+            {/* Page Header */}
+            {!isMobile && (
+              <View style={styles.pageHeader}>
+                <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
+                <View style={styles.countBadge}>
+                  <Text size="meta" weight="medium" tone="muted">
+                    {isLoading
+                      ? '…'
+                      : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
+                          n: visibleMembers.length,
+                        })}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  testID="members-invite-btn"
+                  accessibilityLabel={t('owner.members.invite')}
+                  style={styles.inviteBtn}
+                  onPress={() => router.push('/invites?new=1')}
+                  activeOpacity={0.7}>
+                  <Icon name="add" size={18} tone={Accent.on} />
+                  <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.members.invite')}</Text>
+                </TouchableOpacity>
+              </View>
             )}
-            <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
-            <View style={styles.countBadge}>
-              <Text size="meta" weight="medium" tone="muted">
-                {isLoading
-                  ? '…'
-                  : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
-                      n: visibleMembers.length,
-                    })}
-              </Text>
+
+            {isMobile && (
+              <View style={styles.pageHeaderMobile}>
+                <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
+                <View style={styles.countBadge}>
+                  <Text size="meta" weight="medium" tone="muted">
+                    {isLoading
+                      ? '…'
+                      : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
+                          n: visibleMembers.length,
+                        })}
+                  </Text>
+                </View>
+              </View>
+            )}
+  
+            <View style={styles.searchRow}>
+              <TextInput
+                testID="members-search-input"
+                style={styles.searchInput}
+                placeholder={t('owner.members.searchPlaceholder')}
+                placeholderTextColor={Ink.faint}
+                value={search}
+                onChangeText={setSearch}
+                autoCorrect={false}
+              />
             </View>
-            {/*
-              "Invite", not "Add": there is no one-click enrolment. POST /members
-              needs an athleteUserId, resolving one from an email would be a
-              cross-tenant read, and the invite flow is the tenant-safe path.
-              This is navigation only — it opens the existing invite modal on
-              /invites, closing the gap where an owner on this screen had no
-              route to adding someone.
-            */}
-            {isMobile && <NotificationBell />}
-            <TouchableOpacity
-              testID="members-invite-btn"
-              accessibilityLabel={t('owner.members.invite')}
-              style={[styles.inviteBtn, isMobile && styles.inviteBtnMobile]}
-              onPress={() => router.push('/invites?new=1')}
-              activeOpacity={0.7}>
-              <Icon name="add" size={18} tone={Accent.on} />
-              {!isMobile && (
-                <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.members.invite')}</Text>
+  
+            {/* Content */}
+            {isLoading ? (
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={Ink.strong} />
+                </View>
+              ) : error ? (
+                <View style={styles.errorContainer}>
+                  <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
+                  <TouchableOpacity style={styles.retryBtn} onPress={fetchMembers}>
+                    <Text size="body" tone="strong">{t('common.retry')}</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : visibleMembers.length === 0 ? (
+                <EmptyState />
+              ) : isMobile ? (
+                /* Mobile: card-based list */
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.memberCardList}>
+                  {visibleMembers.map((member) => (
+                    <MemberCard key={member.id} member={member} onPress={() => setSelectedId(member.id)} />
+                  ))}
+                </ScrollView>
+              ) : (
+                <View style={styles.tableCard}>
+                  <TableHeaderRow />
+                  <ScrollView showsVerticalScrollIndicator={false}>
+                    {visibleMembers.map((member, idx) => (
+                      <MemberRow
+                        key={member.id}
+                        member={member}
+                        isAlternate={idx === 0}
+                        onPress={() => setSelectedId(member.id)}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
               )}
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.searchRow}>
-            <TextInput
-              testID="members-search-input"
-              style={styles.searchInput}
-              placeholder={t('owner.members.searchPlaceholder')}
-              placeholderTextColor={Ink.faint}
-              value={search}
-              onChangeText={setSearch}
-              autoCorrect={false}
+            </View>
+  
+          {selectedMember && (
+            <MemberDetailsPanel
+              member={selectedMember}
+              onClose={() => setSelectedId(null)}
+              onChanged={fetchMembers}
             />
-          </View>
-
-          {/* Content */}
-          {isLoading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={Ink.strong} />
-            </View>
-          ) : error ? (
-            <View style={styles.errorContainer}>
-              <Text size="body" tone={Status.danger} style={styles.errorText}>{error}</Text>
-              <TouchableOpacity style={styles.retryBtn} onPress={fetchMembers}>
-                <Text size="body" tone="strong">{t('common.retry')}</Text>
-              </TouchableOpacity>
-            </View>
-          ) : visibleMembers.length === 0 ? (
-            <EmptyState />
-          ) : isMobile ? (
-            /* Mobile: card-based list */
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.memberCardList}>
-              {visibleMembers.map((member) => (
-                <MemberCard key={member.id} member={member} onPress={() => setSelectedId(member.id)} />
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={styles.tableCard}>
-              <TableHeaderRow />
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {visibleMembers.map((member, idx) => (
-                  <MemberRow
-                    key={member.id}
-                    member={member}
-                    isAlternate={idx === 0}
-                    onPress={() => setSelectedId(member.id)}
-                  />
-                ))}
-              </ScrollView>
-            </View>
           )}
-        </View>
-
-        {selectedMember && (
-          <MemberDetailsPanel
-            member={selectedMember}
-            onClose={() => setSelectedId(null)}
-            onChanged={fetchMembers}
-          />
-        )}
-      </SafeScreen>
+        </SafeScreen>
+        {isMobile && <MobileTabBar />}
     </View>
   );
 }

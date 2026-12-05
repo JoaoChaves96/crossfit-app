@@ -15,6 +15,8 @@ interface ScreenShellProps {
   backLabel?: string;
   /** The screen's one primary action: beside the title on desktop, first in the content on mobile. */
   action?: React.ReactNode;
+  /** Mobile header, left slot (the nav button on the Records tab). */
+  headerLeft?: React.ReactNode;
   /** Mobile header, right slot. */
   headerRight?: React.ReactNode;
   /** Desktop content width. */
@@ -23,7 +25,7 @@ interface ScreenShellProps {
 }
 
 /** Desktop top nav + centred column, or mobile header + scrolling content, shared by the records screens. */
-export function ScreenShell({ title, onBack, backLabel, action, headerRight, maxWidth = 720, children }: ScreenShellProps) {
+export function ScreenShell({ title, onBack, backLabel, action, headerLeft, headerRight, maxWidth = 720, children }: ScreenShellProps) {
   const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
   const safeTop = useSafeAreaTop();
@@ -54,6 +56,7 @@ export function ScreenShell({ title, onBack, backLabel, action, headerRight, max
   return (
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: safeTop + Space.md }]}>
+        {headerLeft}
         {onBack && (
           <Pressable testID="records-back" accessibilityLabel={t('common.back')} onPress={onBack} style={styles.backBtn}>
             <Icon name="back" size={22} tone={Ink.strong} />

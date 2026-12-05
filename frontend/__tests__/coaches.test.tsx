@@ -21,6 +21,27 @@ jest.mock('@/utils/api-client', () => ({
 }));
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ token: 'test-token' }) }));
 jest.mock('@/hooks/useGym', () => ({ useGym: () => ({ currentGymId: 'gym-1' }) }));
+
+jest.mock('@/hooks/useUserGyms', () => ({
+  useUserGyms: () => ({
+    gyms: [{ gymId: 'gym-1', gymName: 'The Box', role: 'owner' }],
+    currentGymId: 'gym-1',
+    currentGymName: 'The Box',
+    canSwitch: false,
+    error: null,
+    select: jest.fn(),
+  }),
+}));
+
+jest.mock('@/hooks/useNotifications', () => ({
+  useNotifications: () => ({
+    notifications: [],
+    unreadCount: 0,
+    loading: false,
+    refresh: jest.fn(),
+  }),
+}));
+
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
 const mockSetString = jest.fn();

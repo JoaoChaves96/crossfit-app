@@ -29,10 +29,6 @@ export const styles = StyleSheet.create({
   navItemActive: {
     backgroundColor: Ground.sunken,
   },
-  navItemDisabled: {
-    opacity: 0.4,
-  },
-  // Log Out pinned to the foot of the nav shell.
   footer: {
     marginTop: 'auto',
     paddingTop: Space.md,

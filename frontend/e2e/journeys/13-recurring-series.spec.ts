@@ -93,7 +93,7 @@ test('owner creates a weekly series and every occurrence lands on the right day'
   const time = '09:00';
 
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   await submitSeries(page, gym, { startDate, endDate, weekdays, time });
 

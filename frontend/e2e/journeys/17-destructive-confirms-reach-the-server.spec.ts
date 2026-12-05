@@ -116,7 +116,7 @@ test('a destructive confirm is raised, and dismissing or accepting it decides th
   const gym = await seedGym('j17-destructive-confirms');
 
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
 
   await openOwnerSection(page, 'settings');
   await visibleTestId(page, 'settings-tab-spaces').click();

@@ -27,6 +27,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { loginAs, tab, visibleTestId } from '../helpers/auth';
 import { seedClass, seedGym } from '../helpers/seed';
+import { showWeekContaining } from '../helpers/actions';
 
 /**
  * The session is gone, not merely navigated away from.
@@ -91,10 +92,10 @@ test('each role lands on its own home, survives a reload, and logout clears the 
 
   // ── The owner ─────────────────────────────────────────────────────────────
   await loginAs(page, gym.owner);
-  await expect(page).toHaveURL(/schedule-dashboard/);
+  await expect(page).toHaveURL(/schedule/);
   await expect(visibleTestId(page, 'create-class-btn')).toBeVisible();
 
-  await expectReloadKeepsSession(page, /schedule-dashboard/);
+  await expectReloadKeepsSession(page, /schedule/);
   await expect(visibleTestId(page, 'create-class-btn')).toBeVisible({ timeout: 20_000 });
 
   await visibleTestId(page, 'nav-logout').click();
@@ -118,9 +119,11 @@ test('each role lands on its own home, survives a reload, and logout clears the 
   // ── The athlete ───────────────────────────────────────────────────────────
   await loginAs(page, gym.athletes[0]);
   await expect(page).toHaveURL(/schedule/);
+  await showWeekContaining(page, cls.date);
   await expect(page.getByTestId(`athlete-class-card-${cls.id}`)).toBeVisible({ timeout: 20_000 });
 
   await expectReloadKeepsSession(page, /schedule/);
+  await showWeekContaining(page, cls.date);
   await expect(page.getByTestId(`athlete-class-card-${cls.id}`)).toBeVisible({ timeout: 20_000 });
 
   // The athlete signs out from their profile rather than a sidebar — the only

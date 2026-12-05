@@ -52,6 +52,11 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Line.hairline,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+  },
   // Body below the header
   body: {
     flex: 1,
