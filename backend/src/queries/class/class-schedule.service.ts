@@ -50,66 +50,23 @@ export class ClassScheduleService {
    * @param gymId - The gym to fetch classes from
    * @param athleteUserId - The athlete requesting the schedule
    * @returns Classes visible and bookable by the athlete
-   * @throws ForbiddenException if athlete doesn't have active gym membership
+   * @throws ForbiddenException if athlete doesn't have active gym membership or staff status
    */
   async getClassScheduleForAthlete(
     gymId: string,
     athleteUserId: string,
   ): Promise<GetClassScheduleResponseDto> {
-    // Step 1: Verify athlete has active gym membership in this gym
-    const gymMembership =
-      await this.gymMembershipRepository.getActiveGymMembershipByUserAndGym(
-        athleteUserId,
-        gymId,
-      );
+    // Step 0: Check if user is an active owner or coach of this gym.
+    // Active staff are implicit athletes and get the unfiltered schedule (like the owner view).
+    const isOwner = await this.gymStaffService.isGymOwner(athleteUserId, gymId);
+    const isCoach = await this.gymStaffService.isCoach(athleteUserId, gymId);
 
-    if (!gymMembership) {
-      throw new ForbiddenException(
-        'Athlete does not have an active membership in this gym',
-      );
+    if (isOwner || isCoach) {
+      return this.getClassScheduleForOwner(gymId);
     }
 
-    // Step 2: Get athlete's active membership plan for this gym
-    const activePlan =
-      await this.athleteMembershipPlanRepository.getActivePlanByGymMembership(
-        gymMembership.id,
-      );
-
-    if (!activePlan || !activePlan.membershipPlan) {
-      throw new ForbiddenException(
-        'Athlete does not have an active membership plan in this gym',
-      );
-    }
-
-    // Step 2b: Refuse the schedule outright once the plan has lapsed.
-    // The row can still read 'active' between MembershipRenewalScheduler ticks,
-    // so compare expiresAt to now rather than trusting status.
-    // A null expiresAt means unlimited: never expired, never a cutoff.
-    //
-    // The staleness cuts both ways, so the expiry is DERIVED rather than read:
-    // an auto-roll plan whose stored expiry has passed but which the hourly
-    // scheduler has not reached yet is still covered through its next cycle.
-    // Without this, a fully-paid auto-renewing member is 403'd off the entire
-    // schedule for up to an hour once per billing cycle. Derivation only —
-    // this read path never writes the rolled date back.
-    const now = new Date();
-    const planExpiresAt = effectiveExpiresAt(
-      {
-        expiresAt:
-          activePlan.expiresAt != null ? new Date(activePlan.expiresAt) : null,
-        autoRoll: activePlan.autoRoll,
-        billingCycle: activePlan.membershipPlan.billingCycle,
-      },
-      now,
-    );
-
-    if (planExpiresAt && planExpiresAt.getTime() <= now.getTime()) {
-      throw new ForbiddenException('Athlete membership plan has expired');
-    }
-
-    // Step 3: Extract the list of class type IDs the athlete can access
-    // MembershipPlan.classTypes is a simple-array column: string[]
-    const allowedClassTypeIds = activePlan.membershipPlan.classTypes || [];
+    const { allowedClassTypeIds, planExpiresAt } =
+      await this.getAthleteCoverage(gymId, athleteUserId);
 
     // Step 4: Fetch all non-archived classes in the gym
     const allClasses = await this.classRepository.getClassesByGym(gymId);
@@ -166,6 +123,97 @@ export class ClassScheduleService {
       planExpiresAt: planExpiresAt ? this.formatDate(planExpiresAt) : null,
       classes: classItems,
     };
+  }
+
+  /**
+   * Visibility Rule for a plain athlete: active membership in THIS gym with an
+   * active, non-lapsed plan. Returns the class types and the cutoff the plan covers.
+   *
+   * @throws ForbiddenException if there is no membership, no active plan, or the plan lapsed
+   */
+  private async getAthleteCoverage(
+    gymId: string,
+    athleteUserId: string,
+  ): Promise<{ allowedClassTypeIds: string[]; planExpiresAt: Date | null }> {
+    // Step 1: Verify athlete has active gym membership in this gym
+    const gymMembership =
+      await this.gymMembershipRepository.getActiveGymMembershipByUserAndGym(
+        athleteUserId,
+        gymId,
+      );
+
+    if (!gymMembership) {
+      throw new ForbiddenException(
+        'Athlete does not have an active membership in this gym',
+      );
+    }
+
+    // Step 2: Get athlete's active membership plan for this gym
+    const activePlan =
+      await this.athleteMembershipPlanRepository.getActivePlanByGymMembership(
+        gymMembership.id,
+      );
+
+    if (!activePlan || !activePlan.membershipPlan) {
+      throw new ForbiddenException(
+        'Athlete does not have an active membership plan in this gym',
+      );
+    }
+
+    // Step 2b: Refuse the schedule outright once the plan has lapsed.
+    // The row can still read 'active' between MembershipRenewalScheduler ticks,
+    // so compare expiresAt to now rather than trusting status.
+    // A null expiresAt means unlimited: never expired, never a cutoff.
+    //
+    // The staleness cuts both ways, so the expiry is DERIVED rather than read:
+    // an auto-roll plan whose stored expiry has passed but which the hourly
+    // scheduler has not reached yet is still covered through its next cycle.
+    // Without this, a fully-paid auto-renewing member is 403'd off the entire
+    // schedule for up to an hour once per billing cycle. Derivation only —
+    // this read path never writes the rolled date back.
+    const now = new Date();
+    const planExpiresAt = effectiveExpiresAt(
+      {
+        expiresAt:
+          activePlan.expiresAt != null ? new Date(activePlan.expiresAt) : null,
+        autoRoll: activePlan.autoRoll,
+        billingCycle: activePlan.membershipPlan.billingCycle,
+      },
+      now,
+    );
+
+    if (planExpiresAt && planExpiresAt.getTime() <= now.getTime()) {
+      throw new ForbiddenException('Athlete membership plan has expired');
+    }
+
+    // Extract the list of class type IDs the athlete can access
+    // MembershipPlan.classTypes is a simple-array column: string[]
+    const allowedClassTypeIds = activePlan.membershipPlan.classTypes || [];
+
+    return { allowedClassTypeIds, planExpiresAt };
+  }
+
+  /**
+   * Whether a plain athlete may see a class (Visibility Rule: membership + plan
+   * covers the class type and date; archived classes are never visible).
+   *
+   * @throws ForbiddenException if the athlete may not see the class
+   */
+  async assertAthleteCanSeeClass(
+    gymId: string,
+    athleteUserId: string,
+    cls: { classTypeId: string; state: string; scheduledDate: Date | string },
+  ): Promise<void> {
+    const { allowedClassTypeIds, planExpiresAt } =
+      await this.getAthleteCoverage(gymId, athleteUserId);
+
+    if (
+      cls.state === 'archived' ||
+      !allowedClassTypeIds.includes(cls.classTypeId) ||
+      !this.isWithinPlanCoverage(cls.scheduledDate, planExpiresAt)
+    ) {
+      throw new ForbiddenException('Class is not visible to this athlete');
+    }
   }
 
   /**

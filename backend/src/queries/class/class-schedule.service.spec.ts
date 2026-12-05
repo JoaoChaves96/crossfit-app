@@ -107,7 +107,13 @@ describe('ClassScheduleService — plan expiry', () => {
           provide: AthleteMembershipPlanRepository,
           useValue: { getActivePlanByGymMembership },
         },
-        { provide: GymStaffService, useValue: { isCoach: jest.fn() } },
+        {
+          provide: GymStaffService,
+          useValue: {
+            isCoach: jest.fn().mockResolvedValue(false),
+            isGymOwner: jest.fn().mockResolvedValue(false),
+          },
+        },
         { provide: GymService, useValue: { getGymById } },
       ],
     }).compile();
@@ -456,6 +462,93 @@ describe('ClassScheduleService — plan expiry', () => {
    * filtering in memory, and that a window which cannot match anything is
    * refused instead of quietly returning [].
    */
+  describe('assertAthleteCanSeeClass (Visibility Rule for a single class)', () => {
+    const cls = {
+      classTypeId: 'ct-1',
+      state: 'published',
+      scheduledDate: nyDate(2026, 8, 12),
+    };
+
+    it('passes when the plan covers the class type', async () => {
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', cls),
+      ).resolves.toBeUndefined();
+    });
+
+    it('binds the membership lookup to the given gym and user', async () => {
+      await service.assertAthleteCanSeeClass('gym-9', 'athlete-1', cls);
+      expect(getActiveGymMembershipByUserAndGym).toHaveBeenCalledWith(
+        'athlete-1',
+        'gym-9',
+      );
+    });
+
+    it('rejects an athlete with no membership in the gym', async () => {
+      getActiveGymMembershipByUserAndGym.mockResolvedValue(null);
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', cls),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects an athlete with no active plan', async () => {
+      getActivePlanByGymMembership.mockResolvedValue(null);
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', cls),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects a plan that excludes the class type', async () => {
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', {
+          ...cls,
+          classTypeId: 'ct-other',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects a lapsed plan', async () => {
+      getActivePlanByGymMembership.mockResolvedValue({
+        status: 'active',
+        expiresAt: nyDate(2026, 8, 1),
+        autoRoll: false,
+        membershipPlan: {
+          classTypes: ['ct-1'],
+          billingCycle: 'monthly',
+        },
+      });
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', cls),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects a class after the plan cutoff', async () => {
+      getActivePlanByGymMembership.mockResolvedValue({
+        status: 'active',
+        expiresAt: nyDate(2026, 8, 20, 9),
+        autoRoll: false,
+        membershipPlan: {
+          classTypes: ['ct-1'],
+          billingCycle: 'monthly',
+        },
+      });
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', {
+          ...cls,
+          scheduledDate: nyDate(2026, 8, 25),
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects an archived class', async () => {
+      await expect(
+        service.assertAthleteCanSeeClass('gym-1', 'athlete-1', {
+          ...cls,
+          state: 'archived',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
+
   describe('owner schedule date range', () => {
     it('passes the range straight through to the repository', async () => {
       getClassesByGym.mockResolvedValue([buildClass()]);
@@ -563,6 +656,173 @@ describe('ClassScheduleService — plan expiry', () => {
  * count landing on the wrong row, arriving as a string, or quietly becoming
  * `undefined` for an unbooked class is worse than the N+1 ever was.
  */
+describe('ClassScheduleService — staff see the athlete schedule', () => {
+  let service: ClassScheduleService;
+  const getClassesByGym = jest.fn();
+  const getClassesByGymAndCoach = jest.fn();
+  const getClassById = jest.fn();
+  const countBookedBookings = jest.fn();
+  const countBookedBookingsByClasses = jest.fn();
+  const getActiveGymMembershipByUserAndGym = jest.fn();
+  const getActivePlanByGymMembership = jest.fn();
+  const getGymById = jest.fn();
+  const isCoach = jest.fn();
+  const isGymOwner = jest.fn();
+
+  beforeEach(async () => {
+    [
+      getClassesByGym,
+      getClassesByGymAndCoach,
+      getClassById,
+      countBookedBookings,
+      countBookedBookingsByClasses,
+      getActiveGymMembershipByUserAndGym,
+      getActivePlanByGymMembership,
+      getGymById,
+      isCoach,
+      isGymOwner,
+    ].forEach((m) => m.mockReset());
+
+    countBookedBookings.mockResolvedValue(0);
+    countBookedBookingsByClasses.mockResolvedValue(new Map());
+    getClassesByGym.mockResolvedValue([]);
+    getClassesByGymAndCoach.mockResolvedValue([]);
+    getGymById.mockResolvedValue({ id: 'gym-1', name: 'CrossFit Downtown' });
+    getActiveGymMembershipByUserAndGym.mockResolvedValue(null);
+    getActivePlanByGymMembership.mockResolvedValue(null);
+    isCoach.mockResolvedValue(false);
+    isGymOwner.mockResolvedValue(false);
+
+    jest.useFakeTimers();
+    jest.setSystemTime(NOW);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ClassScheduleService,
+        {
+          provide: ClassRepository,
+          useValue: {
+            getClassesByGym,
+            getClassesByGymAndCoach,
+            getClassById,
+          },
+        },
+        {
+          provide: BookingRepository,
+          useValue: { countBookedBookings, countBookedBookingsByClasses },
+        },
+        {
+          provide: GymMembershipRepository,
+          useValue: { getActiveGymMembershipByUserAndGym },
+        },
+        {
+          provide: AthleteMembershipPlanRepository,
+          useValue: { getActivePlanByGymMembership },
+        },
+        {
+          provide: GymStaffService,
+          useValue: { isCoach, isGymOwner },
+        },
+        { provide: GymService, useValue: { getGymById } },
+      ],
+    }).compile();
+
+    service = moduleRef.get(ClassScheduleService);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('returns the unfiltered schedule for an active owner with no membership', async () => {
+    isGymOwner.mockResolvedValue(true);
+    getClassesByGym.mockResolvedValue([
+      buildClass({ id: 'c1' }),
+      buildClass({ id: 'c2', classTypeId: 'ct-2' }),
+    ]);
+
+    const result = await service.getClassScheduleForAthlete('gym-1', 'owner-1');
+
+    expect(result.planExpiresAt).toBeNull();
+    expect(result.classes).toHaveLength(2);
+    expect(result.classes.map((c) => c.id)).toEqual(['c1', 'c2']);
+  });
+
+  it('returns the unfiltered schedule for an active coach with no membership', async () => {
+    isCoach.mockResolvedValue(true);
+    getClassesByGym.mockResolvedValue([
+      buildClass({ id: 'c1' }),
+      buildClass({ id: 'c2', classTypeId: 'ct-2' }),
+    ]);
+
+    const result = await service.getClassScheduleForAthlete('gym-1', 'coach-1');
+
+    expect(result.planExpiresAt).toBeNull();
+    expect(result.classes).toHaveLength(2);
+    expect(result.classes.map((c) => c.id)).toEqual(['c1', 'c2']);
+  });
+
+  it('still throws 403 for a non-staff user without a membership', async () => {
+    isGymOwner.mockResolvedValue(false);
+    isCoach.mockResolvedValue(false);
+    getActiveGymMembershipByUserAndGym.mockResolvedValue(null);
+
+    await expect(
+      service.getClassScheduleForAthlete('gym-1', 'user-1'),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('a user who is staff in gym-1 but athlete of gym-2 keeps the plan filter for gym-2', async () => {
+    // User is owner of gym-1, athlete of gym-2
+    isGymOwner.mockImplementation((userId, gymId) => {
+      return Promise.resolve(userId === 'user-1' && gymId === 'gym-1');
+    });
+
+    // For gym-2, they should be a regular athlete with a plan
+    getActiveGymMembershipByUserAndGym.mockResolvedValue({ id: 'gm-2' });
+    getActivePlanByGymMembership.mockResolvedValue({
+      id: 'amp-2',
+      status: 'active',
+      expiresAt: null,
+      autoRoll: true,
+      membershipPlan: {
+        id: 'plan-2',
+        name: 'Unlimited',
+        classTypes: ['ct-1'],
+        billingCycle: 'monthly',
+      },
+    });
+    getClassesByGym.mockResolvedValue([
+      buildClass({ id: 'c1' }),
+      buildClass({ id: 'c2', classTypeId: 'ct-2' }),
+    ]);
+
+    // User is owner of gym-1, so gets unfiltered schedule for gym-1
+    const resultGym1 = await service.getClassScheduleForAthlete(
+      'gym-1',
+      'user-1',
+    );
+
+    expect(resultGym1.classes.map((c) => c.id)).toEqual(['c1', 'c2']);
+
+    // Reset mocks for gym-2 call
+    isGymOwner.mockResolvedValue(false);
+    getClassesByGym.mockReset();
+    getClassesByGym.mockResolvedValue([
+      buildClass({ id: 'c1' }),
+      buildClass({ id: 'c2', classTypeId: 'ct-2' }),
+    ]);
+
+    // For gym-2, should get filtered schedule (plan filters out ct-2)
+    const resultGym2 = await service.getClassScheduleForAthlete(
+      'gym-2',
+      'user-1',
+    );
+
+    expect(resultGym2.classes.map((c) => c.id)).toEqual(['c1']);
+  });
+});
+
 describe('ClassScheduleService — booked counts come from one grouped query', () => {
   let service: ClassScheduleService;
   const getClassesByGym = jest.fn();
@@ -574,6 +834,7 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
   const getActivePlanByGymMembership = jest.fn();
   const getGymById = jest.fn();
   const isCoach = jest.fn();
+  const isGymOwner = jest.fn();
 
   /** Three classes, all eligible for every read path under test. */
   const threeClasses = () => [
@@ -593,6 +854,7 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
       getActivePlanByGymMembership,
       getGymById,
       isCoach,
+      isGymOwner,
     ].forEach((m) => m.mockReset());
 
     countBookedBookings.mockResolvedValue(0);
@@ -638,7 +900,7 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
           provide: AthleteMembershipPlanRepository,
           useValue: { getActivePlanByGymMembership },
         },
-        { provide: GymStaffService, useValue: { isCoach } },
+        { provide: GymStaffService, useValue: { isCoach, isGymOwner } },
         { provide: GymService, useValue: { getGymById } },
       ],
     }).compile();
@@ -766,6 +1028,10 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
     // The athlete read filters by plan coverage before counting. Asking for a
     // class the athlete may not see would be a wasted count today and a leak
     // the day the count is used for anything else.
+    // Ensure staff checks return false so this is treated as a regular athlete, not staff
+    isCoach.mockResolvedValue(false);
+    isGymOwner.mockResolvedValue(false);
+
     getClassesByGym.mockResolvedValue([
       buildClass({ id: 'allowed' }),
       buildClass({ id: 'other-type', classTypeId: 'ct-99' }),
@@ -792,7 +1058,9 @@ describe('ClassScheduleService — booked counts come from one grouped query', (
 
   it('getClassDetail returns seriesId for a series class and null otherwise', async () => {
     // Test case 1: class with seriesId
-    getClassById.mockResolvedValue(buildClass({ id: 'c1', seriesId: 'series-1' }));
+    getClassById.mockResolvedValue(
+      buildClass({ id: 'c1', seriesId: 'series-1' }),
+    );
     countBookedBookings.mockResolvedValue(0);
 
     let result = await service.getClassDetail('gym-1', 'c1');

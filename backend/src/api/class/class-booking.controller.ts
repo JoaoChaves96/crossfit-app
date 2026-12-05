@@ -40,11 +40,11 @@ export class ClassBookingController {
   ) {}
 
   @Get('/:classId/bookings')
-  @Role(['coach', 'owner'])
+  @Role(['athlete', 'coach', 'owner'])
   @ApiOperation({
     summary: 'Get booked athletes for a class',
     description:
-      'Retrieve the list of athletes with active bookings (booked or waitlisted) for a class. Booked athletes are listed first, followed by waitlisted athletes in promotion order (waitlistPosition ascending), so the list can be rendered as returned. Accessible by the assigned coach or the gym owner. gymId is validated against the class.',
+      'Retrieve the list of athletes with active bookings (booked or waitlisted) for a class. Booked athletes are listed first, followed by waitlisted athletes in promotion order (waitlistPosition ascending), so the list can be rendered as returned. Accessible by the gym owner, any active coach of the gym, and an athlete who can see the class (active membership in this gym whose active, non-lapsed plan includes the class type). gymId is validated against the class.',
   })
   @ApiParam({ name: 'gymId', description: 'Gym ID' })
   @ApiParam({ name: 'classId', description: 'Class ID' })
@@ -56,7 +56,8 @@ export class ClassBookingController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - Coach or owner role required',
+    description:
+      'Forbidden - not gym staff and the class is not visible to the athlete (no active membership in this gym, or the plan is lapsed or excludes the class type)',
   })
   @ApiResponse({ status: 404, description: 'Class not found in gym' })
   async getClassBookings(

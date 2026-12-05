@@ -5,6 +5,7 @@ import { ClassRepository } from '../../repositories/class.repository';
 import { BookingRepository } from '../../repositories/booking.repository';
 import { GymStaffService } from '../../domain/gym-staff/gym-staff.service';
 import { UserService } from '../../domain/user/user.service';
+import { ClassScheduleService } from './class-schedule.service';
 
 describe('GetClassBookingsService', () => {
   let service: GetClassBookingsService;
@@ -12,6 +13,7 @@ describe('GetClassBookingsService', () => {
   let bookingRepository: { getActiveBookingsByClass: jest.Mock };
   let gymStaffService: { isGymOwner: jest.Mock; isCoach: jest.Mock };
   let userService: { getUserById: jest.Mock };
+  let classScheduleService: { assertAthleteCanSeeClass: jest.Mock };
 
   const gymId = 'gym-1';
   const classId = 'class-1';
@@ -32,6 +34,10 @@ describe('GetClassBookingsService', () => {
           useValue: { isGymOwner: jest.fn(), isCoach: jest.fn() },
         },
         { provide: UserService, useValue: { getUserById: jest.fn() } },
+        {
+          provide: ClassScheduleService,
+          useValue: { assertAthleteCanSeeClass: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -40,6 +46,7 @@ describe('GetClassBookingsService', () => {
     bookingRepository = module.get(BookingRepository);
     gymStaffService = module.get(GymStaffService);
     userService = module.get(UserService);
+    classScheduleService = module.get(ClassScheduleService);
   });
 
   function mockClass(overrides = {}) {
@@ -296,15 +303,67 @@ describe('GetClassBookingsService', () => {
       expect(bookings[0].waitlistPosition).toBe(1);
     });
 
-    it('rejects a coach not assigned to the class', async () => {
+    it('allows any active coach of the gym, not only the assigned one', async () => {
       mockClass({ coachUserId: 'other-coach' });
       gymStaffService.isGymOwner.mockResolvedValue(false);
       gymStaffService.isCoach.mockResolvedValue(true);
+      bookingRepository.getActiveBookingsByClass.mockResolvedValue([]);
 
       await expect(
         service.getClassBookings(gymId, classId, coachUserId),
-      ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(bookingRepository.getActiveBookingsByClass).not.toHaveBeenCalled();
+      ).resolves.toEqual({ bookings: [] });
+      expect(
+        classScheduleService.assertAthleteCanSeeClass,
+      ).not.toHaveBeenCalled();
+    });
+
+    describe('athletes', () => {
+      const athleteUserId = 'athlete-1';
+
+      beforeEach(() => {
+        gymStaffService.isGymOwner.mockResolvedValue(false);
+        gymStaffService.isCoach.mockResolvedValue(false);
+      });
+
+      it('allows an athlete who can see the class, checked against the route gym', async () => {
+        mockClass();
+        classScheduleService.assertAthleteCanSeeClass.mockResolvedValue(
+          undefined,
+        );
+        resolveNamesFromUserId();
+        bookingRepository.getActiveBookingsByClass.mockResolvedValue([
+          booking('b-1', 'athlete-2', 'booked', null),
+        ]);
+
+        const { bookings } = await service.getClassBookings(
+          gymId,
+          classId,
+          athleteUserId,
+        );
+
+        expect(bookings).toHaveLength(1);
+        expect(
+          classScheduleService.assertAthleteCanSeeClass,
+        ).toHaveBeenCalledWith(
+          gymId,
+          athleteUserId,
+          expect.objectContaining({ id: classId }),
+        );
+      });
+
+      it('rejects an athlete who cannot see the class and reads no bookings', async () => {
+        mockClass();
+        classScheduleService.assertAthleteCanSeeClass.mockRejectedValue(
+          new ForbiddenException('nope'),
+        );
+
+        await expect(
+          service.getClassBookings(gymId, classId, athleteUserId),
+        ).rejects.toBeInstanceOf(ForbiddenException);
+        expect(
+          bookingRepository.getActiveBookingsByClass,
+        ).not.toHaveBeenCalled();
+      });
     });
 
     it('throws NotFound when the class does not belong to the gym', async () => {

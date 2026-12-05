@@ -6,6 +6,7 @@ import {
 import { ClassRepository } from '../../repositories/class.repository';
 import { BookingRepository } from '../../repositories/booking.repository';
 import { GymStaffService } from '../../domain/gym-staff/gym-staff.service';
+import { ClassScheduleService } from './class-schedule.service';
 import { UserService } from '../../domain/user/user.service';
 import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GetClassBookingsResponseDto } from './dto/get-class-bookings-response.dto';
@@ -32,8 +33,10 @@ function positionSortKey(bookedPosition: number | null): number {
  * GetClassBookingsService: Query handler for retrieving booked athletes for a class
  *
  * Access rules:
- * - Coach assigned to the class (active in the gym and coachUserId matches)
  * - Gym owner of the gym the class belongs to
+ * - Any active coach of the gym (coaches are implicit athletes of every class)
+ * - An athlete who passes the Visibility Rule for this class: active membership
+ *   in this gym whose active, non-lapsed plan includes the class type
  *
  * gymId scoping is enforced: the class must belong to the gym in the route param.
  * Returns all active bookings (booked + waitlisted) with athlete display names.
@@ -49,6 +52,7 @@ export class GetClassBookingsService {
     private readonly bookingRepository: BookingRepository,
     private readonly gymStaffService: GymStaffService,
     private readonly userService: UserService,
+    private readonly classScheduleService: ClassScheduleService,
   ) {}
 
   /**
@@ -60,7 +64,7 @@ export class GetClassBookingsService {
    * @returns All active bookings with athlete userId, display name and waitlist position,
    *          booked entries first then waitlisted entries in promotion order
    * @throws NotFoundException if the class does not exist or does not belong to the gym
-   * @throws ForbiddenException if the requesting user is neither the assigned coach nor the gym owner
+   * @throws ForbiddenException if the requesting user is not gym staff and may not see the class
    */
   async getClassBookings(
     gymId: string,
@@ -79,18 +83,18 @@ export class GetClassBookingsService {
       throw new ForbiddenException('Class does not belong to this gym');
     }
 
-    // Access control: allow coaches assigned to this class or gym owners
+    // Access control: gym staff, or an athlete who can see this class
     const isOwner = await this.gymStaffService.isGymOwner(
       requestingUserId,
       gymId,
     );
-    const isAssignedCoach =
-      classEntity.coachUserId === requestingUserId &&
-      (await this.gymStaffService.isCoach(requestingUserId, gymId));
+    const isCoach = await this.gymStaffService.isCoach(requestingUserId, gymId);
 
-    if (!isOwner && !isAssignedCoach) {
-      throw new ForbiddenException(
-        'Only the assigned coach or a gym owner can view class bookings',
+    if (!isOwner && !isCoach) {
+      await this.classScheduleService.assertAthleteCanSeeClass(
+        gymId,
+        requestingUserId,
+        classEntity,
       );
     }
 
