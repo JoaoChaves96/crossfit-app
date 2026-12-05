@@ -161,11 +161,11 @@ BEGIN
     -- The email carries the gym discriminator because users.email is globally
     -- unique: without it, populating a second gym in the same database collides
     -- on the email, skips the user, and then fails the membership foreign key.
-    INSERT INTO users (id, email, "passwordHash", "socialLoginId", name, status, "createdAt")
+    INSERT INTO users (id, email, "passwordHash", "socialLoginId", name, status, "createdAt", "emailVerifiedAt")
     VALUES (v_user_id,
             'member' || lpad(i::text, 2, '0') || '@' || left(v_gym, 8) || '.testbox.local',
             v_pwd, NULL, v_first || ' ' || v_last, 'active',
-            NOW() - ((v_members - i) || ' days')::interval)
+            NOW() - ((v_members - i) || ' days')::interval, NOW())
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO gym_memberships (id, "gymId", "userId", status, "joinedAt")

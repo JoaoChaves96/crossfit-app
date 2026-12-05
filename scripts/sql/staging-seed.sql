@@ -38,16 +38,16 @@ BEGIN;
 \set pwd '''$2b$10$2XwoJPhlfulcQ0fJsZ8lgOUhPtLiTRdIVgnZxCvJXc9/e9G3PBEoC'''
 
 -- Users: one owner, one coach, six athletes.
-INSERT INTO users (id, email, "passwordHash", "socialLoginId", name, status)
+INSERT INTO users (id, email, "passwordHash", "socialLoginId", name, status, "emailVerifiedAt")
 VALUES
-  (:owner, 'owner@demo.boxops.dev',    :pwd, NULL, 'Dana Okonkwo',   'active'),
-  (:coach, 'coach@demo.boxops.dev',    :pwd, NULL, 'Rui Marques',    'active'),
-  ('a5000000-0000-4000-8000-000000000003', 'athlete1@demo.boxops.dev', :pwd, NULL, 'Alex Ferreira', 'active'),
-  ('a5000000-0000-4000-8000-000000000004', 'athlete2@demo.boxops.dev', :pwd, NULL, 'Bea Nowak',     'active'),
-  ('a5000000-0000-4000-8000-000000000005', 'athlete3@demo.boxops.dev', :pwd, NULL, 'Chidi Balogun', 'active'),
-  ('a5000000-0000-4000-8000-000000000006', 'athlete4@demo.boxops.dev', :pwd, NULL, 'Dita Ranta',    'active'),
-  ('a5000000-0000-4000-8000-000000000007', 'athlete5@demo.boxops.dev', :pwd, NULL, 'Emre Yildiz',   'active'),
-  ('a5000000-0000-4000-8000-000000000008', 'athlete6@demo.boxops.dev', :pwd, NULL, 'Fen Zhao',      'active')
+  (:owner, 'owner@demo.boxops.dev',    :pwd, NULL, 'Dana Okonkwo',   'active', NOW()),
+  (:coach, 'coach@demo.boxops.dev',    :pwd, NULL, 'Rui Marques',    'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000003', 'athlete1@demo.boxops.dev', :pwd, NULL, 'Alex Ferreira', 'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000004', 'athlete2@demo.boxops.dev', :pwd, NULL, 'Bea Nowak',     'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000005', 'athlete3@demo.boxops.dev', :pwd, NULL, 'Chidi Balogun', 'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000006', 'athlete4@demo.boxops.dev', :pwd, NULL, 'Dita Ranta',    'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000007', 'athlete5@demo.boxops.dev', :pwd, NULL, 'Emre Yildiz',   'active', NOW()),
+  ('a5000000-0000-4000-8000-000000000008', 'athlete6@demo.boxops.dev', :pwd, NULL, 'Fen Zhao',      'active', NOW())
 ON CONFLICT DO NOTHING;
 
 -- The gym. Every row below is scoped to it: no entity but User is global.
