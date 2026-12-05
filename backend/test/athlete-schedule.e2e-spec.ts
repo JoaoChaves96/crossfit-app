@@ -194,18 +194,21 @@ describe('Athlete Schedule (e2e) — staff as implicit athletes', () => {
     );
   }
 
+  // Scoped to this suite's own ids: whole-table deletes race any suite running beside this one.
   async function cleanupTestData() {
     if (!dataSource) throw new Error('DataSource not initialized');
-    await dataSource.query(`DELETE FROM bookings`);
-    await dataSource.query(`DELETE FROM classes`);
-    await dataSource.query(`DELETE FROM class_types`);
-    await dataSource.query(`DELETE FROM spaces`);
-    await dataSource.query(`DELETE FROM athlete_membership_plans`);
-    await dataSource.query(`DELETE FROM membership_plans`);
-    await dataSource.query(`DELETE FROM gym_memberships`);
-    await dataSource.query(`DELETE FROM gym_staff`);
-    await dataSource.query(`DELETE FROM gyms`);
-    await dataSource.query(`DELETE FROM users`);
+    const gymIds = [gymAId, gymBId];
+    const userIds = [ownerAUserId, coachAUserId, disabledCoachUserId, ownerBUserId];
+    await dataSource.query(
+      `DELETE FROM bookings WHERE "classId" IN (SELECT id FROM classes WHERE "gymId" = ANY($1))`,
+      [gymIds],
+    );
+    await dataSource.query(`DELETE FROM classes WHERE "gymId" = ANY($1)`, [gymIds]);
+    await dataSource.query(`DELETE FROM class_types WHERE "gymId" = ANY($1)`, [gymIds]);
+    await dataSource.query(`DELETE FROM spaces WHERE "gymId" = ANY($1)`, [gymIds]);
+    await dataSource.query(`DELETE FROM gym_staff WHERE "gymId" = ANY($1)`, [gymIds]);
+    await dataSource.query(`DELETE FROM gyms WHERE id = ANY($1)`, [gymIds]);
+    await dataSource.query(`DELETE FROM users WHERE id = ANY($1)`, [userIds]);
   }
 
   it('GET /api/gyms/:gymId/classes → 200: owner with no membership gets all classes', async () => {

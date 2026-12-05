@@ -14,8 +14,6 @@ jest.mock('react-i18next', () => ({
         'nav.records': 'Records',
         'nav.profile': 'Profile',
         'nav.myClasses': 'My Classes',
-        'nav.dashboard': 'Dashboard',
-        'nav.classes': 'Classes',
         'nav.members': 'Members',
         'nav.coaches': 'Coaches',
         'nav.invites': 'Invites',

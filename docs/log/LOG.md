@@ -6,6 +6,7 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-05
 
+- **Backend e2e no longer races, dead nav keys gone.** `athlete-schedule.e2e-spec.ts` cleans up only its own rows (it deleted whole tables and broke parallel suites); `nav.dashboard` and `nav.classes` removed from all 8 locales. Uncommitted.
 - **No cancel after booking closes; no layout shift on the schedule.** Booked or waitlisted athletes see "Booking closed. This can no longer be cancelled." instead of a Cancel button on the Schedule cards, My Bookings and Class Details (one new string, 8 locales); the "Today" link keeps its space instead of mounting and unmounting; Schedule, My Bookings and Class Details refetch every minute (the server closes booking on a one-minute tick) so a stale screen stops offering Cancel. Uncommitted.
 
 ## 2026-12-04
