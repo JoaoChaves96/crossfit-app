@@ -548,6 +548,8 @@
       "startRequired": "Start date is required (YYYY-MM-DD)",
       "endRequired": "End date is required (YYYY-MM-DD)",
       "endBeforeStart": "End date must be on or after the start date",
+      "endTooFar": "End date can be at most 1 year after the start date (latest: {{date}})",
+      "seriesLimitHint": "A series can run for up to 1 year.",
       "selectDay": "Select at least one day",
       "capacityPositive": "Capacity must be a positive number",
       "durationPositive": "Duration must be a positive number",

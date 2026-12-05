@@ -49,6 +49,17 @@ const WEEKDAYS: { key: string; value: number }[] = [
 ];
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// How far past its start a weekly series may run. Mirrors the backend cap in
+// create-recurring-classes.handler.ts; the server stays the authority.
+const MAX_SERIES_MONTHS = 12;
+
+/** Latest allowed end date (YYYY-MM-DD) for a series starting on `start`. */
+function latestSeriesEnd(start: string): string {
+  const d = new Date(`${start}T00:00:00.000Z`);
+  d.setUTCMonth(d.getUTCMonth() + MAX_SERIES_MONTHS);
+  return d.toISOString().slice(0, 10);
+}
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
 // Human-readable summary of a recurring-create result. Used both for the
@@ -310,6 +321,8 @@ function validate(form: FormState, mode: ScheduleMode): FormErrors {
     }
     if (!errors.startDate && !errors.endDate && end < start) {
       errors.endDate = i18n.t('classes.form.endBeforeStart');
+    } else if (!errors.startDate && !errors.endDate && end > latestSeriesEnd(start)) {
+      errors.endDate = i18n.t('classes.form.endTooFar', { date: latestSeriesEnd(start) });
     }
     if (form.weekdays.length === 0) {
       errors.weekdays = i18n.t('classes.form.selectDay');
@@ -637,6 +650,8 @@ export default function CreateClassScreen() {
                   />
                 </View>
               </View>
+
+              <Text size="meta" tone="muted">{t('classes.form.seriesLimitHint')}</Text>
 
               {/* Row — Repeat on (weekdays) and Time */}
               <View style={[styles.row, isMobile && styles.rowMobile]}>

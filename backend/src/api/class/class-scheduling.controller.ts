@@ -150,7 +150,7 @@ export class ClassSchedulingController {
   @ApiOperation({
     summary: 'Create a recurring series of classes',
     description:
-      'Generate multiple classes from a weekly recurrence rule (weekdays + shared time, bounded by an end date within 6 months). Skips past and exact-duplicate occurrences and returns a summary. Only gym owners can create classes.',
+      'Generate multiple classes from a weekly recurrence rule (weekdays + shared time, bounded by an end date within 1 year). Skips past and exact-duplicate occurrences and returns a summary. Only gym owners can create classes.',
   })
   @ApiParam({ name: 'gymId', description: 'Gym ID' })
   @ApiBody({ type: CreateRecurringClassesDto })
@@ -161,7 +161,7 @@ export class ClassSchedulingController {
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid rule (bad range, >6 months, etc.)',
+    description: 'Invalid rule (bad range, >1 year, etc.)',
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Forbidden - Owner role required' })

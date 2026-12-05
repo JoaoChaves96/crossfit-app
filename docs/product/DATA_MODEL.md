@@ -274,7 +274,7 @@ The model enforces:
 
 **Rules:**
 - Owner-only creation via `POST /api/gyms/:gymId/classes/recurring`, which expands the rule into concrete classes, skips past and exact-duplicate occurrences, and bulk-creates the remainder (all in `published` state).
-- A rule may not span more than 6 months past `start_date`.
+- A rule may not span more than 1 year past `start_date` (raised from 6 months, see `docs/DECISIONS.md`).
 - **`series_id` is read only by series management:** generated classes are ordinary classes and nothing in the booking, lifecycle, or athlete-visibility paths reads it. The owner's "this and following" cancel and edit use it to find later classes of the same series in the same gym (see `docs/DECISIONS.md`, "A Recurring Series Can Be Cancelled Or Edited From A Class Onward"). The `ClassSeries` row is never edited by them.
 
 ---

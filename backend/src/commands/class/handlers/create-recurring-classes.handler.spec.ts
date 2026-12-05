@@ -242,12 +242,23 @@ describe('CreateRecurringClassesHandler', () => {
     expect(classRepository.saveMany).not.toHaveBeenCalled();
   });
 
-  it('rejects a range exceeding 6 months', async () => {
+  it('rejects a range exceeding 1 year', async () => {
     okPreconditions();
-    const dto = { ...baseDto, startDate: '2026-08-03', endDate: '2027-03-01' };
+    const dto = { ...baseDto, startDate: '2026-08-03', endDate: '2027-08-04' };
     await expect(
       handler.execute(new CreateRecurringClassesCommand(userId, gymId, dto as any)),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('accepts a range of exactly 1 year, and the old 6-month range', async () => {
+    okPreconditions();
+    for (const endDate of ['2027-08-03', '2027-03-01']) {
+      const dto = { ...baseDto, startDate: '2026-08-03', endDate };
+      const result = await handler.execute(
+        new CreateRecurringClassesCommand(userId, gymId, dto as any),
+      );
+      expect(result.created).toBeGreaterThan(0);
+    }
   });
 
   it('rejects endDate before startDate', async () => {

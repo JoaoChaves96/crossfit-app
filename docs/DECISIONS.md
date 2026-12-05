@@ -50,6 +50,7 @@ appended to the end of their area and added to the index.
 | Every Role Gets The Athlete's Five Tabs; Role Extras Live In One Sidebar | Product and domain | 2026-12-04 | active |
 | One Schedule For Every Role; Class Management Opens From A Class | Product and domain | 2026-12-04 | active |
 | Athletes See Who Is Booked In A Class They Can See | Product and domain | 2026-12-04 | active |
+| A Recurring Series May Span Up To 1 Year | Product and domain | 2026-12-05 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -840,6 +841,15 @@ Class Details shows the same Booked and Waitlist tables staff see, read-only. An
 assigned one) can now read a roster too, since coaches are implicit athletes of every class.
 
 **Rationale:** the owner asked that athletes see who they train with; names are shown in full, as for staff.
+
+## A Recurring Series May Span Up To 1 Year (2026-12-05)
+
+The cap on a weekly series is raised from 6 months to **1 year** past its start date (supersedes the 6-month
+rule in the recurring-classes design). The create-class form now checks it before sending, names the latest
+allowed end date in the error, and says so in a hint under the dates; the backend still enforces it.
+
+**Rationale:** the owner wanted to schedule further ahead, and found the old limit only by reading a network
+error. The cap exists to bound how many classes one request generates; a year of a few weekdays stays small.
 
 # Area: Auth and security
 

@@ -548,6 +548,8 @@
       "startRequired": "La data di inizio è obbligatoria (AAAA-MM-GG)",
       "endRequired": "La data di fine è obbligatoria (AAAA-MM-GG)",
       "endBeforeStart": "La data di fine deve essere uguale o successiva alla data di inizio",
+      "endTooFar": "La data di fine può essere al massimo 1 anno dopo quella di inizio (limite: {{date}})",
+      "seriesLimitHint": "Una serie può durare fino a 1 anno.",
       "selectDay": "Seleziona almeno un giorno",
       "capacityPositive": "La capienza deve essere un numero positivo",
       "durationPositive": "La durata deve essere un numero positivo",

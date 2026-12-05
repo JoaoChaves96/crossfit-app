@@ -166,14 +166,16 @@ export const styles = StyleSheet.create({
   },
 
   // Weekday selector chips
+  // One line of seven equal chips: wrapping left Sunday on a second line that
+  // crowded the next label on a 390px screen.
   weekdayRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Space.sm,
+    gap: Space.xs,
   },
   weekdayChip: {
-    minWidth: 42,
-    paddingHorizontal: Space.md,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: Space.xs,
     paddingVertical: Space.sm,
     borderWidth: 1,
     borderColor: Line.divider,

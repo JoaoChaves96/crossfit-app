@@ -548,6 +548,8 @@
       "startRequired": "Startdatum is verplicht (JJJJ-MM-DD)",
       "endRequired": "Einddatum is verplicht (JJJJ-MM-DD)",
       "endBeforeStart": "De einddatum moet gelijk zijn aan of na de startdatum liggen",
+      "endTooFar": "De einddatum mag maximaal 1 jaar na de startdatum liggen (uiterlijk: {{date}})",
+      "seriesLimitHint": "Een reeks kan maximaal 1 jaar lopen.",
       "selectDay": "Selecteer minstens één dag",
       "capacityPositive": "Capaciteit moet een positief getal zijn",
       "durationPositive": "Duur moet een positief getal zijn",

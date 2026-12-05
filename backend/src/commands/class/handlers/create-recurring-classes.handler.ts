@@ -25,6 +25,8 @@ import { resolveZonedStart } from '../../../domain/shared/zoned-time';
  * skips past and exact-duplicate occurrences, and persists a ClassSeries plus
  * one ClassEntity per surviving occurrence.
  */
+const MAX_SERIES_MONTHS = 12;
+
 @CommandHandler(CreateRecurringClassesCommand)
 export class CreateRecurringClassesHandler
   implements ICommandHandler<CreateRecurringClassesCommand>
@@ -53,10 +55,12 @@ export class CreateRecurringClassesHandler
     if (end.getTime() < start.getTime()) {
       throw invalidState('endDate must be on or after startDate');
     }
-    const sixMonthsOut = new Date(start);
-    sixMonthsOut.setUTCMonth(sixMonthsOut.getUTCMonth() + 6);
-    if (end.getTime() > sixMonthsOut.getTime()) {
-      throw invalidState('Recurring series cannot span more than 6 months');
+    // Bounds how many classes one request can generate. Keep in step with
+    // MAX_SERIES_MONTHS in frontend/app/create-class.tsx.
+    const latestEnd = new Date(start);
+    latestEnd.setUTCMonth(latestEnd.getUTCMonth() + MAX_SERIES_MONTHS);
+    if (end.getTime() > latestEnd.getTime()) {
+      throw invalidState('Recurring series cannot span more than 1 year');
     }
 
     // Shared-entity preconditions (mirror create-class)

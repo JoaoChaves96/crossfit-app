@@ -104,6 +104,53 @@ describe('CreateClassScreen', () => {
     (useRouter as jest.Mock).mockReturnValue(mockRouter);
   });
 
+  describe('recurring series length', () => {
+    // Native date fields are a pressable box that reveals a text input; the
+    // input exists only while it is being edited.
+    function setDate(utils: ReturnType<typeof renderScreen>, testID: string, value: string) {
+      fireEvent.press(utils.getByTestId(testID));
+      fireEvent.changeText(utils.getByPlaceholderText('YYYY-MM-DD'), value);
+      fireEvent(utils.getByPlaceholderText('YYYY-MM-DD'), 'blur');
+    }
+
+    async function openRecurring() {
+      const mockApi = buildApiClientWithDropdowns();
+      const utils = renderScreen(mockApi);
+      await waitFor(() => expect(utils.getByTestId('create-class-mode-recurring')).toBeTruthy());
+      fireEvent.press(utils.getByTestId('create-class-mode-recurring'));
+      await waitFor(() => expect(utils.getByTestId('create-class-end-date-input')).toBeTruthy());
+      return { mockApi, utils };
+    }
+
+    it('tells the owner the limit up front', async () => {
+      const { utils } = await openRecurring();
+      expect(utils.getByText('A series can run for up to 1 year.')).toBeTruthy();
+    });
+
+    it('refuses an end date more than a year out, naming the latest date, without calling POST', async () => {
+      const { mockApi, utils } = await openRecurring();
+      setDate(utils, 'create-class-start-date-input', '2026-08-03');
+      setDate(utils, 'create-class-end-date-input', '2027-08-04');
+      fireEvent.press(utils.getByTestId('create-class-save-btn'));
+
+      await waitFor(() =>
+        expect(
+          utils.getByText('End date can be at most 1 year after the start date (latest: 2027-08-03)'),
+        ).toBeTruthy(),
+      );
+      expect(mockApi.post).not.toHaveBeenCalled();
+    });
+
+    it('does not flag an end date exactly a year out', async () => {
+      const { utils } = await openRecurring();
+      setDate(utils, 'create-class-start-date-input', '2026-08-03');
+      setDate(utils, 'create-class-end-date-input', '2027-08-03');
+      fireEvent.press(utils.getByTestId('create-class-save-btn'));
+      await waitFor(() => expect(utils.getByText('Class type is required')).toBeTruthy());
+      expect(utils.queryByText(/at most 1 year/)).toBeNull();
+    });
+  });
+
   describe('submit with empty required fields does not call POST', () => {
     it('shows validation errors and does not call POST when required fields are empty', async () => {
       const mockApi = buildApiClientWithDropdowns();
@@ -114,7 +161,7 @@ describe('CreateClassScreen', () => {
       });
 
       // Act — press submit without filling any fields
-      fireEvent.press(utils.getByText('Save Class'));
+      fireEvent.press(utils.getByTestId('create-class-save-btn'));
 
       // Assert — validation errors appear, POST not called
       await waitFor(() => {
@@ -151,7 +198,7 @@ describe('CreateClassScreen', () => {
       // Fill time but not date
       fillDateTime(utils, 'HH:mm', '09:00');
 
-      fireEvent.press(utils.getByText('Save Class'));
+      fireEvent.press(utils.getByTestId('create-class-save-btn'));
 
       await waitFor(() => {
         expect(utils.getByText('Date is required (YYYY-MM-DD)')).toBeTruthy();
@@ -190,7 +237,7 @@ describe('CreateClassScreen', () => {
 
       // Submit
       await act(async () => {
-        fireEvent.press(utils.getByText('Save Class'));
+        fireEvent.press(utils.getByTestId('create-class-save-btn'));
       });
 
       await waitFor(() => {
@@ -229,7 +276,7 @@ describe('CreateClassScreen', () => {
       fireEvent.changeText(utils.getByPlaceholderText('e.g. 60'), '60');
 
       await act(async () => {
-        fireEvent.press(utils.getByText('Save Class'));
+        fireEvent.press(utils.getByTestId('create-class-save-btn'));
       });
 
       await waitFor(() => {
@@ -262,7 +309,7 @@ describe('CreateClassScreen', () => {
       fillDateTime(utils, 'HH:mm', '09:00');
 
       await act(async () => {
-        fireEvent.press(utils.getByText('Save Class'));
+        fireEvent.press(utils.getByTestId('create-class-save-btn'));
       });
 
       await waitFor(() => {
