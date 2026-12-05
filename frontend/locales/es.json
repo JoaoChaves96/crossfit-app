@@ -992,5 +992,9 @@
     "gymSwitch": {
       "failed": "No se pudo cambiar de gimnasio."
     }
+  },
+  "noPlan": {
+    "title": "Aún no tienes plan",
+    "body": "Tu gimnasio todavía no te ha asignado un plan, o tu plan ha terminado. Pídeles que lo configuren y tus clases aparecerán aquí."
   }
 }

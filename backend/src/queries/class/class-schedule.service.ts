@@ -155,9 +155,11 @@ export class ClassScheduleService {
       );
 
     if (!activePlan || !activePlan.membershipPlan) {
-      throw new ForbiddenException(
-        'Athlete does not have an active membership plan in this gym',
-      );
+      // `code` lets the app tell "ask your gym for a plan" from other 403s.
+      throw new ForbiddenException({
+        message: 'Athlete does not have an active membership plan in this gym',
+        code: 'NO_ACTIVE_PLAN',
+      });
     }
 
     // Step 2b: Refuse the schedule outright once the plan has lapsed.
@@ -183,7 +185,10 @@ export class ClassScheduleService {
     );
 
     if (planExpiresAt && planExpiresAt.getTime() <= now.getTime()) {
-      throw new ForbiddenException('Athlete membership plan has expired');
+      throw new ForbiddenException({
+        message: 'Athlete membership plan has expired',
+        code: 'NO_ACTIVE_PLAN',
+      });
     }
 
     // Extract the list of class type IDs the athlete can access

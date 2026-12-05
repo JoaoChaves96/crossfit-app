@@ -34,6 +34,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 
 - **Payments:** paying membership fees, invoices, payment history, overdue tracking, revenue summaries. Plans are assigned by the owner; no money moves.
 - **Announcements, beyond v1:** a sent history, retracting or editing one, targeting by role or plan, scheduling.
+- **Plan at invite time.** An invited athlete joins with no plan, so the schedule shows a "No plan yet" notice until the owner assigns one in Members. Letting the owner pick a plan when inviting (invite API + form) is to do later.
 - **QR-code join.** Joining is by invite link only.
 - **Opening hours and amenities** on the gym profile (a logo URL exists).
 - **Social login beyond Google on the web:** Apple, and native iOS/Android Google sign-in (needs the native apps first).

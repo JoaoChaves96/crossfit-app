@@ -984,5 +984,9 @@
     "gymSwitch": {
       "failed": "Gym konnte nicht gewechselt werden."
     }
+  },
+  "noPlan": {
+    "title": "Noch kein Tarif",
+    "body": "Dein Gym hat dir noch keinen Mitgliedschaftstarif zugewiesen, oder dein Tarif ist abgelaufen. Bitte es, einen einzurichten, dann erscheinen deine Kurse hier."
   }
 }

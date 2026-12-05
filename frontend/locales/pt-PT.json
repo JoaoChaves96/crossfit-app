@@ -992,5 +992,9 @@
     "gymSwitch": {
       "failed": "Não foi possível mudar de ginásio."
     }
+  },
+  "noPlan": {
+    "title": "Ainda sem plano",
+    "body": "O seu ginásio ainda não lhe atribuiu um plano de adesão, ou o seu plano terminou. Peça-lhe que o configure e as suas aulas aparecerão aqui."
   }
 }

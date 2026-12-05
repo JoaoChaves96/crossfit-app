@@ -210,6 +210,9 @@ describe('ClassScheduleService — plan expiry', () => {
     await expect(
       service.getClassScheduleForAthlete('gym-1', 'user-1'),
     ).rejects.toThrow('Athlete membership plan has expired');
+    await expect(
+      service.getClassScheduleForAthlete('gym-1', 'user-1'),
+    ).rejects.toMatchObject({ response: { code: 'NO_ACTIVE_PLAN' } });
   });
 
   it('refuses the schedule for a lapsed plan whose row still reads active', async () => {

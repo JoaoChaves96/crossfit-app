@@ -172,6 +172,21 @@ beforeEach(() => {
   mockIsDesktop = false;
 });
 
+describe('ScheduleScreen — a member with no plan', () => {
+  it('shows the quiet no-plan notice instead of the permission error', async () => {
+    const api = createMockApiClient();
+    (api.get as jest.Mock).mockRejectedValue(
+      Object.assign(new Error('You do not have permission to do that.'), {
+        status: 403,
+        detail: '{"message":"no plan","code":"NO_ACTIVE_PLAN"}',
+      }),
+    );
+    renderScreen(api);
+    expect(await screen.findByTestId('no-plan-notice')).toBeTruthy();
+    expect(screen.queryByTestId('schedule-error')).toBeNull();
+  });
+});
+
 describe('ScheduleScreen — booking status badges', () => {
   beforeEach(() => {
     jest.clearAllMocks();

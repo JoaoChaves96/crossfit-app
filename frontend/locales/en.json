@@ -984,5 +984,9 @@
     "gymSwitch": {
       "failed": "Could not switch gym."
     }
+  },
+  "noPlan": {
+    "title": "No plan yet",
+    "body": "Your gym hasn't assigned you a membership plan yet, or your plan has ended. Ask them to set one up and your classes will appear here."
   }
 }

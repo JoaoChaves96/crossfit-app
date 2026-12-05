@@ -984,5 +984,9 @@
     "gymSwitch": {
       "failed": "Kon niet van sportschool wisselen."
     }
+  },
+  "noPlan": {
+    "title": "Nog geen abonnement",
+    "body": "Je sportschool heeft je nog geen abonnement toegewezen, of je abonnement is afgelopen. Vraag ze er een in te stellen, dan verschijnen je lessen hier."
   }
 }

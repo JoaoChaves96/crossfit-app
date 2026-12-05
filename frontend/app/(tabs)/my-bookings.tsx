@@ -17,6 +17,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { NoPlanNotice, isNoPlanError } from '@/components/NoPlanNotice';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
@@ -350,6 +351,7 @@ export default function MyBookingsScreen() {
   const [bookings, setBookings] = useState<BookingWithClassDetails[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [noPlan, setNoPlan] = useState(false);
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<FilterTab>('upcoming');
 
@@ -365,6 +367,7 @@ export default function MyBookingsScreen() {
       // Only the first load shows the spinner; later refreshes swap data silently.
       if (!hasLoadedRef.current) setIsLoading(true);
       setError(null);
+      setNoPlan(false);
 
       const client = createApiClient({ token });
 
@@ -394,6 +397,7 @@ export default function MyBookingsScreen() {
       setBookings(enrichedBookings);
     } catch (err) {
       const message = err instanceof Error ? err.message : t('tabs.bookings.failedLoad');
+      setNoPlan(isNoPlanError(err));
       setError(message);
     } finally {
       hasLoadedRef.current = true;
@@ -509,7 +513,9 @@ export default function MyBookingsScreen() {
       <View style={isDesktop ? desktopStyles.screen : styles.screen}>
         {isDesktop && <DesktopTopNav />}
         <View style={styles.centeredState}>
-          <Text size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
+          {noPlan ? <NoPlanNotice /> : (
+            <Text size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
+          )}
         </View>
       </View>
     );

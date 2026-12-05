@@ -992,5 +992,9 @@
     "gymSwitch": {
       "failed": "Impossibile cambiare palestra."
     }
+  },
+  "noPlan": {
+    "title": "Nessun piano per ora",
+    "body": "La tua palestra non ti ha ancora assegnato un piano, oppure il tuo piano è scaduto. Chiedi di impostarne uno e i tuoi corsi appariranno qui."
   }
 }

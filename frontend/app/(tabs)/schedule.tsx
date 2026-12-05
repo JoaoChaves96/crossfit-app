@@ -30,6 +30,7 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { NoPlanNotice, isNoPlanError } from '@/components/NoPlanNotice';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
 import { showConfirm, showError } from '@/utils/alert';
@@ -480,6 +481,7 @@ export default function ScheduleScreen() {
   // existing list on screen (refreshed in place) so tab switches don't flicker.
   const hasLoadedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const [noPlan, setNoPlan] = useState(false);
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
   // null = follow today (which depends on the gym's zone, known once the schedule loads).
   const [pickedIso, setPickedIso] = useState<string | null>(null);
@@ -534,6 +536,7 @@ export default function ScheduleScreen() {
     try {
       if (!hasLoadedRef.current) setIsLoading(true);
       setError(null);
+      setNoPlan(false);
 
       const client = createApiClient({ token });
 
@@ -558,6 +561,7 @@ export default function ScheduleScreen() {
       setPlanExpiresAt(scheduleResponse.planExpiresAt ?? null);
     } catch (err) {
       const message = err instanceof Error ? err.message : t('tabs.schedule.failedLoad');
+      setNoPlan(isNoPlanError(err));
       setError(message);
     } finally {
       hasLoadedRef.current = true;
@@ -677,7 +681,9 @@ export default function ScheduleScreen() {
           <MobileHeader gymName={gymName} right={createBtn} />
         )}
         <View style={styles.centeredState}>
-          <Text testID="schedule-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
+          {noPlan ? <NoPlanNotice /> : (
+            <Text testID="schedule-error" size="body" tone={Status.danger} style={{ textAlign: 'center' }}>{error}</Text>
+          )}
         </View>
       </View>
     );

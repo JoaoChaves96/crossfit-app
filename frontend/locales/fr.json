@@ -992,5 +992,9 @@
     "gymSwitch": {
       "failed": "Impossible de changer de salle."
     }
+  },
+  "noPlan": {
+    "title": "Pas encore de formule",
+    "body": "Votre salle ne vous a pas encore attribué de formule, ou votre formule est terminée. Demandez-leur d'en configurer une et vos cours apparaîtront ici."
   }
 }

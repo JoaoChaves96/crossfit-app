@@ -992,5 +992,9 @@
     "gymSwitch": {
       "failed": "Não foi possível trocar de academia."
     }
+  },
+  "noPlan": {
+    "title": "Ainda sem plano",
+    "body": "Sua academia ainda não atribuiu um plano a você, ou seu plano terminou. Peça para configurarem um e suas aulas aparecerão aqui."
   }
 }
