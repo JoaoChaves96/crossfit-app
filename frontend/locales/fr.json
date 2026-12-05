@@ -153,6 +153,11 @@
       "invalidTitle": "Lien indisponible",
       "invalid": "Ce lien de vérification a expiré ou a déjà été utilisé. Connecte-toi pour en recevoir un nouveau.",
       "requestNew": "Aller à la connexion"
+    },
+    "social": {
+      "or": "ou",
+      "error": "La connexion avec Google a échoué. Réessaie.",
+      "conflict": "Cet e-mail est associé à un autre compte Google."
     }
   },
   "onboarding": {

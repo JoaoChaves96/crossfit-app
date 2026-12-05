@@ -153,6 +153,11 @@
       "invalidTitle": "Link nicht verfügbar",
       "invalid": "Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. Melde dich an, um einen neuen zu erhalten.",
       "requestNew": "Zur Anmeldung"
+    },
+    "social": {
+      "or": "oder",
+      "error": "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es erneut.",
+      "conflict": "Diese E-Mail-Adresse ist mit einem anderen Google-Konto verknüpft."
     }
   },
   "onboarding": {

@@ -153,6 +153,11 @@
       "invalidTitle": "Link non disponibile",
       "invalid": "Questo link di verifica è scaduto o è già stato usato. Accedi per riceverne uno nuovo.",
       "requestNew": "Vai all'accesso"
+    },
+    "social": {
+      "or": "oppure",
+      "error": "Non è stato possibile accedere con Google. Riprova.",
+      "conflict": "Questa email è collegata a un altro account Google."
     }
   },
   "onboarding": {

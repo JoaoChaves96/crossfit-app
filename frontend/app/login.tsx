@@ -12,9 +12,11 @@ import { GymContext } from '@/context/GymContext';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { createApiClient, ApiError } from '@/utils/api-client';
 import { routeForRole } from '@/utils/routeForRole';
+import { finishLogin } from '@/utils/finishLogin';
 import { Ink, Space, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
 import { ResendVerification } from '@/components/auth/ResendVerification';
+import { GoogleButton } from '@/components/auth/GoogleButton';
 import { styles } from '@/screen-styles/login.styles';
 
 // ─── Local type for login response (not in Swagger schema) ────────────────────
@@ -70,18 +72,7 @@ export default function LoginScreen() {
         password,
       });
 
-      await auth.login(response.accessToken);
-
-      // Decode token to get role and gymId
-      const role = getRoleFromToken(response.accessToken);
-      const gymId = getGymIdFromToken(response.accessToken);
-
-      // Set gym context if user has a gym
-      if (gymId) {
-        await gym.setCurrentGymId(gymId);
-      }
-
-      routeForRole(router, role);
+      await finishLogin({ token: response.accessToken, auth, gym, router });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError(t('auth.login.wrongCredentials'));
@@ -199,6 +190,12 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Google draws its own button; it renders nothing without a client id. */}
+        <GoogleButton
+          onToken={(token) => (auth && gym ? finishLogin({ token, auth, gym, router }) : undefined)}
+          onError={setError}
+        />
+
         {/* Footer */}
         <View style={styles.footer}>
           <Text size="body" tone={Ink.muted}>{t('auth.login.noAccount')}</Text>
@@ -211,28 +208,3 @@ export default function LoginScreen() {
     </View>
   );
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getRoleFromToken(token: string): string | null {
-  try {
-    const base64 = token.split('.')[1];
-    const padded = base64.replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
-    return typeof payload.role === 'string' ? payload.role : null;
-  } catch {
-    return null;
-  }
-}
-
-function getGymIdFromToken(token: string): string | null {
-  try {
-    const base64 = token.split('.')[1];
-    const padded = base64.replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
-    return typeof payload.gymId === 'string' ? payload.gymId : null;
-  } catch {
-    return null;
-  }
-}
-

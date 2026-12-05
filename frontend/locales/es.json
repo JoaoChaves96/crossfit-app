@@ -153,6 +153,11 @@
       "invalidTitle": "Enlace no disponible",
       "invalid": "Este enlace de verificación ha caducado o ya se ha usado. Inicia sesión para recibir uno nuevo.",
       "requestNew": "Ir a iniciar sesión"
+    },
+    "social": {
+      "or": "o",
+      "error": "No hemos podido iniciar sesión con Google. Inténtalo de nuevo.",
+      "conflict": "Este correo está vinculado a otra cuenta de Google."
     }
   },
   "onboarding": {

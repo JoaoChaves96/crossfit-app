@@ -153,6 +153,11 @@
       "invalidTitle": "Link unavailable",
       "invalid": "This verification link has expired or has already been used. Log in to get a new one.",
       "requestNew": "Go to log in"
+    },
+    "social": {
+      "or": "or",
+      "error": "We couldn't sign you in with Google. Please try again.",
+      "conflict": "This email is linked to a different Google account."
     }
   },
   "onboarding": {

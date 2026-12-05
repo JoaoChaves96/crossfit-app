@@ -153,6 +153,11 @@
       "invalidTitle": "Ligação indisponível",
       "invalid": "Esta ligação de verificação expirou ou já foi usada. Inicia sessão para receberes uma nova.",
       "requestNew": "Ir para o início de sessão"
+    },
+    "social": {
+      "or": "ou",
+      "error": "Não foi possível iniciar sessão com o Google. Tenta novamente.",
+      "conflict": "Este email está associado a outra conta Google."
     }
   },
   "onboarding": {

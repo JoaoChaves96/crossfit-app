@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ScrollView,
@@ -13,6 +13,10 @@ import { detectDeviceLocale } from '@/i18n/locales';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
 import { ResendVerification } from '@/components/auth/ResendVerification';
+import { GoogleButton } from '@/components/auth/GoogleButton';
+import { finishLogin } from '@/utils/finishLogin';
+import { AuthContext } from '@/context/AuthContext';
+import { GymContext } from '@/context/GymContext';
 import { styles } from '@/screen-styles/register.styles';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -20,6 +24,8 @@ import { styles } from '@/screen-styles/register.styles';
 export default function RegisterScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const auth = useContext(AuthContext);
+  const gym = useContext(GymContext);
   const { email: emailParam, inviteToken } = useLocalSearchParams<{
     email?: string;
     inviteToken?: string;
@@ -187,6 +193,19 @@ export default function RegisterScreen() {
           </View>
             </>
           )}
+
+          {/* Google draws its own button; it renders nothing without a client id.
+              An invitee who signs in this way goes back to the invite to accept it. */}
+          {registeredEmail === null ? (
+            <GoogleButton
+              onToken={async (token) => {
+                if (!auth || !gym) return;
+                await finishLogin({ token, auth, gym, router, route: !fromInvite });
+                if (fromInvite) router.replace(`/invite/${inviteToken}` as never);
+              }}
+              onError={setError}
+            />
+          ) : null}
 
           {/* Footer */}
           <View style={styles.footer}>

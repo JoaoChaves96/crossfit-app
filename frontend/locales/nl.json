@@ -153,6 +153,11 @@
       "invalidTitle": "Link niet beschikbaar",
       "invalid": "Deze verificatielink is verlopen of is al gebruikt. Log in om een nieuwe te krijgen.",
       "requestNew": "Naar inloggen"
+    },
+    "social": {
+      "or": "of",
+      "error": "Inloggen met Google is niet gelukt. Probeer het opnieuw.",
+      "conflict": "Dit e-mailadres is gekoppeld aan een ander Google-account."
     }
   },
   "onboarding": {

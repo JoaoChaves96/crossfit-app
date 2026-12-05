@@ -299,6 +299,9 @@ jobs:
         working-directory: frontend
         env:
           EXPO_PUBLIC_API_BASE_URL: https://api.boxops.dev
+          # Public OAuth client id (not a secret): a repository variable, so the
+          # Google button renders on staging. Empty hides the button.
+          EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
 
       - name: Assert no asset sits under a node_modules path
         # Pages skips these silently and the SPA rewrite answers 200 with HTML,
