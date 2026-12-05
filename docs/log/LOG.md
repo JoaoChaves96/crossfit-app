@@ -4,6 +4,12 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-04
+
+- **Staff are athletes, one navigation for every role.** Active owners and coaches get the athlete schedule of their own gym (no rows, tenant-tested); every role gets the athlete's five tabs and one top-left sidebar button, owners and coaches keep the desktop rail (also beside the tab screens). Owner feedback pass: owner and coach screens now share the athlete's mobile header and five bottom tabs, and every drawer starts with the gym name. Uncommitted at the time of writing.
+- **One schedule, Log Out in every drawer, mobile bookings table fixed.** Dashboard merged into the Schedule tab (staff tap opens class management, owner `+` creates), broken Classes item removed, `flex: 0` collapse fixed in the stacked Bookings cards. Uncommitted.
+- **Athletes see who is booked.** Class Details shows the Booked and Waitlist tables (full names) for classes the athlete can see; bookings endpoint opened to athletes with the Visibility Rule, tenant-tested. Uncommitted.
+
 ## 2026-12-03
 
 - **Athlete schedule reaches any week.** Week/Day toggle replaced by a week stepper, "Back to today" and a Mon–Sun day strip (dots mark days with classes); the list shows the selected day. Four new strings in all eight locales, non-English drafted by Claude.

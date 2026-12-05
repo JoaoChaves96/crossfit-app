@@ -46,6 +46,10 @@ appended to the end of their area and added to the index.
 | Gym- And User-Authored Text Is Never Translated | Product and domain | 2026-12-03 | active |
 | A Null Locale Means Unchosen, And The Client Syncs The Device Language Once | Product and domain | 2026-12-03 | active |
 | A Recurring Series Can Be Cancelled Or Edited From A Class Onward | Product and domain | 2026-12-03 | active |
+| Active Staff Are Implicit Athletes Of Their Own Gym | Product and domain | 2026-12-04 | active |
+| Every Role Gets The Athlete's Five Tabs; Role Extras Live In One Sidebar | Product and domain | 2026-12-04 | active |
+| One Schedule For Every Role; Class Management Opens From A Class | Product and domain | 2026-12-04 | active |
+| Athletes See Who Is Booked In A Class They Can See | Product and domain | 2026-12-04 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -783,6 +787,57 @@ same gym. Single edit and delete of one class stay available.
 **Rationale:** owners had to cancel or change a weekly series one class at a time.
 
 Design: `docs/log/specs/2026-12-03-recurring-series-management-design.md`.
+
+## Active Staff Are Implicit Athletes Of Their Own Gym (2026-12-04)
+
+An active owner or coach of a gym is an athlete of that gym, without a membership or plan row. Their athlete
+schedule (`GET /api/gyms/:gymId/classes`) is the unfiltered, non-archived schedule with no plan expiry; booking,
+programming, results and history already admitted staff. Staff are not members: they do not appear in the member
+list, plan counts or renewal, and a disabled coach loses the access with their staff row.
+
+- The check is bound to the route `gymId`. Staff of gym A who are athletes of gym B keep the plan filter in B.
+- Narrows the Visibility Rule ("an athlete sees a class only if their plan includes its type") for active staff
+  of that gym only.
+- Rejected: creating a membership plus a hidden plan row for every owner and coach (a new gym has no plans,
+  plans carry price and expiry, member lists would be polluted, existing staff would need a backfill).
+
+**Rationale:** owners and coaches attend classes and keep a training history like anyone else.
+
+## Every Role Gets The Athlete's Five Tabs; Role Extras Live In One Sidebar (2026-12-04)
+
+On mobile every role sees the athlete's bottom tabs (Schedule, Bookings, Training, Records, Profile) on every
+screen, owner and coach screens included, under the athlete's header (`MobileHeader`: hamburger, gym name with its
+switcher, bell) with the page title beneath it. Flow screens with a back button (create class, class detail, mark
+attendance) keep `[hamburger, back]` and gain the tabs. The hamburger (`NavButton`, always leftmost) opens one sidebar
+(`AppSidebar`) that starts with the gym name for every role: the five tabs for an athlete, plus the coach or owner
+destinations for staff. On desktop owners and
+coaches keep the persistent left rail (`DesktopNav`), also beside the tab screens; athletes keep the top nav.
+The role comes from the JWT `role` claim, which is re-issued for the current gym on a gym switch.
+
+**Rationale:** the app should be one coherent product across roles, not three.
+
+Spec: `docs/log/specs/2026-12-04-staff-are-athletes-and-unified-nav-design.md`.
+
+## One Schedule For Every Role; Class Management Opens From A Class (2026-12-04)
+
+The owner Dashboard and the Schedule tab showed the same week, so the Dashboard is gone: `/schedule-dashboard` redirects
+to the Schedule tab, and the sidebar has no Dashboard or Classes item (the latter opened a class screen with no class).
+On the Schedule tab a tap on a class opens class management (`/class-management?classId=`) for owners and coaches and
+class details for athletes; staff keep the inline Book/Cancel buttons to attend their own gym's classes. Owners create a
+class from a `+` in the Schedule header. Every mobile drawer ends with Log Out. Desktop staff get the athlete list and day
+strip rather than the old owner week grid.
+
+**Rationale:** one place to see classes; editing happens from the class itself.
+
+## Athletes See Who Is Booked In A Class They Can See (2026-12-04)
+
+An athlete can read a class's booked and waitlisted lists (full display names and avatars, no attendance marks) on
+`GET /gyms/:gymId/classes/:classId/bookings`, only for a class the Visibility Rule already shows them: active membership
+in the route gym, an active plan covering the class type, inside the plan cutoff, class not archived; otherwise 403.
+Class Details shows the same Booked and Waitlist tables staff see, read-only. Any active coach of the gym (not only the
+assigned one) can now read a roster too, since coaches are implicit athletes of every class.
+
+**Rationale:** the owner asked that athletes see who they train with; names are shown in full, as for staff.
 
 # Area: Auth and security
 

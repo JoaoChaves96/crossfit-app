@@ -40,7 +40,7 @@ Copy the shape of a screen already on Clean Ink rather than deriving a new one:
 | An editor with a save | `components/class-management/ProgrammingPanel.tsx` |
 | A roster / list of people | `components/class-management/BookingsPanel.tsx` |
 | A settings tab | `components/gym-settings/SpacesTab.tsx`, `ClassTypesTab.tsx` |
-| A nav shell | `components/OwnerSidebar.tsx`, `components/CoachSidebar.tsx` |
+| A nav shell | `components/AppSidebar.tsx` (`DesktopNav` rail + `NavButton` drawer) |
 | Safe-area wrapping | `components/SafeScreen.tsx` |
 
 ### Step 3: Compose from primitives
