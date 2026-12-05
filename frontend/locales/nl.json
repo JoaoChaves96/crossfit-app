@@ -247,6 +247,7 @@
       "spots": "{{booked}} / {{capacity}} plekken",
       "fullWaitlistOpen": "Vol · Wachtlijst open",
       "cancelBooking": "Boeking annuleren",
+      "cancelClosed": "Boeken gesloten. Annuleren is niet meer mogelijk.",
       "leaveWaitlist": "Wachtlijst verlaten",
       "joinWaitlist": "Op wachtlijst",
       "bookClass": "Les boeken",

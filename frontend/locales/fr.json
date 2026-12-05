@@ -247,6 +247,7 @@
       "spots": "{{booked}} / {{capacity}} places",
       "fullWaitlistOpen": "Complet · Liste d'attente ouverte",
       "cancelBooking": "Annuler la réservation",
+      "cancelClosed": "Réservations closes. Annulation impossible.",
       "leaveWaitlist": "Quitter la liste d'attente",
       "joinWaitlist": "Rejoindre la liste d'attente",
       "bookClass": "Réserver",

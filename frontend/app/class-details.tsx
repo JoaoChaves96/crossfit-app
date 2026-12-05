@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,6 +19,7 @@ import { formatShortDate, formatTimeRange } from '@/utils/datetime';
 import { formatResultValue, formatMetricLabel } from '@/utils/result-format';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
+import { useRefreshEvery } from '@/hooks/useRefreshEvery';
 import { useNotifications } from '@/hooks/useNotifications';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { BookingsPanel } from '@/components/class-management/BookingsPanel';
@@ -238,6 +239,8 @@ export default function ClassDetailsScreen() {
   const [isLoadingResult, setIsLoadingResult] = useState(true);
   const [roster, setRoster] = useState<ClassBookingItem[]>([]);
 
+  const hasLoadedRef = useRef(false);
+
   const loadAll = useCallback(() => {
     if (authLoading || gymLoading || !token || !currentGymId || !classId) {
       setIsLoading(false);
@@ -247,7 +250,7 @@ export default function ClassDetailsScreen() {
     const client = createApiClient({ token });
 
     const load = async () => {
-      setIsLoading(true);
+      if (!hasLoadedRef.current) setIsLoading(true);
       setFetchError(null);
       try {
         const [scheduleRes, bookingsRes] = await Promise.all([
@@ -275,6 +278,7 @@ export default function ClassDetailsScreen() {
       } catch (err) {
         setFetchError(err instanceof Error ? err.message : i18n.t('classes.details.failedLoad'));
       } finally {
+        hasLoadedRef.current = true;
         setIsLoading(false);
       }
     };
@@ -335,6 +339,7 @@ export default function ClassDetailsScreen() {
   // Refetch class details on foreground resume — the booking/waitlist state may
   // have changed while the app was backgrounded (e.g. a waitlist promotion).
   useRefreshOnAppActive(loadAll);
+  useRefreshEvery(loadAll);
 
   const handleBook = async () => {
     if (!token || !currentGymId || !classId) return;
@@ -457,6 +462,12 @@ export default function ClassDetailsScreen() {
 
   const actionButtons = (
     <View style={isDesktop ? desktopStyles.actionContainer : styles.actionContainer}>
+      {(classData.state === 'booking_closed' || classData.state === 'in_progress') &&
+        (bookingStatus === 'booked' || bookingStatus === 'waitlisted') && (
+          <Text testID="cancel-closed-note" size="meta" tone={Ink.muted}>
+            {t('tabs.schedule.cancelClosed')}
+          </Text>
+        )}
       {canCancel && bookingStatus === 'waitlisted' && (
         <Button
           testID="leave-waitlist-btn"

@@ -39,6 +39,7 @@ import { formatTimeRange, todayInZone } from '@/utils/datetime';
 import { DayStrip } from '@/components/DayStrip';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
+import { useRefreshEvery } from '@/hooks/useRefreshEvery';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
 import { GymMenu } from '@/components/GymMenu';
@@ -189,10 +190,16 @@ interface CardActionButtonProps {
   onCancel: () => void;
   onWaitlist: () => void;
   isCancelling: boolean;
+  /** The class is past `published`: an own booking can no longer be cancelled. */
+  notPublished: boolean;
+  /** Past published but not over: say why the button is gone (nothing once completed). */
+  showClosedNote: boolean;
 }
 
 function CardActionButton({
   status,
+  notPublished,
+  showClosedNote,
   onBook,
   onCancel,
   onWaitlist,
@@ -207,6 +214,12 @@ function CardActionButton({
   // Non-published lifecycle states are display-only: no booking/waitlist action.
   if (status === 'closed' || status === 'in_progress' || status === 'completed') {
     return null;
+  }
+
+  if (notPublished && (status === 'booked' || status === 'waitlisted')) {
+    return showClosedNote ? (
+      <Text size="meta" tone={Ink.muted}>{t('tabs.schedule.cancelClosed')}</Text>
+    ) : null;
   }
 
   if (status === 'booked') {
@@ -303,6 +316,8 @@ function ClassCard({ item, onPress, onBook, onCancel, isCancelling }: ClassCardP
         onCancel={onCancel}
         onWaitlist={onBook}
         isCancelling={isCancelling}
+        notPublished={item.state !== 'published'}
+        showClosedNote={item.state === 'booking_closed' || item.state === 'in_progress'}
       />
     </Pressable>
   );
@@ -394,11 +409,17 @@ function ScheduleControls({
           <Text size="body" weight="semibold" tone={Ink.strong}>
             {formatWeekRange(weekDays)}
           </Text>
-          {anchorIso !== todayIso ? (
-            <Pressable testID="schedule-today" accessibilityRole="button" onPress={() => onAnchorChange(todayIso)}>
-              <Text size="meta" weight="semibold" tone={Ink.muted}>{t('tabs.schedule.today')}</Text>
-            </Pressable>
-          ) : null}
+          {/* Always mounted so the row keeps its height; hidden while already on today. */}
+          <Pressable
+            testID="schedule-today"
+            accessibilityRole="button"
+            disabled={anchorIso === todayIso}
+            accessibilityElementsHidden={anchorIso === todayIso}
+            importantForAccessibility={anchorIso === todayIso ? 'no-hide-descendants' : 'auto'}
+            style={anchorIso === todayIso ? { opacity: 0 } : undefined}
+            onPress={() => onAnchorChange(todayIso)}>
+            <Text size="meta" weight="semibold" tone={Ink.muted}>{t('tabs.schedule.today')}</Text>
+          </Pressable>
         </View>
         <Pressable
           testID="schedule-next-week"
@@ -553,6 +574,8 @@ export default function ScheduleScreen() {
   // Also refetch when the app returns to the foreground while this screen is the
   // one on display — focus alone won't fire if no navigation happened on resume.
   useRefreshOnAppActive(fetchData);
+  // Booking closes on a one-minute server tick; keep the cards honest while open.
+  useRefreshEvery(fetchData);
 
   const handleBookPress = (classId: string) => {
     if (!currentGymId) return;

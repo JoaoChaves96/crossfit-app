@@ -247,6 +247,7 @@
       "spots": "{{booked}} / {{capacity}} Plätze",
       "fullWaitlistOpen": "Voll · Warteliste offen",
       "cancelBooking": "Buchung stornieren",
+      "cancelClosed": "Buchung geschlossen. Stornieren ist nicht mehr möglich.",
       "leaveWaitlist": "Warteliste verlassen",
       "joinWaitlist": "Auf die Warteliste",
       "bookClass": "Klasse buchen",

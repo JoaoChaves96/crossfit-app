@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-05
+
+- **No cancel after booking closes; no layout shift on the schedule.** Booked or waitlisted athletes see "Booking closed. This can no longer be cancelled." instead of a Cancel button on the Schedule cards, My Bookings and Class Details (one new string, 8 locales); the "Today" link keeps its space instead of mounting and unmounting; Schedule, My Bookings and Class Details refetch every minute (the server closes booking on a one-minute tick) so a stale screen stops offering Cancel. Uncommitted.
+
 ## 2026-12-04
 
 - **Staff are athletes, one navigation for every role.** Active owners and coaches get the athlete schedule of their own gym (no rows, tenant-tested); every role gets the athlete's five tabs and one top-left sidebar button, owners and coaches keep the desktop rail (also beside the tab screens). Owner feedback pass: owner and coach screens now share the athlete's mobile header and five bottom tabs, and every drawer starts with the gym name. Uncommitted at the time of writing.

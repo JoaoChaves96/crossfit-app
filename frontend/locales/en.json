@@ -247,6 +247,7 @@
       "spots": "{{booked}} / {{capacity}} spots",
       "fullWaitlistOpen": "Full · Waitlist open",
       "cancelBooking": "Cancel Booking",
+      "cancelClosed": "Booking closed. This can no longer be cancelled.",
       "leaveWaitlist": "Leave Waitlist",
       "joinWaitlist": "Join Waitlist",
       "bookClass": "Book Class",

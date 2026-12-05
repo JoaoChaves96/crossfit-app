@@ -247,6 +247,7 @@
       "spots": "{{booked}} / {{capacity}} vagas",
       "fullWaitlistOpen": "Lotada · Lista de espera aberta",
       "cancelBooking": "Cancelar reserva",
+      "cancelClosed": "Reservas encerradas. Não é mais possível cancelar.",
       "leaveWaitlist": "Sair da lista de espera",
       "joinWaitlist": "Entrar na lista de espera",
       "bookClass": "Reservar aula",

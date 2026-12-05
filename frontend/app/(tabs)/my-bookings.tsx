@@ -6,7 +6,7 @@
  * Only the visual world changes — data fetching, handlers, copy, and
  * lifecycle/tenant logic are preserved exactly. No emoji as UI; drawn Ionicons.
  */
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   FlatList,
@@ -25,6 +25,7 @@ import { Space, Accent, Ink, Status } from '@/constants/design';
 import { SafeScreen } from '@/components/SafeScreen';
 import { formatShortDate, formatTime12h } from '@/utils/datetime';
 import { useRefreshOnAppActive } from '@/hooks/useRefreshOnAppActive';
+import { useRefreshEvery } from '@/hooks/useRefreshEvery';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { DesktopTopNav } from '@/components/DesktopTopNav';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -152,6 +153,9 @@ function UpcomingCard({ item, isCancelling, onViewDetails, onCancel }: UpcomingC
         <View style={styles.actionItem}>
           <Button variant="quiet" label={t('tabs.bookings.viewDetails')} onPress={onViewDetails} />
         </View>
+        {(item.state === 'booking_closed' || item.state === 'in_progress') && (
+          <Text size="meta" tone={Ink.muted}>{t('tabs.schedule.cancelClosed')}</Text>
+        )}
         {canCancel && (
           <View style={styles.actionItem}>
             <Button
@@ -349,6 +353,8 @@ export default function MyBookingsScreen() {
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<FilterTab>('upcoming');
 
+  const hasLoadedRef = useRef(false);
+
   const fetchData = useCallback(async () => {
     if (authLoading || gymLoading || !token || !currentGymId) {
       setIsLoading(false);
@@ -356,7 +362,8 @@ export default function MyBookingsScreen() {
     }
 
     try {
-      setIsLoading(true);
+      // Only the first load shows the spinner; later refreshes swap data silently.
+      if (!hasLoadedRef.current) setIsLoading(true);
       setError(null);
 
       const client = createApiClient({ token });
@@ -389,6 +396,7 @@ export default function MyBookingsScreen() {
       const message = err instanceof Error ? err.message : t('tabs.bookings.failedLoad');
       setError(message);
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [authLoading, gymLoading, token, currentGymId, t]);
@@ -406,6 +414,7 @@ export default function MyBookingsScreen() {
   // Also refetch on foreground resume while this screen is on display — focus
   // alone won't fire if the user reopens the app without navigating.
   useRefreshOnAppActive(fetchData);
+  useRefreshEvery(fetchData);
 
   const handleLogResult = (classId: string) => {
     if (!currentGymId) return;

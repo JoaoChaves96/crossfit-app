@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react-native';
 import ScheduleScreen from '@/app/(tabs)/schedule';
 import { AuthContext, AuthContextType } from '@/context/AuthContext';
@@ -447,6 +448,69 @@ describe('ScheduleScreen — lifecycle-state gating', () => {
       });
       expect(screen.queryByText('Book Class')).toBeNull();
       expect(screen.queryByText('Join Waitlist')).toBeNull();
+    });
+  });
+
+  describe('when the athlete is booked but booking has closed', () => {
+    it('replaces Cancel Booking with a "can no longer be cancelled" note', async () => {
+      // Arrange
+      const mockApi = createMockApiClient();
+      const cls = buildGymClass({ id: 'class-closed-booked', state: 'booking_closed', bookedCount: 8, capacity: 20 });
+      const booking = buildUserBooking({ classId: 'class-closed-booked', status: 'booked' });
+      mockApi.get.mockImplementation((url: string) => {
+        if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([cls]));
+        if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([booking]));
+        return Promise.reject(new Error(`Unexpected GET: ${url}`));
+      });
+
+      // Act
+      renderScreen(mockApi);
+
+      // Assert
+      await waitFor(() => {
+        expect(screen.getByText('Booking closed. This can no longer be cancelled.')).toBeTruthy();
+      });
+      expect(screen.queryByText('Cancel Booking')).toBeNull();
+    });
+  });
+
+  describe.each(['in_progress', 'completed'] as const)('when the athlete is booked and the class is %s', (state) => {
+    it('offers no Cancel Booking button', async () => {
+      // Arrange
+      const mockApi = createMockApiClient();
+      const cls = buildGymClass({ id: 'class-over', state, bookedCount: 8, capacity: 20 });
+      const booking = buildUserBooking({ classId: 'class-over', status: 'booked' });
+      mockApi.get.mockImplementation((url: string) => {
+        if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([cls]));
+        if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([booking]));
+        return Promise.reject(new Error(`Unexpected GET: ${url}`));
+      });
+
+      // Act
+      renderScreen(mockApi);
+
+      // Assert
+      await screen.findByTestId('athlete-class-card-class-over');
+      expect(screen.queryByText('Cancel Booking')).toBeNull();
+    });
+  });
+
+  describe('the "Today" link', () => {
+    it('stays mounted on today\'s week so the controls never change height', async () => {
+      // Arrange
+      const mockApi = createMockApiClient();
+      mockApi.get.mockImplementation((url: string) => {
+        if (url.includes('/classes')) return Promise.resolve(buildScheduleResponse([buildGymClass()]));
+        if (url.includes('/bookings')) return Promise.resolve(buildBookingsResponse([]));
+        return Promise.reject(new Error(`Unexpected GET: ${url}`));
+      });
+
+      // Act
+      renderScreen(mockApi);
+
+      // Assert
+      const today = await screen.findByTestId('schedule-today', { includeHiddenElements: true });
+      expect(StyleSheet.flatten(today.props.style)?.opacity).toBe(0);
     });
   });
 
