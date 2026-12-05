@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AuthService } from '../../domain/auth/auth.service';
+import { EmailVerificationService } from '../../domain/auth/email-verification.service';
 import { PasswordResetService } from '../../domain/auth/password-reset.service';
 import { PasswordChangeService } from '../../domain/auth/password-change.service';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -27,6 +28,8 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SwitchGymContextDto } from './dto/switch-gym-context.dto';
 import { ValidateResetTokenResponseDto } from './dto/validate-reset-token-response.dto';
@@ -38,18 +41,20 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly passwordResetService: PasswordResetService,
     private readonly passwordChangeService: PasswordChangeService,
+    private readonly emailVerificationService: EmailVerificationService,
   ) {}
 
   @Post('register')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Register a new user account and receive a JWT token',
+    summary: 'Register a new user account',
+    description:
+      'Creates an unverified account and emails a verification link. Returns 200 with an empty body and NO token: the account cannot log in until the link is opened (POST /api/auth/verify-email).',
   })
   @ApiBody({ type: RegisterDto })
   @ApiResponse({
     status: 200,
-    description: 'Registration successful. Returns a signed JWT access token.',
-    type: LoginResponseDto,
+    description: 'Account created; verification email sent.',
   })
   @ApiResponse({
     status: 400,
@@ -59,14 +64,14 @@ export class AuthController {
     status: 409,
     description: 'Registration failed.',
   })
-  async register(@Body() body: RegisterDto): Promise<LoginResponseDto> {
-    const accessToken = await this.authService.register(
+  async register(@Body() body: RegisterDto): Promise<void> {
+    const user = await this.authService.register(
       body.email,
       body.password,
       body.name,
       body.locale,
     );
-    return { accessToken };
+    await this.emailVerificationService.sendFor(user);
   }
 
   @Post('login')
@@ -81,6 +86,11 @@ export class AuthController {
   @ApiResponse({
     status: 401,
     description: 'Invalid credentials.',
+  })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Correct credentials but the email address is not verified yet. Body: { code: "EMAIL_NOT_VERIFIED" }. Only returned after the password checks out.',
   })
   @ApiResponse({
     status: 400,
@@ -190,6 +200,49 @@ export class AuthController {
       body.password,
     );
     return { accessToken };
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Verify an email address using a link token',
+    description:
+      'Marks the account verified and signs the user in: the response carries a JWT, as login does.',
+  })
+  @ApiBody({ type: VerifyEmailDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Email verified. Returns a signed JWT access token.',
+    type: LoginResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description:
+      'The link is unknown, expired or already used — the three are deliberately indistinguishable. Also returned for validation errors.',
+  })
+  async verifyEmail(@Body() body: VerifyEmailDto): Promise<LoginResponseDto> {
+    const accessToken = await this.emailVerificationService.verify(body.token);
+    return { accessToken };
+  }
+
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Send a new verification link',
+    description:
+      'Always returns 200 with an empty body — unknown address, already verified, throttled (one per 2 minutes) and sent alike — so it is not an account-enumeration oracle.',
+  })
+  @ApiBody({ type: ResendVerificationDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Request accepted. Reveals nothing about the address.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Validation error (malformed email).',
+  })
+  async resendVerification(@Body() body: ResendVerificationDto): Promise<void> {
+    await this.emailVerificationService.resend(body.email);
   }
 
   @Post('change-password')

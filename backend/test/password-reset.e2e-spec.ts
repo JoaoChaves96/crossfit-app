@@ -86,8 +86,8 @@ describe('Password Reset (e2e)', () => {
     dataSource = moduleFixture.get(DataSource);
 
     await dataSource.query(
-      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt")
-       VALUES ($1, $2, 'Reset Fixture', $3, 'active', NOW())`,
+      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt", "emailVerifiedAt")
+       VALUES ($1, $2, 'Reset Fixture', $3, 'active', NOW(), NOW())`,
       [userId, email, await bcrypt.hash(originalPassword, 10)],
     );
   }, 30000);

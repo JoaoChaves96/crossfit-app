@@ -17,6 +17,7 @@ import { NotificationEntity } from '../domain/notification/entities/notification
 import { PushTokenEntity } from '../domain/notification/entities/push-token.entity';
 import { ClassSeriesEntity } from '../domain/class-series/entities/class-series.entity';
 import { PasswordResetTokenEntity } from '../domain/auth/entities/password-reset-token.entity';
+import { EmailVerificationTokenEntity } from '../domain/auth/entities/email-verification-token.entity';
 import { MovementEntity } from '../domain/personal-record/entities/movement.entity';
 import { PersonalRecordEntity } from '../domain/personal-record/entities/personal-record.entity';
 
@@ -40,6 +41,7 @@ export const entities = [
   PushTokenEntity,
   ClassSeriesEntity,
   PasswordResetTokenEntity,
+  EmailVerificationTokenEntity,
   MovementEntity,
   PersonalRecordEntity,
 ];

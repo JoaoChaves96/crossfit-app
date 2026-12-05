@@ -32,6 +32,10 @@ export class UserEntity {
   @Column('varchar', { nullable: true })
   locale: string | null;
 
+  /** When the address was proven by clicking the emailed link; null means unverified and login is refused. */
+  @Column({ type: 'timestamp', nullable: true })
+  emailVerifiedAt: Date | null;
+
   @Column({
     type: 'varchar',
     enum: ['active', 'inactive', 'pending'],

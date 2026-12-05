@@ -51,9 +51,9 @@ describe('User locale (e2e)', () => {
 
     const hash = await bcrypt.hash(password, 10);
     await dataSource.query(
-      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt")
-       VALUES ($1, $2, 'Locale A', $5, 'active', NOW()),
-              ($3, $4, 'Locale B', $5, 'active', NOW())`,
+      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt", "emailVerifiedAt")
+       VALUES ($1, $2, 'Locale A', $5, 'active', NOW(), NOW()),
+              ($3, $4, 'Locale B', $5, 'active', NOW(), NOW())`,
       [userAId, emailA, userBId, emailB, hash],
     );
     tokenA = await login(emailA);

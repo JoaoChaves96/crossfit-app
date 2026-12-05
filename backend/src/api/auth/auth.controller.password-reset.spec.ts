@@ -3,6 +3,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from '../../domain/auth/auth.service';
 import { PasswordResetService } from '../../domain/auth/password-reset.service';
 import { PasswordChangeService } from '../../domain/auth/password-change.service';
+import { EmailVerificationService } from '../../domain/auth/email-verification.service';
 
 describe('AuthController — password reset', () => {
   let controller: AuthController;
@@ -22,6 +23,7 @@ describe('AuthController — password reset', () => {
         { provide: AuthService, useValue: {} },
         { provide: PasswordResetService, useValue: reset },
         { provide: PasswordChangeService, useValue: {} },
+        { provide: EmailVerificationService, useValue: {} },
       ],
     }).compile();
 

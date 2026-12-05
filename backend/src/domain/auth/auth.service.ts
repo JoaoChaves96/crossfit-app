@@ -25,12 +25,18 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+  /**
+   * Create an unverified account. No token is returned: the caller sends the
+   * verification email (EmailVerificationService depends on this service, so
+   * it cannot be called from here), and the account is unusable until the
+   * link is opened.
+   */
   async register(
     email: string,
     password: string,
     name: string,
     locale?: string,
-  ): Promise<string> {
+  ): Promise<UserEntity> {
     const existing = await this.userRepository.findOne({ where: { email } });
     if (existing) {
       throw new ConflictException('Registration failed.');
@@ -44,17 +50,9 @@ export class AuthService {
       name,
       locale: locale ?? null,
       status: 'active',
+      emailVerifiedAt: null,
     });
-    await this.userRepository.save(user);
-
-    const payload = {
-      sub: user.id,
-      email: user.email,
-      gymId: null,
-      role: null,
-    };
-
-    return this.jwtService.sign(payload);
+    return this.userRepository.save(user);
   }
 
   async login(email: string, password: string): Promise<string> {
@@ -67,6 +65,15 @@ export class AuthService {
     const passwordValid = await verifyPassword(password, user.passwordHash);
     if (!passwordValid) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // After the password check, never before: a 403 on a wrong password would
+    // tell a stranger the address has an account.
+    if (!user.emailVerifiedAt) {
+      throw new ForbiddenException({
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Email not verified',
+      });
     }
 
     const { gymId, role } = await this.resolveGymContext(user.id);

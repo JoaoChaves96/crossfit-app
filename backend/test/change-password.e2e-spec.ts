@@ -81,9 +81,9 @@ describe('Change Password (e2e)', () => {
 
     const passwordHash = await bcrypt.hash(originalPassword, 10);
     await dataSource.query(
-      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt")
-       VALUES ($1, $2, 'Change Fixture A', $4, 'active', NOW()),
-              ($3, $5, 'Change Fixture B', $4, 'active', NOW())`,
+      `INSERT INTO users (id, email, name, "passwordHash", status, "createdAt", "emailVerifiedAt")
+       VALUES ($1, $2, 'Change Fixture A', $4, 'active', NOW(), NOW()),
+              ($3, $5, 'Change Fixture B', $4, 'active', NOW(), NOW())`,
       [userAId, emailA, userBId, passwordHash, emailB],
     );
 
