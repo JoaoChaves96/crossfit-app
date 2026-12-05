@@ -47,6 +47,12 @@ environment for a production-ready one.
       `NODE_ENV=production`, so staging and production are both private. Type generation is
       unaffected: `npm run generate:api-types` reads the LOCAL backend. To inspect a deployed
       build, set the `API_DOCS_ENABLED=true` Fly secret temporarily.
+- [ ] **Google sign-in on production.** The OAuth client needs the production web origin under
+      "Authorised JavaScript origins", and the consent screen must be published ("In production"; it
+      is in "Testing", which allows listed test users only). Set `GOOGLE_CLIENT_ID` on the production
+      API and `EXPO_PUBLIC_GOOGLE_CLIENT_ID` in the production web build. Staging needs the same two:
+      `fly secrets set GOOGLE_CLIENT_ID=<id> -a boxops-api-staging` and a GitHub Actions repository
+      variable `GOOGLE_CLIENT_ID`.
 - [ ] **Turn the Cloudflare proxy on for `api.boxops.dev`, with SSL mode Full (strict).**
       Deferred from Task 3: the record is a grey cloud today because Fly terminates TLS itself
       and proxying it without Full (strict) would have downgraded the hop. Doing it properly

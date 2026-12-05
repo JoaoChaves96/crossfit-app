@@ -57,6 +57,7 @@ appended to the end of their area and added to the index.
 | A Wrong Current Password Is 400, Not 401 | Auth and security | 2026-08-23 | active |
 | The "Your Password Was Changed" Email Carries No Link | Auth and security | 2026-08-23 | active |
 | An Account Is Unusable Until Its Email Is Verified | Auth and security | 2026-12-05 | active |
+| Google Sign-In Merges By Verified Email; Linking An Unverified Account Clears Its Password | Auth and security | 2026-12-05 | active |
 | API Docs Are Private In Production | Auth and security | 2026-11-28 | active |
 | Schema Changes Travel With A Migration | Infrastructure and staging | - | active |
 | Staging Provisioning: Fly `fra`, not `mad` | Infrastructure and staging | 2026-08-21 | active |
@@ -952,6 +953,24 @@ and it would have made merging a social sign-in into an existing account by emai
 chose "blocked until verified" over limited access: it is the simplest to reason about, and limited
 access would need a verified check in every guard and screen. Verification is a prerequisite for social
 login, which will treat a provider-verified email as proof of ownership.
+
+## Google Sign-In Merges By Verified Email; Linking An Unverified Account Clears Its Password (2026-12-05)
+
+**Decision:** The web app gets a Google ID token from Google's own button and `POST /api/auth/social`
+verifies it (signature, expiry, audience = our client id, `email_verified` required; one 401 for every
+failure, 503 when `GOOGLE_CLIENT_ID` is unset). The user is found by Google id (`socialLoginId`
+`google:<sub>`), else by email compared case-insensitively, else created passwordless and verified. An
+existing account with that email is **merged into, never duplicated**. If its address was never
+verified, linking verifies it and clears its password hash. A different Google id on the same email is
+refused with 409, never overwritten. Google only for now; Apple and native sign-in are deferred until
+native apps exist.
+
+**Rationale:** The owner wants registration and login to be one click, and a second account for the same
+person would split their data. Merging by email is only safe when the provider proves the address, and
+even then an unverified account may belong to someone who registered another person's address with their
+own password, so that password must not survive the merge. Accepted limit: no `nonce` on the Google
+credential, so a captured, still-valid ID token (about an hour) could be replayed against the endpoint;
+capturing it needs the same position that yields the user's session.
 
 ## API Docs Are Private In Production (2026-11-28)
 
