@@ -56,6 +56,7 @@ appended to the end of their area and added to the index.
 | A Password Reset Revokes No Existing Sessions | Auth and security | 2026-08-22 | active |
 | A Wrong Current Password Is 400, Not 401 | Auth and security | 2026-08-23 | active |
 | The "Your Password Was Changed" Email Carries No Link | Auth and security | 2026-08-23 | active |
+| An Account Is Unusable Until Its Email Is Verified | Auth and security | 2026-12-05 | active |
 | API Docs Are Private In Production | Auth and security | 2026-11-28 | active |
 | Schema Changes Travel With A Migration | Infrastructure and staging | - | active |
 | Staging Provisioning: Fly `fra`, not `mad` | Infrastructure and staging | 2026-08-21 | active |
@@ -934,6 +935,23 @@ trains users to click that shape. There is also nothing honest to link *to*: wit
 session revocation (see "A Password Reset Revokes No Existing Sessions" above) and no session
 list in the MVP, a "secure my account" destination would be a lie. Notice is the
 whole product. Do not add a CTA to it later without solving revocation first.
+
+## An Account Is Unusable Until Its Email Is Verified (2026-12-05)
+
+**Decision:** Registering creates the account but returns no token. Login with a correct password on an
+account whose `emailVerifiedAt` is null is refused with `403 { code: "EMAIL_NOT_VERIFIED" }`; a wrong
+password stays the plain `401`, so the 403 never reveals that an address has an account. Opening the
+emailed link (24 hours, single use, hashed at rest) marks the address verified and signs the user in.
+Resend answers identically for every address and is throttled to one per 2 minutes. Every account that
+existed before the migration is marked verified, so nobody is locked out. Invites need no special
+case: accepting one already requires an account that is logged in with the invited address.
+
+**Rationale:** Registration never checked that the address belonged to the registrant, so anyone could
+register someone else's email with their own password. That is a spam and impersonation hole by itself,
+and it would have made merging a social sign-in into an existing account by email unsafe. The owner
+chose "blocked until verified" over limited access: it is the simplest to reason about, and limited
+access would need a verified check in every guard and screen. Verification is a prerequisite for social
+login, which will treat a provider-verified email as proof of ownership.
 
 ## API Docs Are Private In Production (2026-11-28)
 

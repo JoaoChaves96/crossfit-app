@@ -6,6 +6,7 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-05
 
+- **Email verification: a new account cannot log in until its emailed link is opened.** Register returns no token and mails a 24 h single-use link (8 locales); login answers a correct password on an unverified account with 403 `EMAIL_NOT_VERIFIED`; existing users grandfathered by migration `1788602400000`; `verify-email` signs the user in, `resend-verification` is throttled to one per 2 minutes. Design `docs/log/specs/2026-12-05-email-verification-design.md`, plan `docs/log/plans/2026-12-05-email-verification.md`. Uncommitted.
 - **Desktop top nav hidden for owners and coaches.** Their left rail already lists the five tabs; athletes keep the top nav.
 - **Backend e2e no longer races, dead nav keys gone.** `athlete-schedule.e2e-spec.ts` cleans up only its own rows (it deleted whole tables and broke parallel suites); `nav.dashboard` and `nav.classes` removed from all 8 locales. Uncommitted.
 - **No cancel after booking closes; no layout shift on the schedule.** Booked or waitlisted athletes see "Booking closed. This can no longer be cancelled." instead of a Cancel button on the Schedule cards, My Bookings and Class Details (one new string, 8 locales); the "Today" link keeps its space instead of mounting and unmounting; Schedule, My Bookings and Class Details refetch every minute (the server closes booking on a one-minute tick) so a stale screen stops offering Cancel. Uncommitted.

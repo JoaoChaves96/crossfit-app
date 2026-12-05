@@ -38,7 +38,7 @@ Any new user-visible string is translated in the same change, in all enabled lan
 Only after step 6.
 
 - Frontend (automated): `frontend/__tests__/i18n/locales.parity.test.ts` checks identical key sets, identical `{{placeholder}}` sets, non-empty values and per-locale plural suffix sets from `Intl.PluralRules`. It is the only automated check for empty values and placeholders.
-- Backend (partly manual): `tsc` only proves the locale key exists in each `Record<Locale, ...>`. `DICTIONARY` is `Record<Locale, Partial<Record<Type, Fmt>>>`, so a missing notification type silently falls back to English, and `backend/src/domain/notification/notification-copy.spec.ts` only exercises pt-PT output and the fallback. Types do not catch empty strings or wrong placeholders in the email `COPY` objects. Review by hand: the five notification types (`booking_confirmed`, `waitlist_promoted`, `class_cancelled`, `class_changed`, `class_reminder`) and the three emails (invite, password reset, password changed).
+- Backend (partly manual): `tsc` only proves the locale key exists in each `Record<Locale, ...>`. `DICTIONARY` is `Record<Locale, Partial<Record<Type, Fmt>>>`, so a missing notification type silently falls back to English, and `backend/src/domain/notification/notification-copy.spec.ts` only exercises pt-PT output and the fallback. Types do not catch empty strings or wrong placeholders in the email `COPY` objects. Review by hand: the five notification types (`booking_confirmed`, `waitlist_promoted`, `class_cancelled`, `class_changed`, `class_reminder`) and the four emails (invite, password reset, password changed, email verification).
 
 ```
 cd frontend && npx jest __tests__/i18n

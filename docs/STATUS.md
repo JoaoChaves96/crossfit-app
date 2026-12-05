@@ -11,7 +11,7 @@ they disagree, and history lives in `docs/log/`.**
 
 | Area | What works | Where |
 |---|---|---|
-| Accounts and auth | Register, login (JWT), forgot and reset password, change password, switch active gym, invites for athletes and coaches (accept flow), password and invite emails (Resend) | `backend/src/api/auth/`, `api/invite/`; screens `login`, `register`, `forgot-password`, `reset-password/[token]`, `invite/[inviteToken]`, `(tabs)/profile` |
+| Accounts and auth | Register (the account stays unusable until the emailed link is opened, then login is allowed), login (JWT), email verification with resend, forgot and reset password, change password, switch active gym, invites for athletes and coaches (accept flow), password and invite emails (Resend) | `backend/src/api/auth/`, `api/invite/`; screens `login`, `register`, `verify-email/[token]`, `forgot-password`, `reset-password/[token]`, `invite/[inviteToken]`, `(tabs)/profile` |
 | Gym setup | Create a gym, profile (name, description, location, timezone, logo URL), one gym per owner, a gym freezes read-only when suspended | `api/gym/`, `GymProfileController`; `gym-setup`, `components/gym-settings/ProfileTab` |
 | Gym configuration | Spaces, class types, membership plans | `GymConfigurationController`; `components/gym-settings/*Tab` |
 | Classes | Create, edit, delete; weekly recurring series (create; cancel or edit "this and following"); programming; lifecycle Published → Booking Closed → In Progress → Completed → Archived, advanced every minute by a scheduler or manually; start time stored as an instant in the gym's own timezone | `ClassSchedulingController`, `ClassProgrammingController`, `class-lifecycle.scheduler.ts`; `create-class`, `edit-class`, `class-management/*` |
@@ -37,6 +37,7 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **QR-code join.** Joining is by invite link only.
 - **Opening hours and amenities** on the gym profile (a logo URL exists).
 - **Social login.** A `socialLoginId` column exists on users; there is no flow.
+- **Native app link hand-off.** Email links (invite, reset, and soon verification) open the web app in a browser. Opening the native iOS/Android app instead needs universal links and app links, to be done once native apps are built and distributed (`docs/log/specs/2026-12-05-email-verification-design.md`).
 - **Personal records, beyond v1:** favourites, sort, export, a coach or owner view (needs a visibility decision first), and the wider catalogue (Notables, Games, gymnastics, monostructural).
 - **Push notifications.** Device tokens can be registered, but nothing sends a push. Declared out of MVP scope.
 - **Platform admin** (Phase 4): `ApproveGymRegistration`, `RequestGymInfo`, `SuspendGym`, `UnsuspendGym`. Definitions are in `docs/product/COMMAND_MODEL.md`; none is built, and there is no admin actor in MVP. The operator suspends a gym with `scripts/gym-status.sh` (see `docs/DECISIONS.md`). Every role sees a "This gym is suspended" bar (`GymSuspendedBanner`, fed by `status` on `GET /api/me/gyms`); a blocked write still shows the generic 403 copy.
