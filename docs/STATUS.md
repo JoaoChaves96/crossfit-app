@@ -49,7 +49,6 @@ Present in `docs/product/PRODUCT.md` scope but absent from the code (each checke
 - **Board:** https://trello.com/b/Za3LFnL0 (Backlog is empty as of the last verification).
 - **Before production** (`docs/dev/PRE_PROD_CHECKLIST.md`): backups and a tested restore (deferred until production), real monitoring and a pager (a scheduled smoke check exists and emails on failure), and the Cloudflare proxy for `api.boxops.dev`.
 - **Profile photos on production:** dev and staging are verified with real uploads (2026-12-02); production has no bucket, domain or token until it exists (`docs/dev/PRE_PROD_CHECKLIST.md`).
-- **Reload flicker on many screens:** refreshing a page briefly shows the guard message ("Please select a gym and log in" on Schedule, My Bookings and Training History; "Access denied" on Members and other owner screens), then the spinner, then the real screen. Screens check `user`/`token`/`currentGymId` before auth and gym have restored from storage. Likely one fix in the root layout (hold the app on a spinner until both finish loading) rather than per screen; check it covers every guarded screen. Not fixed yet.
 - **Deferred:** the full remote end-to-end harness against staging (`docs/log/plans/2026-08-21-staging-phases-4-6.md`, Task 9); a read-only smoke test covers deploys instead.
 
 ## Where to look

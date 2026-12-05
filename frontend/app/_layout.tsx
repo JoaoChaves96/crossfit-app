@@ -14,6 +14,7 @@ import { LocaleProvider } from '@/context/LocaleContext';
 import { GymProvider } from '@/context/GymContext';
 import { NotificationsProvider } from '@/context/NotificationsContext';
 import { GymSuspendedBanner } from '@/components/GymSuspendedBanner';
+import { SessionGate } from '@/components/SessionGate';
 
 const DEV_BOOTSTRAP_ROUTE = '/dev-bootstrap';
 
@@ -139,6 +140,7 @@ export default function RootLayout() {
               />
             )}
           </Stack>
+          <SessionGate />
           </View>
           <StatusBar style="auto" />
           </ThemeProvider>
