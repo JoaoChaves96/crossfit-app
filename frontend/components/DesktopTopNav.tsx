@@ -6,6 +6,7 @@ import { Text } from '@/components/cleanink';
 import { Accent, Ground, Line, Space } from '@/constants/design';
 import { NotificationBell } from '@/components/NotificationBell';
 import { GymMenu } from '@/components/GymMenu';
+import { useAuth } from '@/hooks/useAuth';
 
 // testIDs deliberately match the bottom tab bar's `tabBarButtonTestID`s. The two
 // bars are the same destination in different layouts — one is hidden on desktop,
@@ -23,11 +24,16 @@ export function DesktopTopNav() {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
+  const { user } = useAuth();
 
   const isActive = (path: string) => {
     const segment = path.split('/').pop() ?? '';
     return pathname.includes(segment);
   };
+
+  // Owners and coaches already have the left rail (AppSidebar's DesktopNav) with these same
+  // five destinations; a second bar would duplicate it.
+  if (user?.role === 'owner' || user?.role === 'coach') return null;
 
   return (
     <View style={navStyles.topBar}>
