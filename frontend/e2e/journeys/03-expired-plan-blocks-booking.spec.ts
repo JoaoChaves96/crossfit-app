@@ -88,12 +88,12 @@ test('an athlete whose plan lapsed earlier today cannot book, and can once it is
 
   // The whole schedule is refused, not merely this class — the athlete is told
   // something, then shown no classes at all.
-  await expect(page.getByTestId('schedule-error')).toHaveText(REFUSAL_COPY, {
-    timeout: 20_000,
-  });
+  // The schedule explains it as a missing plan rather than a permission error.
+  await expect(page.getByTestId('no-plan-notice')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('schedule-error')).toHaveCount(0);
   // Anchored on the refusal the athlete was just shown: this screen has no class
   // the athlete may see, so the error IS the proof that it rendered.
-  await expectClassNotVisibleToAthlete(page, cls.id, { testId: 'schedule-error' });
+  await expectClassNotVisibleToAthlete(page, cls.id, { testId: 'no-plan-notice' });
 
   // Opening the class directly, as a deep link or a stale card would: there is
   // no booking control on any route, not just no card to press.
