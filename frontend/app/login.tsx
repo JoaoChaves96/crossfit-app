@@ -12,8 +12,9 @@ import { GymContext } from '@/context/GymContext';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { createApiClient, ApiError } from '@/utils/api-client';
 import { routeForRole } from '@/utils/routeForRole';
-import { Ink, Status } from '@/constants/design';
+import { Ink, Space, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
+import { ResendVerification } from '@/components/auth/ResendVerification';
 import { styles } from '@/screen-styles/login.styles';
 
 // ─── Local type for login response (not in Swagger schema) ────────────────────
@@ -34,6 +35,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notVerified, setNotVerified] = useState(false);
 
   // Keep the focused field above the on-screen keyboard (mobile only).
   const kb = useKeyboardAwareScroll();
@@ -58,6 +60,7 @@ export default function LoginScreen() {
     }
 
     setError(null);
+    setNotVerified(false);
     setIsLoading(true);
 
     try {
@@ -82,6 +85,12 @@ export default function LoginScreen() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError(t('auth.login.wrongCredentials'));
+      } else if (
+        err instanceof ApiError &&
+        err.status === 403 &&
+        err.detail.includes('EMAIL_NOT_VERIFIED')
+      ) {
+        setNotVerified(true);
       } else if (err instanceof ApiError) {
         // The api-client already maps network failure, 429 and 5xx to user copy.
         setError(err.message);
@@ -158,6 +167,16 @@ export default function LoginScreen() {
           {/* Inline error */}
           {error !== null ? (
             <Text size="meta" tone={Status.danger} style={styles.errorText}>{error}</Text>
+          ) : null}
+
+          {/* Correct password, unverified address: say so and offer the link again. */}
+          {notVerified ? (
+            <View style={{ gap: Space.sm }}>
+              <Text testID="login-not-verified" size="meta" tone={Ink.muted}>
+                {t('auth.login.notVerified')}
+              </Text>
+              <ResendVerification email={email.trim()} />
+            </View>
           ) : null}
 
           {/* Submit button */}

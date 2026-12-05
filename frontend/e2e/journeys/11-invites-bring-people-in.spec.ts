@@ -15,7 +15,7 @@ import { expect, newActorPage, test } from '../fixtures';
 import { loginAs, fillStable, visibleTestId } from '../helpers/auth';
 import { createClassViaForm, openOwnerSection } from '../helpers/actions';
 import { bookableDay } from '../helpers/dates';
-import { seedGym, withDb } from '../helpers/seed';
+import { markEmailVerified, seedGym, withDb } from '../helpers/seed';
 
 /** The WOD the new coach writes; asserted back after a reload, so it is shared. */
 const WOD = '21-15-9 thrusters';
@@ -160,17 +160,24 @@ test('an invited stranger registers, accepts, and works as a coach', async ({ pa
     await fillStable(coach.getByTestId('register-password-input'), 'password123');
     await coach.getByTestId('register-submit-btn').click();
 
-    // ── …and is returned to acceptance to finish the job ───────────────────
-    // Pinned to the visible copy: registering was a pushed route over the
-    // acceptance screen, so the first instance is still mounted underneath.
+    // ── …is told to check their inbox, and cannot sign in yet ──────────────
+    // Registering no longer signs anyone in: the address has to be verified.
+    await expect(coach.getByTestId('register-check-inbox')).toBeVisible({ timeout: 20_000 });
+    // The link lives only in the email, so the address is marked verified in the
+    // e2e database, as `seedUser` does.
+    await markEmailVerified(inviteeEmail);
+
+    // ── …logs in, and returns to the invite link to finish the job ──────────
+    await loginAs(coach, { email: inviteeEmail, password: 'password123' });
+    await coach.goto(`/invite/${inviteToken}`);
     await expect(coach).toHaveURL(new RegExp(`invite/${inviteToken}`), { timeout: 20_000 });
     const joinBtn = visibleTestId(coach, 'invite-join-btn');
     await expect(joinBtn).toBeVisible({ timeout: 20_000 });
     await joinBtn.click();
 
-    // The coach's own home, reached with NO login step anywhere in this test.
-    // That absence is the re-signed token under test: the token this browser
-    // arrived with carried no gym and no role.
+    // The coach's own home, reached without logging in again after accepting.
+    // That is the re-signed token under test: the token this browser logged in
+    // with carried no gym and no role.
     await expect(coach).toHaveURL(/coach-classes/, { timeout: 20_000 });
 
     // ── The owner now has a coach, not an invitee ─────────────────────────

@@ -73,7 +73,8 @@
       "submit": "Iniciar sessão",
       "forgotLink": "Esqueceste-te da palavra-passe?",
       "noAccount": "Ainda não tens conta?",
-      "signUp": "Registar"
+      "signUp": "Registar",
+      "notVerified": "Confirma o teu email para iniciares sessão. Enviámos-te uma ligação."
     },
     "register": {
       "tagline": "Cria a tua conta",
@@ -83,7 +84,9 @@
       "emailTaken": "Já existe uma conta com este email.",
       "badRequest": "Verifica os teus dados e tenta novamente.",
       "haveAccount": "Já tens conta?",
-      "logIn": "Iniciar sessão"
+      "logIn": "Iniciar sessão",
+      "checkInboxTitle": "Vê a tua caixa de entrada",
+      "checkInboxBody": "Enviámos uma ligação de verificação para {{email}}. Abre-a para ativares a tua conta."
     },
     "forgot": {
       "taglineForm": "Repõe a tua palavra-passe",
@@ -142,6 +145,14 @@
       "expires": "Expira em",
       "decline": "Recusar",
       "backToLogin": "Voltar ao início de sessão"
+    },
+    "verify": {
+      "resend": "Reenviar email",
+      "resent": "Email enviado.",
+      "verifying": "A confirmar o teu email…",
+      "invalidTitle": "Ligação indisponível",
+      "invalid": "Esta ligação de verificação expirou ou já foi usada. Inicia sessão para receberes uma nova.",
+      "requestNew": "Ir para o início de sessão"
     }
   },
   "onboarding": {

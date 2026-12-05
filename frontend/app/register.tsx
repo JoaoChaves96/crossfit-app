@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ScrollView,
@@ -7,25 +7,18 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AuthContext } from '@/context/AuthContext';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { ApiError, createApiClient } from '@/utils/api-client';
 import { detectDeviceLocale } from '@/i18n/locales';
 import { Ink, Status } from '@/constants/design';
 import { Text, Icon, Button, PasswordField } from '@/components/cleanink';
+import { ResendVerification } from '@/components/auth/ResendVerification';
 import { styles } from '@/screen-styles/register.styles';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface RegisterResponse {
-  accessToken: string;
-}
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const auth = useContext(AuthContext);
   const { t } = useTranslation();
   const { email: emailParam, inviteToken } = useLocalSearchParams<{
     email?: string;
@@ -40,6 +33,9 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  // Set once the account exists: registering no longer signs anyone in, the
+  // address must be verified first.
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
   // Keep the focused field above the on-screen keyboard (mobile only).
   const kb = useKeyboardAwareScroll();
@@ -55,20 +51,13 @@ export default function RegisterScreen() {
 
     try {
       const client = createApiClient({});
-      const response = await client.post<RegisterResponse>('/api/auth/register', {
+      await client.post('/api/auth/register', {
         name,
         email,
         password,
         locale: detectDeviceLocale(),
       });
-
-      await auth?.login(response.accessToken);
-
-      if (fromInvite) {
-        router.replace(`/invite/${inviteToken}` as never);
-      } else {
-        router.replace('/no-gym' as never);
-      }
+      setRegisteredEmail(email.trim());
     } catch (err) {
       const status = err instanceof ApiError ? err.status : (err as { status?: number }).status;
       if (status === 409) {
@@ -109,6 +98,27 @@ export default function RegisterScreen() {
             </Text>
           </View>
 
+          {registeredEmail !== null ? (
+            <View style={styles.formCard}>
+              <View style={styles.sentBody}>
+                <View style={styles.sentIcon}>
+                  <Icon name="mail" size={24} tone={Ink.faint} />
+                </View>
+                <Text size="title" weight="semibold">
+                  {t('auth.register.checkInboxTitle')}
+                </Text>
+                <Text
+                  testID="register-check-inbox"
+                  size="body"
+                  tone={Ink.muted}
+                  style={styles.sentMessage}>
+                  {t('auth.register.checkInboxBody', { email: registeredEmail })}
+                </Text>
+                <ResendVerification email={registeredEmail} />
+              </View>
+            </View>
+          ) : (
+            <>
           {/* Form Card */}
           <View style={styles.formCard}>
             {/* Name Field */}
@@ -175,6 +185,8 @@ export default function RegisterScreen() {
               loading={isLoading}
             />
           </View>
+            </>
+          )}
 
           {/* Footer */}
           <View style={styles.footer}>

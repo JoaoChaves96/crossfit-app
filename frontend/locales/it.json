@@ -73,7 +73,8 @@
       "submit": "Accedi",
       "forgotLink": "Password dimenticata?",
       "noAccount": "Non hai un account?",
-      "signUp": "Registrati"
+      "signUp": "Registrati",
+      "notVerified": "Verifica la tua email per accedere. Ti abbiamo inviato un link."
     },
     "register": {
       "tagline": "Crea il tuo account",
@@ -83,7 +84,9 @@
       "emailTaken": "Esiste già un account con questa email.",
       "badRequest": "Controlla i dati e riprova.",
       "haveAccount": "Hai già un account?",
-      "logIn": "Accedi"
+      "logIn": "Accedi",
+      "checkInboxTitle": "Controlla la tua casella di posta",
+      "checkInboxBody": "Abbiamo inviato un link di verifica a {{email}}. Aprilo per attivare il tuo account."
     },
     "forgot": {
       "taglineForm": "Reimposta la password",
@@ -142,6 +145,14 @@
       "expires": "Scade",
       "decline": "Rifiuta",
       "backToLogin": "Torna all'accesso"
+    },
+    "verify": {
+      "resend": "Invia di nuovo l'email",
+      "resent": "Email inviata.",
+      "verifying": "Verifica della tua email…",
+      "invalidTitle": "Link non disponibile",
+      "invalid": "Questo link di verifica è scaduto o è già stato usato. Accedi per riceverne uno nuovo.",
+      "requestNew": "Vai all'accesso"
     }
   },
   "onboarding": {

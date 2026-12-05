@@ -73,7 +73,8 @@
       "submit": "Anmelden",
       "forgotLink": "Passwort vergessen?",
       "noAccount": "Noch kein Konto?",
-      "signUp": "Registrieren"
+      "signUp": "Registrieren",
+      "notVerified": "Bestätige deine E-Mail-Adresse, um dich anzumelden. Wir haben dir einen Link geschickt."
     },
     "register": {
       "tagline": "Erstelle dein Konto",
@@ -83,7 +84,9 @@
       "emailTaken": "Mit dieser E-Mail existiert bereits ein Konto.",
       "badRequest": "Bitte prüfe deine Angaben und versuche es erneut.",
       "haveAccount": "Schon ein Konto?",
-      "logIn": "Anmelden"
+      "logIn": "Anmelden",
+      "checkInboxTitle": "Prüfe dein Postfach",
+      "checkInboxBody": "Wir haben einen Bestätigungslink an {{email}} gesendet. Öffne ihn, um dein Konto zu aktivieren."
     },
     "forgot": {
       "taglineForm": "Passwort zurücksetzen",
@@ -142,6 +145,14 @@
       "expires": "Läuft ab",
       "decline": "Ablehnen",
       "backToLogin": "Zurück zur Anmeldung"
+    },
+    "verify": {
+      "resend": "E-Mail erneut senden",
+      "resent": "E-Mail gesendet.",
+      "verifying": "Deine E-Mail-Adresse wird bestätigt…",
+      "invalidTitle": "Link nicht verfügbar",
+      "invalid": "Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. Melde dich an, um einen neuen zu erhalten.",
+      "requestNew": "Zur Anmeldung"
     }
   },
   "onboarding": {

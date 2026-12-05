@@ -114,7 +114,7 @@ export async function withDb<T>(fn: (client: Client) => Promise<T>): Promise<T> 
 // ── User registration ────────────────────────────────────────────────────────
 
 /**
- * Registers a user through the API and returns their id from the JWT `sub`.
+ * Registers a user through the API, marks them verified, and returns their id.
  *
  * Throws on any non-2xx. The predecessor logged a warning and continued, so a
  * backend that was not running produced a green suite full of skips.
@@ -141,11 +141,10 @@ async function registerUser(name: string, email: string, password: string): Prom
     );
   }
 
-  const body = (await res.json()) as { accessToken?: string };
-  const id = body.accessToken ? userIdFromToken(body.accessToken) : undefined;
-  if (!id) {
-    throw new Error(`[seed] Register for ${email} returned no usable accessToken.`);
-  }
+  // Register issues no token and leaves the account unverified. No email is read
+  // here; the address is marked verified straight in the e2e database, which is
+  // also where the id comes from.
+  const id = await markEmailVerified(email);
 
   return { id, name, email, password };
 }
@@ -166,15 +165,22 @@ export async function seedUser(label: string, displayName: string): Promise<Seed
   return registerUser(`${displayName} ${suffix}`, `${label}-${suffix}@e2e.test`, 'password123');
 }
 
-/** Decodes the `sub` claim from a JWT. The payload is the base64url middle segment. */
-function userIdFromToken(token: string): string | undefined {
-  const payload = token.split('.')[1];
-  if (!payload) return undefined;
-  try {
-    return (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { sub?: string }).sub;
-  } catch {
-    return undefined;
-  }
+/**
+ * Marks an address verified in the e2e database and returns its user id.
+ * Registering leaves an account unverified and the token exists only in the
+ * email, so journeys that need a usable login do this instead of reading mail.
+ */
+export async function markEmailVerified(email: string): Promise<string> {
+  return withDb(async (db) => {
+    const res = await db.query<{ id: string }>(
+      `UPDATE users SET "emailVerifiedAt" = NOW() WHERE email = $1 RETURNING id`,
+      [email],
+    );
+    if (res.rowCount !== 1) {
+      throw new Error(`[seed] Expected one user to verify for ${email}, found ${res.rowCount}.`);
+    }
+    return res.rows[0].id;
+  });
 }
 
 /**

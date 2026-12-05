@@ -73,7 +73,8 @@
       "submit": "Iniciar sesión",
       "forgotLink": "¿Has olvidado tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
-      "signUp": "Regístrate"
+      "signUp": "Regístrate",
+      "notVerified": "Verifica tu correo para iniciar sesión. Te hemos enviado un enlace."
     },
     "register": {
       "tagline": "Crea tu cuenta",
@@ -83,7 +84,9 @@
       "emailTaken": "Ya existe una cuenta con este correo.",
       "badRequest": "Revisa tus datos e inténtalo de nuevo.",
       "haveAccount": "¿Ya tienes cuenta?",
-      "logIn": "Inicia sesión"
+      "logIn": "Inicia sesión",
+      "checkInboxTitle": "Revisa tu bandeja de entrada",
+      "checkInboxBody": "Hemos enviado un enlace de verificación a {{email}}. Ábrelo para activar tu cuenta."
     },
     "forgot": {
       "taglineForm": "Restablece tu contraseña",
@@ -142,6 +145,14 @@
       "expires": "Caduca",
       "decline": "Rechazar",
       "backToLogin": "Volver a iniciar sesión"
+    },
+    "verify": {
+      "resend": "Reenviar correo",
+      "resent": "Correo enviado.",
+      "verifying": "Verificando tu correo…",
+      "invalidTitle": "Enlace no disponible",
+      "invalid": "Este enlace de verificación ha caducado o ya se ha usado. Inicia sesión para recibir uno nuevo.",
+      "requestNew": "Ir a iniciar sesión"
     }
   },
   "onboarding": {

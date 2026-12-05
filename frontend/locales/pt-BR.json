@@ -73,7 +73,8 @@
       "submit": "Entrar",
       "forgotLink": "Esqueceu a senha?",
       "noAccount": "Ainda não tem conta?",
-      "signUp": "Cadastrar"
+      "signUp": "Cadastrar",
+      "notVerified": "Confirme seu e-mail para entrar. Enviamos um link para você."
     },
     "register": {
       "tagline": "Crie sua conta",
@@ -83,7 +84,9 @@
       "emailTaken": "Já existe uma conta com este e-mail.",
       "badRequest": "Confira seus dados e tente novamente.",
       "haveAccount": "Já tem conta?",
-      "logIn": "Entrar"
+      "logIn": "Entrar",
+      "checkInboxTitle": "Confira sua caixa de entrada",
+      "checkInboxBody": "Enviamos um link de verificação para {{email}}. Abra-o para ativar sua conta."
     },
     "forgot": {
       "taglineForm": "Redefina sua senha",
@@ -142,6 +145,14 @@
       "expires": "Expira em",
       "decline": "Recusar",
       "backToLogin": "Voltar para o login"
+    },
+    "verify": {
+      "resend": "Reenviar e-mail",
+      "resent": "E-mail enviado.",
+      "verifying": "Confirmando seu e-mail…",
+      "invalidTitle": "Link indisponível",
+      "invalid": "Este link de verificação expirou ou já foi usado. Entre para receber um novo.",
+      "requestNew": "Ir para o login"
     }
   },
   "onboarding": {

@@ -85,6 +85,20 @@ export const styles = StyleSheet.create({
   },
 
   // Error
+  sentIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.card,
+    backgroundColor: Ground.sunken,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sentBody: {
+    gap: Space.sm,
+  },
+  sentMessage: {
+    lineHeight: Type.lineHeight.relaxed,
+  },
   errorText: {
     marginTop: -Space.xs,
     lineHeight: Type.lineHeight.body,

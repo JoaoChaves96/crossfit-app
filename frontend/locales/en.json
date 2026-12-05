@@ -73,7 +73,8 @@
       "submit": "Log In",
       "forgotLink": "Forgot password?",
       "noAccount": "Don't have an account?",
-      "signUp": "Sign up"
+      "signUp": "Sign up",
+      "notVerified": "Verify your email to sign in. We sent you a link."
     },
     "register": {
       "tagline": "Create your account",
@@ -83,7 +84,9 @@
       "emailTaken": "An account with this email already exists.",
       "badRequest": "Please check your details and try again.",
       "haveAccount": "Already have an account?",
-      "logIn": "Log in"
+      "logIn": "Log in",
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to {{email}}. Open it to activate your account."
     },
     "forgot": {
       "taglineForm": "Reset your password",
@@ -142,6 +145,14 @@
       "expires": "Expires",
       "decline": "Decline",
       "backToLogin": "Back to Login"
+    },
+    "verify": {
+      "resend": "Resend email",
+      "resent": "Email sent.",
+      "verifying": "Verifying your email…",
+      "invalidTitle": "Link unavailable",
+      "invalid": "This verification link has expired or has already been used. Log in to get a new one.",
+      "requestNew": "Go to log in"
     }
   },
   "onboarding": {

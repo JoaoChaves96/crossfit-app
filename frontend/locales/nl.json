@@ -73,7 +73,8 @@
       "submit": "Inloggen",
       "forgotLink": "Wachtwoord vergeten?",
       "noAccount": "Nog geen account?",
-      "signUp": "Registreren"
+      "signUp": "Registreren",
+      "notVerified": "Bevestig je e-mailadres om in te loggen. We hebben je een link gestuurd."
     },
     "register": {
       "tagline": "Maak je account aan",
@@ -83,7 +84,9 @@
       "emailTaken": "Er bestaat al een account met dit e-mailadres.",
       "badRequest": "Controleer je gegevens en probeer het opnieuw.",
       "haveAccount": "Heb je al een account?",
-      "logIn": "Inloggen"
+      "logIn": "Inloggen",
+      "checkInboxTitle": "Controleer je inbox",
+      "checkInboxBody": "We hebben een verificatielink gestuurd naar {{email}}. Open hem om je account te activeren."
     },
     "forgot": {
       "taglineForm": "Stel je wachtwoord opnieuw in",
@@ -142,6 +145,14 @@
       "expires": "Verloopt",
       "decline": "Weigeren",
       "backToLogin": "Terug naar inloggen"
+    },
+    "verify": {
+      "resend": "E-mail opnieuw sturen",
+      "resent": "E-mail verzonden.",
+      "verifying": "Je e-mailadres wordt bevestigd…",
+      "invalidTitle": "Link niet beschikbaar",
+      "invalid": "Deze verificatielink is verlopen of is al gebruikt. Log in om een nieuwe te krijgen.",
+      "requestNew": "Naar inloggen"
     }
   },
   "onboarding": {

@@ -36,6 +36,7 @@ function NavigationGuard() {
   const isPublicRoute =
     pathname.startsWith('/invite/') ||
     pathname.startsWith('/reset-password/') ||
+    pathname.startsWith('/verify-email/') ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/forgot-password';
@@ -97,6 +98,7 @@ export default function RootLayout() {
             <Stack.Screen name="register" options={{ headerShown: false }} />
             <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
             <Stack.Screen name="reset-password/[token]" options={{ headerShown: false }} />
+            <Stack.Screen name="verify-email/[token]" options={{ headerShown: false }} />
             <Stack.Screen name="no-gym" options={{ headerShown: false }} />
             <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
             {/* The wizard draws its own header. The navigator's had no back

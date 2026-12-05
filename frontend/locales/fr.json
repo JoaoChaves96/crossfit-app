@@ -73,7 +73,8 @@
       "submit": "Se connecter",
       "forgotLink": "Mot de passe oublié ?",
       "noAccount": "Pas encore de compte ?",
-      "signUp": "S'inscrire"
+      "signUp": "S'inscrire",
+      "notVerified": "Vérifie ton e-mail pour te connecter. Nous t'avons envoyé un lien."
     },
     "register": {
       "tagline": "Crée ton compte",
@@ -83,7 +84,9 @@
       "emailTaken": "Un compte existe déjà avec cet e-mail.",
       "badRequest": "Vérifie tes informations et réessaie.",
       "haveAccount": "Tu as déjà un compte ?",
-      "logIn": "Se connecter"
+      "logIn": "Se connecter",
+      "checkInboxTitle": "Vérifie ta boîte de réception",
+      "checkInboxBody": "Nous avons envoyé un lien de vérification à {{email}}. Ouvre-le pour activer ton compte."
     },
     "forgot": {
       "taglineForm": "Réinitialise ton mot de passe",
@@ -142,6 +145,14 @@
       "expires": "Expire le",
       "decline": "Refuser",
       "backToLogin": "Retour à la connexion"
+    },
+    "verify": {
+      "resend": "Renvoyer l'e-mail",
+      "resent": "E-mail envoyé.",
+      "verifying": "Vérification de ton e-mail…",
+      "invalidTitle": "Lien indisponible",
+      "invalid": "Ce lien de vérification a expiré ou a déjà été utilisé. Connecte-toi pour en recevoir un nouveau.",
+      "requestNew": "Aller à la connexion"
     }
   },
   "onboarding": {
