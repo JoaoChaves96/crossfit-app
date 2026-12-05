@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AuthService } from '../../domain/auth/auth.service';
+import { SocialLoginService } from '../../domain/auth/social-login.service';
 import { EmailVerificationService } from '../../domain/auth/email-verification.service';
 import { PasswordResetService } from '../../domain/auth/password-reset.service';
 import { PasswordChangeService } from '../../domain/auth/password-change.service';
@@ -28,6 +29,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { RegisterDto } from './dto/register.dto';
+import { SocialLoginDto } from './dto/social-login.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -42,6 +44,7 @@ export class AuthController {
     private readonly passwordResetService: PasswordResetService,
     private readonly passwordChangeService: PasswordChangeService,
     private readonly emailVerificationService: EmailVerificationService,
+    private readonly socialLoginService: SocialLoginService,
   ) {}
 
   @Post('register')
@@ -243,6 +246,46 @@ export class AuthController {
   })
   async resendVerification(@Body() body: ResendVerificationDto): Promise<void> {
     await this.emailVerificationService.resend(body.email);
+  }
+
+  @Post('social')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Sign in or up with a social account (Google)',
+    description:
+      "Verifies the provider's ID token and returns the same JWT as login. An existing account with the same verified email is merged into rather than duplicated; if that account's address was never verified, linking also verifies it and clears its password. A new account has no password and no gym.",
+  })
+  @ApiBody({ type: SocialLoginDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Signed in. Returns a signed JWT access token.',
+    type: LoginResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Validation error (unknown provider, missing token).',
+  })
+  @ApiResponse({
+    status: 401,
+    description:
+      'The token is invalid, expired, for another app, or its email is not verified. One message for all.',
+  })
+  @ApiResponse({
+    status: 409,
+    description:
+      'The email already belongs to an account linked to a different Google account.',
+  })
+  @ApiResponse({
+    status: 503,
+    description: 'Google sign-in is not configured on this server.',
+  })
+  async socialLogin(@Body() body: SocialLoginDto): Promise<LoginResponseDto> {
+    const accessToken = await this.socialLoginService.signIn(
+      body.provider,
+      body.idToken,
+      body.locale,
+    );
+    return { accessToken };
   }
 
   @Post('change-password')

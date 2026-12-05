@@ -4,9 +4,15 @@ import {
   Column,
   CreateDateColumn,
   OneToMany,
+  Index,
 } from 'typeorm';
 import { GymMembershipEntity } from '../../gym-membership/entities/gym-membership.entity';
 
+// One Google account, one user. Partial: most users have no social id.
+@Index('UQ_users_socialLoginId', ['socialLoginId'], {
+  unique: true,
+  where: '"socialLoginId" IS NOT NULL',
+})
 @Entity('users')
 export class UserEntity {
   @PrimaryColumn('uuid')
