@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Ground, Ink, Line, Accent, Status, Radius, Space, Elevation, Type } from '@/constants/design';
+import { Ground, Ink, Line, Status, Radius, Space, Elevation, Type } from '@/constants/design';
 
 export const styles = StyleSheet.create({
   // Shell
@@ -42,15 +42,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
   },
-  createBtn: {
-    flexShrink: 1,
-    flexDirection: 'row',
+  createIconBtn: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
-    backgroundColor: Accent.base,
-    borderRadius: Radius.control,
-    paddingVertical: Space.sm,
-    paddingHorizontal: Space.base,
-    gap: Space.xs,
+    justifyContent: 'center',
   },
   headerDivider: {
     height: 1,

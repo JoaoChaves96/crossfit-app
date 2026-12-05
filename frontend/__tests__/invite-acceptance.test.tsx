@@ -145,20 +145,46 @@ describe('invite acceptance — coach invites', () => {
     expect(screen.queryByText('Something went wrong. Please try again.')).toBeNull();
   });
 
-  it('sends an unauthenticated coach invitee to register with the token', async () => {
+  it('sends an unauthenticated invitee to log in, with the token and invited email', async () => {
     authValue = { ...authenticated, user: null, token: null, isAuthenticated: false };
     mockGet.mockResolvedValue(coachInvite);
 
     renderScreen();
-    await waitFor(() => expect(screen.getByTestId('invite-join-btn')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Log in to join')).toBeTruthy());
 
     fireEvent.press(screen.getByTestId('invite-join-btn'));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/login',
+      params: { inviteToken: 'tok-abc', email: 'dana@example.com' },
+    });
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it('keeps registering as a quiet option for a new invitee', async () => {
+    authValue = { ...authenticated, user: null, token: null, isAuthenticated: false };
+    mockGet.mockResolvedValue(coachInvite);
+
+    renderScreen();
+    await waitFor(() => expect(screen.getByTestId('invite-register-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('invite-register-btn'));
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/register',
       params: { inviteToken: 'tok-abc', email: 'dana@example.com' },
     });
-    expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it('tells a signed-in stranger the invite is for someone else and offers log out', async () => {
+    authValue = { ...authenticated, user: { ...authenticated.user!, email: 'other@example.com' } };
+    mockGet.mockResolvedValue(coachInvite);
+
+    renderScreen();
+    await waitFor(() => expect(screen.getByTestId('invite-wrong-account')).toBeTruthy());
+
+    expect(screen.queryByTestId('invite-join-btn')).toBeNull();
+    expect(screen.getByTestId('invite-logout-btn')).toBeTruthy();
   });
 
   it('keeps athlete copy and routing for an athlete invite', async () => {

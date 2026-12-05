@@ -149,8 +149,8 @@ test('an invited stranger registers, accepts, and works as a coach', async ({ pa
     });
     await expect(coach.getByText(inviteeEmail)).toBeVisible();
 
-    // ── …is sent to register, with the invited address fixed ───────────────
-    await coach.getByTestId('invite-join-btn').click();
+    // ── …chooses to create an account, with the invited address fixed ───────────────
+    await coach.getByTestId('invite-register-btn').click();
     await expect(coach).toHaveURL(/register/, { timeout: 20_000 });
     // Prefilled from the invite, not typed: an invite accepted by a different
     // address than it was issued to would be a different person joining.

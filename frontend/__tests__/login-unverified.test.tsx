@@ -1,8 +1,11 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 
+const mockReplace = jest.fn();
+let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace }),
+  useLocalSearchParams: () => mockParams,
 }));
 
 const mockPost = jest.fn();
@@ -49,6 +52,7 @@ function renderLogin() {
 describe('LoginScreen with an unverified account', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = {};
   });
 
   it('shows the verify notice and a resend action on 403 EMAIL_NOT_VERIFIED', async () => {
@@ -75,5 +79,23 @@ describe('LoginScreen with an unverified account', () => {
 
     expect(await screen.findByText(/Wrong email or password/i)).toBeTruthy();
     expect(screen.queryByTestId('login-not-verified')).toBeNull();
+  });
+
+  it('from an invite link: prefills the invited email and returns to the invite after login', async () => {
+    mockParams = { inviteToken: 'tok-1', email: 'dana@example.com' };
+    mockPost.mockResolvedValueOnce({ accessToken: 'a.b.c' });
+    render(
+      <AuthContext.Provider value={auth as never}>
+        <GymContext.Provider value={gym as never}>
+          <LoginScreen />
+        </GymContext.Provider>
+      </AuthContext.Provider>,
+    );
+    expect(screen.getByTestId('login-email-input').props.value).toBe('dana@example.com');
+    fireEvent.changeText(screen.getByTestId('login-password-input'), 'password123');
+    fireEvent.press(screen.getByTestId('login-submit-btn'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/invite/tok-1'));
+    expect(mockReplace).not.toHaveBeenCalledWith(expect.stringMatching(/schedule|dashboard|tabs/));
   });
 });

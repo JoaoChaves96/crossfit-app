@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Accent, Ground, Ink, Line, Radius, Space, Elevation } from '@/constants/design';
+import { Ground, Ink, Line, Radius, Space, Elevation } from '@/constants/design';
 
 export const styles = StyleSheet.create({
   root: {
@@ -62,19 +62,15 @@ export const styles = StyleSheet.create({
   // a second button for the same reason — it points at this one instead.
   inviteBtn: {
     marginLeft: 'auto',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Accent.base,
-    borderRadius: Radius.control,
-    paddingVertical: Space.sm,
-    paddingHorizontal: Space.base,
-    gap: Space.xs,
   },
   // At 390 the header row cannot hold hamburger + title + count + a labelled
   // button — the label pushed the control off the right edge. Icon-only here,
   // square so the "+" stays centred; the label lives in accessibilityLabel.
   inviteBtnMobile: {
-    paddingHorizontal: Space.sm,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Search

@@ -119,6 +119,16 @@ describe('MembersScreen', () => {
     expect(screen.queryByText('Invite member')).toBeNull();
   });
 
+  it('opens the invite form in place instead of navigating away', async () => {
+    mockApiClient.get.mockResolvedValue({ members: [buildMember()] });
+
+    render(<MembersScreen />);
+
+    await screen.findByText('Jane Doe');
+    fireEvent.press(screen.getByTestId('members-invite-btn'));
+    expect(await screen.findByTestId('invite-email-input')).toBeTruthy();
+  });
+
   it('shows the plan name and expiry on desktop', async () => {
     mockApiClient.get.mockResolvedValue({ members: [buildMember()] });
 

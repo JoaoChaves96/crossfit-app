@@ -10,12 +10,12 @@ import {
   View,
 } from 'react-native';
 import { styles } from '@/screen-styles/members.styles';
-import { useRouter } from 'expo-router';
+import { CreateInviteModal } from '@/components/CreateInviteModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { Text, Icon, StatusChip, Avatar } from '@/components/cleanink';
+import { Text, Icon, Button, StatusChip, Avatar } from '@/components/cleanink';
 import { Accent, Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
@@ -200,7 +200,6 @@ function EmptyState() {
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function MembersScreen() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { token } = useAuth();
   const { currentGymId } = useGym();
@@ -211,6 +210,7 @@ export default function MembersScreen() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const fetchMembers = useCallback(async () => {
     if (!token || !currentGymId) return;
@@ -251,9 +251,9 @@ export default function MembersScreen() {
       testID="members-invite-btn"
       accessibilityLabel={t('owner.members.invite')}
       style={styles.inviteBtnMobile}
-      onPress={() => router.push('/invites?new=1')}
+      onPress={() => setInviteOpen(true)}
       activeOpacity={0.7}>
-      <Icon name="add" size={18} tone={Accent.on} />
+      <Icon name="add" size={26} tone={Accent.base} />
     </TouchableOpacity>
   );
 
@@ -276,15 +276,14 @@ export default function MembersScreen() {
                         })}
                   </Text>
                 </View>
-                <TouchableOpacity
-                  testID="members-invite-btn"
-                  accessibilityLabel={t('owner.members.invite')}
-                  style={styles.inviteBtn}
-                  onPress={() => router.push('/invites?new=1')}
-                  activeOpacity={0.7}>
-                  <Icon name="add" size={18} tone={Accent.on} />
-                  <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.members.invite')}</Text>
-                </TouchableOpacity>
+                <View style={styles.inviteBtn}>
+                  <Button
+                    testID="members-invite-btn"
+                    label={t('owner.members.invite')}
+                    icon="add"
+                    onPress={() => setInviteOpen(true)}
+                  />
+                </View>
               </View>
             )}
 
@@ -362,6 +361,15 @@ export default function MembersScreen() {
           )}
         </SafeScreen>
         {isMobile && <MobileTabBar />}
+      {token && currentGymId && (
+        <CreateInviteModal
+          visible={inviteOpen}
+          gymId={currentGymId}
+          token={token}
+          onClose={() => setInviteOpen(false)}
+          onSuccess={() => {}}
+        />
+      )}
     </View>
   );
 }

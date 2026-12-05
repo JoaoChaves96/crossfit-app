@@ -125,12 +125,11 @@ export default function InviteAcceptanceScreen() {
     const isAuthenticated = auth?.isAuthenticated ?? false;
 
     if (!isAuthenticated) {
+      // Most people opening an invite already have an account: log in first,
+      // and come back here for one tap to join. Register is the quiet option.
       router.push({
-        pathname: '/register' as never,
-        params: {
-          inviteToken,
-          email: invite.inviteeEmail,
-        },
+        pathname: '/login' as never,
+        params: { inviteToken, email: invite.inviteeEmail },
       });
       return;
     }
@@ -284,6 +283,11 @@ export default function InviteAcceptanceScreen() {
 
   const { invite } = state;
   const isCoachInvite = invite.role === 'coach';
+  const isAuthenticated = auth?.isAuthenticated ?? false;
+  const wrongAccount =
+    isAuthenticated &&
+    !!auth?.user?.email &&
+    auth.user.email.toLowerCase() !== invite.inviteeEmail.toLowerCase();
 
   return (
     <SafeAreaView style={styles.root}>
@@ -300,10 +304,43 @@ export default function InviteAcceptanceScreen() {
           <GymCard invite={invite} />
         </View>
         <View style={styles.ctaSection}>
-          <JoinButton
-            onPress={() => void handleJoin(invite)}
-            label={isCoachInvite ? t('auth.invite.acceptCoach') : t('auth.invite.joinButton')}
-          />
+          {wrongAccount ? (
+            <>
+              <Text testID="invite-wrong-account" size="body" tone={Ink.muted} style={styles.acceptingText}>
+                {t('auth.invite.wrongAccount', { current: auth?.user?.email, invited: invite.inviteeEmail })}
+              </Text>
+              <Button
+                testID="invite-logout-btn"
+                variant="primary"
+                label={t('auth.invite.logOutSwitch')}
+                onPress={() => void auth?.logout()}
+              />
+            </>
+          ) : (
+            <JoinButton
+              onPress={() => void handleJoin(invite)}
+              label={
+                !isAuthenticated
+                  ? t('auth.invite.logInToJoin')
+                  : isCoachInvite
+                    ? t('auth.invite.acceptCoach')
+                    : t('auth.invite.joinButton')
+              }
+            />
+          )}
+          {!isAuthenticated && (
+            <Button
+              testID="invite-register-btn"
+              variant="quiet"
+              label={t('auth.invite.createAccount')}
+              onPress={() =>
+                router.push({
+                  pathname: '/register' as never,
+                  params: { inviteToken, email: invite.inviteeEmail },
+                })
+              }
+            />
+          )}
           <DeclineButton onPress={handleDecline} />
         </View>
       </ScrollView>

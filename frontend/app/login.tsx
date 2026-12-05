@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthContext } from '@/context/AuthContext';
 import { GymContext } from '@/context/GymContext';
 import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
@@ -32,8 +32,13 @@ export default function LoginScreen() {
   const auth = useContext(AuthContext);
   const gym = useContext(GymContext);
   const { t } = useTranslation();
+  // Arriving from an invite link: prefill the invited address and, once logged
+  // in, go back to the invite page to join instead of to the role's home.
+  const params = useLocalSearchParams<{ inviteToken?: string; email?: string }>();
+  const inviteToken = typeof params.inviteToken === 'string' && params.inviteToken ? params.inviteToken : null;
+  const afterLogin = inviteToken ? `/invite/${inviteToken}` : null;
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,9 +54,10 @@ export default function LoginScreen() {
   useEffect(() => {
     if (!auth || auth.isLoading) return;
     if (auth.isAuthenticated && auth.user) {
-      routeForRole(router, auth.user.role);
+      if (afterLogin) router.replace(afterLogin as never);
+      else routeForRole(router, auth.user.role);
     }
-  }, [auth, router]);
+  }, [auth, router, afterLogin]);
 
   async function handleSubmit() {
     if (!auth || !gym || isLoading) return;
@@ -72,7 +78,8 @@ export default function LoginScreen() {
         password,
       });
 
-      await finishLogin({ token: response.accessToken, auth, gym, router });
+      await finishLogin({ token: response.accessToken, auth, gym, router, route: !afterLogin });
+      if (afterLogin) router.replace(afterLogin as never);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError(t('auth.login.wrongCredentials'));
@@ -192,7 +199,11 @@ export default function LoginScreen() {
 
         {/* Google draws its own button; it renders nothing without a client id. */}
         <GoogleButton
-          onToken={(token) => (auth && gym ? finishLogin({ token, auth, gym, router }) : undefined)}
+          onToken={async (token) => {
+            if (!auth || !gym) return;
+            await finishLogin({ token, auth, gym, router, route: !afterLogin });
+            if (afterLogin) router.replace(afterLogin as never);
+          }}
           onError={setError}
         />
 
