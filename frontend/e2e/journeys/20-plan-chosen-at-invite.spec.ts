@@ -33,6 +33,12 @@ test('an invite with a plan gives the athlete that plan on joining', async ({ pa
   const token = ((await linkText.innerText()) ?? '').trim().split('/invite/')[1];
   expect(token).toBeTruthy();
 
+  // The owner can see which plan the pending invite carries, also after a
+  // reload (the list comes from the server, not from this page's memory).
+  await page.reload();
+  await expect(page.getByText(invitee.email)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Plan: Unlimited')).toBeVisible();
+
   const actor = await newActorPage(browser);
   try {
     const athlete = actor.page;

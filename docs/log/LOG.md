@@ -6,6 +6,7 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-06
 
+- **Invites show their plan, the Invites list survives a reload, and the Coaches invite button matches Add class.** `GET /invites` now returns `membershipPlanName` (one gym-scoped lookup per page); the Invites screen used to show only invites created since the page opened, and now loads the gym's athlete invites (revoked ones hidden, spinner instead of an empty-state flash) with a quiet "Plan: X" line under the email (8 locales). Coaches' invite button now uses the shared `Button` on desktop and the bare accent `+` on mobile. Uncommitted.
 - **An owner can pick a plan when inviting an athlete.** Optional "Membership plan" picker in the invite form (owners only, 8 locales); the plan is stored on the invite (`invites.membershipPlanId`, migration `1788775200000`) and activated when the athlete accepts, so they see the schedule at once instead of "No plan yet". A coach sending a plan gets 403; an archived plan at acceptance just means no plan. The invite modal's pickers no longer get clipped or covered. Design `docs/log/specs/2026-12-06-plan-at-invite-design.md`, plan `docs/log/plans/2026-12-06-plan-at-invite.md`. Uncommitted.
 
 ## 2026-12-05

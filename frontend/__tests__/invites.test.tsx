@@ -48,7 +48,7 @@ async function createInvite(delivery: 'sent' | 'failed') {
   mockPost.mockResolvedValue({ ...CREATED, delivery });
 
   render(<InvitesScreen />);
-  fireEvent.press(screen.getByText('Invite an Athlete'));
+  fireEvent.press(await screen.findByText('Invite an Athlete'));
   fireEvent.changeText(screen.getByTestId('invite-email-input'), 'dana@example.com');
   fireEvent.press(screen.getByTestId('invite-send-btn'));
 
@@ -101,5 +101,74 @@ describe('InvitesScreen — delivery', () => {
     await createInvite('sent');
 
     expect(screen.getByText('Invite emailed to dana@example.com.')).toBeTruthy();
+  });
+});
+
+describe('InvitesScreen — loads the gym\'s invites', () => {
+  const ROW = (over: Record<string, unknown>) => ({
+    id: 'i1',
+    inviteeEmail: 'sam@example.com',
+    inviteToken: 'tok-1',
+    inviteLink: 'https://app.boxops.dev/invite/tok-1',
+    role: 'athlete',
+    status: 'pending',
+    membershipPlanName: null,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    acceptedAt: null,
+    ...over,
+  });
+
+  beforeEach(() => {
+    mockIsMobile = false;
+    [mockGet, mockPost, mockDelete, mockSetString].forEach((fn) => fn.mockReset());
+  });
+
+  it('shows saved invites after a reload, with the plan the owner chose', async () => {
+    mockGet.mockResolvedValue([
+      ROW({ membershipPlanName: 'Unlimited' }),
+      ROW({ id: 'i2', inviteeEmail: 'kim@example.com', inviteToken: 'tok-2' }),
+    ]);
+    render(<InvitesScreen />);
+
+    expect(await screen.findByText('sam@example.com')).toBeTruthy();
+    expect(screen.getByText('kim@example.com')).toBeTruthy();
+    expect(screen.getByText('Plan: Unlimited')).toBeTruthy();
+    expect(screen.getAllByText(/^Plan:/)).toHaveLength(1);
+    expect(mockGet).toHaveBeenCalledWith('/api/gyms/gym-1/invites?role=athlete');
+  });
+
+  it('does not list revoked invites', async () => {
+    mockGet.mockResolvedValue([ROW({ status: 'revoked' })]);
+    render(<InvitesScreen />);
+
+    expect(await screen.findByText('No invites yet')).toBeTruthy();
+    expect(screen.queryByText('sam@example.com')).toBeNull();
+  });
+
+  it('shows no empty state while the list is still loading', async () => {
+    let resolve!: (v: unknown) => void;
+    mockGet.mockReturnValue(new Promise((r) => (resolve = r)));
+    render(<InvitesScreen />);
+
+    expect(screen.queryByText('No invites yet')).toBeNull();
+    resolve([]);
+    expect(await screen.findByText('No invites yet')).toBeTruthy();
+  });
+
+  it('shows the plan on a row created just now', async () => {
+    mockGet.mockImplementation((url: string) =>
+      Promise.resolve(url.includes('membership-plans') ? { plans: [{ id: 'p1', name: 'Unlimited', status: 'active' }] } : []),
+    );
+    mockPost.mockResolvedValue({ ...CREATED, delivery: 'sent' });
+    render(<InvitesScreen />);
+
+    fireEvent.press(await screen.findByText('Invite an Athlete'));
+    fireEvent.changeText(screen.getByTestId('invite-email-input'), 'dana@example.com');
+    fireEvent.press(await screen.findByTestId('invite-plan-select'));
+    fireEvent.press(await screen.findByTestId('invite-plan-option-p1'));
+    fireEvent.press(screen.getByTestId('invite-send-btn'));
+
+    await waitFor(() => expect(screen.getByText('Plan: Unlimited')).toBeTruthy());
   });
 });

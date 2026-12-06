@@ -710,7 +710,8 @@
       "emptyDesc": "Invite an athlete by email. They get a link that expires in 7 days — and you can always copy it and send it yourself.",
       "inviteAthlete": "Invite an Athlete",
       "plan": "Membership plan",
-      "noPlan": "No plan"
+      "noPlan": "No plan",
+      "planLine": "Plan: {{plan}}"
     },
     "coaches": {
       "deactivateTitle": "Deactivate Coach",

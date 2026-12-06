@@ -111,7 +111,7 @@ describe('invite language picker', () => {
   it('sends the current locale by default', async () => {
     mockApiClient.post.mockResolvedValue(CREATED);
     renderInvites('pt-PT');
-    fireEvent.press(screen.getByText('Convidar um atleta'));
+    fireEvent.press(await screen.findByText('Convidar um atleta'));
     fireEvent.changeText(screen.getByTestId('invite-email-input'), 'dana@example.com');
     fireEvent.press(screen.getByTestId('invite-send-btn'));
     await waitFor(() => expect(mockApiClient.post).toHaveBeenCalled());
@@ -124,7 +124,7 @@ describe('invite language picker', () => {
   it('sends the picked locale', async () => {
     mockApiClient.post.mockResolvedValue(CREATED);
     renderInvites('pt-PT');
-    fireEvent.press(screen.getByText('Convidar um atleta'));
+    fireEvent.press(await screen.findByText('Convidar um atleta'));
     fireEvent.changeText(screen.getByTestId('invite-email-input'), 'dana@example.com');
     fireEvent.press(screen.getByTestId('invite-language-select'));
     fireEvent.press(screen.getByTestId('invite-language-option-en'));

@@ -713,7 +713,8 @@
       "emptyDesc": "Invita un atleta via email. Riceve un link che scade tra 7 giorni, e puoi sempre copiarlo e inviarlo tu.",
       "inviteAthlete": "Invita un atleta",
       "plan": "Piano di abbonamento",
-      "noPlan": "Nessun piano"
+      "noPlan": "Nessun piano",
+      "planLine": "Piano: {{plan}}"
     },
     "coaches": {
       "deactivateTitle": "Disattiva coach",

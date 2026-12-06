@@ -29,7 +29,7 @@ describe('Invite with a membership plan (e2e)', () => {
     generateTestToken({ id, email: `${id}@test.local`, gymId: gym, role });
   const ownerToken = token(ownerId, 'owner');
   const coachToken = token(coachId, 'coach');
-  const athleteToken = generateTestToken({ id: athleteId, email: athleteEmail, gymId: null, role: 'athlete' });
+  const athleteToken = generateTestToken({ id: athleteId, email: athleteEmail, gymId, role: 'athlete' });
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -110,6 +110,12 @@ describe('Invite with a membership plan (e2e)', () => {
 
   it('owner invites with a plan; accepting activates it', async () => {
     const created = await invite(ownerToken, { inviteeEmail: athleteEmail, membershipPlanId: planId }).expect(201);
+
+    const listed = await request(app.getHttpServer())
+      .get(`/api/gyms/${gymId}/invites`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .expect(200);
+    expect(listed.body[0]).toMatchObject({ inviteToken: created.body.inviteToken, membershipPlanName: 'Unlimited' });
 
     await request(app.getHttpServer())
       .post(`/api/invites/${created.body.inviteToken}/accept`)

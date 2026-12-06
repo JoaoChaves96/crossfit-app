@@ -46,22 +46,11 @@ export const styles = StyleSheet.create({
     gap: Space.hair,
     flexShrink: 1,
   },
-  createBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    backgroundColor: Accent.base,
-    paddingHorizontal: Space.lg,
-    paddingVertical: Space.sm,
-    borderRadius: Radius.control,
-  },
   createIconBtn: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Accent.base,
-    borderRadius: Radius.control,
   },
 
   // Loading / error

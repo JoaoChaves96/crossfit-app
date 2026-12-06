@@ -3417,6 +3417,11 @@ export interface components {
              * @example 2026-05-03T14:00:00.000Z
              */
             acceptedAt: string | null;
+            /**
+             * @description Name of the membership plan the owner chose for this invite, or null when none was chosen or the plan no longer exists
+             * @example Unlimited
+             */
+            membershipPlanName: string | null;
         };
         RevokeInviteResponseDto: {
             /**

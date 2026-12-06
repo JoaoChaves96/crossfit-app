@@ -29,6 +29,7 @@ describe('InviteService — coach invites', () => {
   let userFindOne: jest.Mock;
   let staffFindOne: jest.Mock;
   let planFindOne: jest.Mock;
+  let planFind: jest.Mock;
   let sendInviteEmail: jest.Mock;
 
   beforeEach(async () => {
@@ -42,10 +43,11 @@ describe('InviteService — coach invites', () => {
     userFindOne = jest.fn().mockResolvedValue(null);
     staffFindOne = jest.fn().mockResolvedValue(null);
     planFindOne = jest.fn().mockResolvedValue(null);
+    planFind = jest.fn().mockResolvedValue([]);
 
     const dataSource = {
       getRepository: jest.fn((entity: unknown) => {
-        if (entity === MembershipPlanEntity) return { findOne: planFindOne };
+        if (entity === MembershipPlanEntity) return { findOne: planFindOne, find: planFind };
         if (entity === GymEntity) {
           return { findOne: jest.fn().mockResolvedValue({ id: GYM_ID, name: 'Box One', location: 'Lisbon' }) };
         }
@@ -179,6 +181,44 @@ describe('InviteService — coach invites', () => {
 
       expect(planFindOne).not.toHaveBeenCalled();
       expect(inviteRepo.save).toHaveBeenCalledWith(expect.objectContaining({ membershipPlanId: null }));
+    });
+
+    describe('listing', () => {
+      const row = (id: string, membershipPlanId: string | null) => ({
+        id,
+        inviteeEmail: `${id}@example.com`,
+        inviteToken: `tok-${id}`,
+        role: 'athlete',
+        status: 'pending',
+        membershipPlanId,
+        createdAt: new Date('2026-08-14T10:00:00.000Z'),
+        expiresAt: new Date('2026-08-21T10:00:00.000Z'),
+        acceptedAt: null,
+      });
+
+      it('names the plan on each invite that carries one, in a single gym-scoped lookup', async () => {
+        inviteRepo.find.mockResolvedValue([row('a', PLAN_ID), row('b', PLAN_ID), row('c', null)]);
+        planFind.mockResolvedValue([{ id: PLAN_ID, name: 'Unlimited' }]);
+
+        const items = await service.listInvites(GYM_ID);
+
+        expect(items.map((i) => i.membershipPlanName)).toEqual(['Unlimited', 'Unlimited', null]);
+        expect(planFind).toHaveBeenCalledTimes(1);
+        expect(planFind).toHaveBeenCalledWith({
+          where: expect.objectContaining({ gymId: GYM_ID }),
+        });
+      });
+
+      it('gives null when the plan row no longer exists, and looks nothing up when no invite has a plan', async () => {
+        inviteRepo.find.mockResolvedValue([row('a', 'gone')]);
+        planFind.mockResolvedValue([]);
+        expect((await service.listInvites(GYM_ID))[0].membershipPlanName).toBeNull();
+
+        planFind.mockClear();
+        inviteRepo.find.mockResolvedValue([row('c', null)]);
+        await service.listInvites(GYM_ID);
+        expect(planFind).not.toHaveBeenCalled();
+      });
     });
   });
 

@@ -713,7 +713,8 @@
       "emptyDesc": "Invita a un atleta por correo. Recibirá un enlace que caduca en 7 días; también puedes copiarlo y enviárselo tú.",
       "inviteAthlete": "Invitar a un atleta",
       "plan": "Plan de membresía",
-      "noPlan": "Sin plan"
+      "noPlan": "Sin plan",
+      "planLine": "Plan: {{plan}}"
     },
     "coaches": {
       "deactivateTitle": "Desactivar coach",

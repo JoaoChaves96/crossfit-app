@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { randomBytes } from 'crypto';
 import { v4 as uuid } from 'uuid';
 import { InviteEntity, InviteRole } from './entities/invite.entity';
@@ -418,8 +418,22 @@ export class InviteService {
       order: { createdAt: 'DESC' },
     });
 
+    // One lookup for every plan named on the page, scoped to this gym.
+    const planIds = [
+      ...new Set(invites.map((i) => i.membershipPlanId).filter((id): id is string => !!id)),
+    ];
+    const plans = planIds.length
+      ? await this.dataSource
+          .getRepository(MembershipPlanEntity)
+          .find({ where: { gymId, id: In(planIds) } })
+      : [];
+    const planNames = new Map(plans.map((p) => [p.id, p.name]));
+
     return invites.map((invite) => ({
       id: invite.id,
+      membershipPlanName: invite.membershipPlanId
+        ? (planNames.get(invite.membershipPlanId) ?? null)
+        : null,
       inviteeEmail: invite.inviteeEmail,
       inviteToken: invite.inviteToken,
       inviteLink: this.buildInviteLink(invite.inviteToken),

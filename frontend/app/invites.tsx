@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
+import { components } from '@/types/api.gen';
 import { createApiClient } from '@/utils/api-client';
 import { showError } from '@/utils/alert';
 import { Accent, Space, Status } from '@/constants/design';
@@ -88,6 +89,11 @@ function InviteRow({ invite, onResend, onRevoke, isRevoking }: InviteRowProps) {
             numberOfLines={1}>
             {invite.inviteeEmail}
           </Text>
+          {invite.membershipPlanName ? (
+            <Text size="meta" tone="muted" numberOfLines={1}>
+              {t('owner.invites.planLine', { plan: invite.membershipPlanName })}
+            </Text>
+          ) : null}
           <Text size="meta" tone="muted">
             {isAccepted
               ? t('owner.invites.joined', { date: formatDate(invite.createdAt) })
@@ -141,6 +147,41 @@ export default function InvitesScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalPrefillEmail, setModalPrefillEmail] = useState('');
   const [revokingToken, setRevokingToken] = useState<string | null>(null);
+  // True until the first load settles, so the empty state never flashes before the list.
+  const [isLoading, setIsLoading] = useState(true);
+
+  React.useEffect(() => {
+    if (!token || !currentGymId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await createApiClient({ token }).get<
+          components['schemas']['InviteListItemDto'][]
+        >(`/api/gyms/${currentGymId}/invites?role=athlete`);
+        if (cancelled) return;
+        const loaded: LocalInvite[] = (rows ?? [])
+          .filter((r) => r.status !== 'revoked')
+          .map((r) => ({
+            token: r.inviteToken,
+            inviteLink: r.inviteLink,
+            inviteeEmail: r.inviteeEmail,
+            expiresAt: r.expiresAt,
+            createdAt: r.createdAt,
+            status: r.status as LocalInvite['status'],
+            membershipPlanName: r.membershipPlanName,
+          }));
+        // Anything created while this was loading stays on top.
+        setInvites((prev) => [...prev, ...loaded.filter((l) => !prev.some((p) => p.token === l.token))]);
+      } catch {
+        // The list stays empty; creating an invite still works.
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, currentGymId]);
 
   // `?new=1` opens the create modal straight away, so arriving from Members'
   // "Invite member" lands on the form rather than on a list the owner then has
@@ -217,7 +258,11 @@ export default function InvitesScreen() {
 
   const hasInvites = invites.length > 0;
 
-  const inviteContent = hasInvites ? (
+  const inviteContent = isLoading ? (
+    <View style={styles.centeredState}>
+      <ActivityIndicator size="large" color={Accent.base} />
+    </View>
+  ) : hasInvites ? (
     <>
       {/* Table header */}
       <View style={styles.tableHeader}>

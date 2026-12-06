@@ -710,7 +710,8 @@
       "emptyDesc": "Nodig een atleet uit via e-mail. Je atleet krijgt een link die 7 dagen geldig is, en je kunt de link altijd zelf kopiëren en doorsturen.",
       "inviteAthlete": "Atleet uitnodigen",
       "plan": "Lidmaatschapsplan",
-      "noPlan": "Geen plan"
+      "noPlan": "Geen plan",
+      "planLine": "Plan: {{plan}}"
     },
     "coaches": {
       "deactivateTitle": "Coach deactiveren",

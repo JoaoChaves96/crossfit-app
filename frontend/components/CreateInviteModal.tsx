@@ -20,6 +20,8 @@ export interface LocalInvite {
   expiresAt: string;
   createdAt: string;
   status: 'pending' | 'accepted' | 'expired';
+  /** Name of the plan the owner chose for this invite, if any. */
+  membershipPlanName?: string | null;
 }
 
 interface CreateInviteModalProps {
@@ -100,6 +102,7 @@ export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', ca
         expiresAt: response.expiresAt,
         createdAt: new Date().toISOString(),
         status: 'pending',
+        membershipPlanName: plans.find((p) => p.id === planId)?.name ?? null,
       };
       onSuccess(localInvite);
     } catch (err) {

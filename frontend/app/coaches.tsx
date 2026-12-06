@@ -655,7 +655,7 @@ export default function CoachesScreen() {
       testID="invite-coach-btn"
       style={styles.createIconBtn}
       onPress={() => setModalVisible(true)}>
-      <Icon name="add" size={24} tone={Accent.on} />
+      <Icon name="add" size={26} tone={Accent.base} />
     </TouchableOpacity>
   );
 
@@ -675,13 +675,12 @@ export default function CoachesScreen() {
                 </Text>
               </View>
             </View>
-            <TouchableOpacity
+            <Button
               testID="invite-coach-btn"
-              style={styles.createBtn}
-              onPress={() => setModalVisible(true)}>
-              <Icon name="add" size={18} tone={Accent.on} />
-              <Text size="body" weight="semibold" tone={Accent.on}>{t('owner.coaches.inviteTitle')}</Text>
-            </TouchableOpacity>
+              label={t('owner.coaches.inviteTitle')}
+              icon="add"
+              onPress={() => setModalVisible(true)}
+            />
           </View>
         )}
 
