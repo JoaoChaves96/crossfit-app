@@ -4,7 +4,7 @@ How the app is localised and how to add or review a language.
 
 ## What exists
 
-- Eight locales: `en`, `pt-PT`, `pt-BR`, `de`, `es`, `fr`, `it`, `nl`. All eight are **enabled**. `pt-PT` is reviewed by the owner; the other six were drafted by Claude and have had no native review yet.
+- Eight locales: `en`, `pt-PT`, `pt-BR`, `de`, `es`, `fr`, `it`, `nl`. All eight are **enabled**. All eight have had a native review (done 2026-12-06); the six other than `pt-PT` were first drafted by Claude.
 - A locale is enabled only when its translation is complete. Order in `ENABLED_LOCALES` matters: `pt-PT` stays before `pt-BR` so a bare `pt` device maps to `pt-PT`.
 - Missing keys fall back to English.
 - Locale is per person: `users.locale` (nullable), set via `PATCH /api/me`. The device language is synced once on first login.
@@ -77,4 +77,4 @@ Open for owner review (not decided):
 
 Informal register in sentences: pt-BR "você", de "du", es "tú", fr "tu", it "tu", nl "je". Same never-translated list and the same rule of no article or case ending before a user-typed value. Price and date format hints must match what the parser accepts (price placeholders stay `75.50`; the app parses with `parseFloat`).
 
-Open for native review, per language (from the drafting notes): de gender colon form "Athlet:in", "Tarif" for plan, "Sperren" for disabling a coach; es "Coach" kept in English, "Marcas" for records, feminine chip agreement; fr "Salle"/"Formule", "(e)" inclusive forms, "Faire l'appel"; it "Iscritto" for member, "Alzate" for lifts; nl "sportschool", "Abonnement", "Loggen"; pt-BR "Academia", "Matrícula", "Agenda"/"Avisos". The notification sentence shape "<class> at <time> on <date>" reads slightly stiff in fr and it.
+Reviewed natively (2026-12-06); the choices the drafts flagged, per language: de gender colon form "Athlet:in", "Tarif" for plan, "Sperren" for disabling a coach; es "Coach" kept in English, "Marcas" for records, feminine chip agreement; fr "Salle"/"Formule", "(e)" inclusive forms, "Faire l'appel"; it "Iscritto" for member, "Alzate" for lifts; nl "sportschool", "Abonnement", "Loggen"; pt-BR "Academia", "Matrícula", "Agenda"/"Avisos". The notification sentence shape "<class> at <time> on <date>" reads slightly stiff in fr and it.
