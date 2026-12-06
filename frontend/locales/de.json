@@ -708,7 +708,9 @@
       "colDate": "Datum",
       "emptyTitle": "Noch keine Einladungen",
       "emptyDesc": "Lade Athlet:innen per E-Mail ein. Sie erhalten einen Link, der in 7 Tagen abläuft – du kannst ihn auch jederzeit kopieren und selbst senden.",
-      "inviteAthlete": "Athlet:in einladen"
+      "inviteAthlete": "Athlet:in einladen",
+      "plan": "Mitgliedschaftsplan",
+      "noPlan": "Kein Plan"
     },
     "coaches": {
       "deactivateTitle": "Coach deaktivieren",

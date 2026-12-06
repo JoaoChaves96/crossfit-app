@@ -27,11 +27,13 @@ interface CreateInviteModalProps {
   gymId: string;
   token: string;
   prefillEmail?: string;
+  /** Owners only: lets the invite carry a plan that starts when it is accepted. */
+  canPickPlan?: boolean;
   onClose: () => void;
   onSuccess: (invite: LocalInvite) => void;
 }
 
-export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', onClose, onSuccess }: CreateInviteModalProps) {
+export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', canPickPlan = false, onClose, onSuccess }: CreateInviteModalProps) {
   const { t } = useTranslation();
   const { locale: userLocale } = useLocale();
   const [email, setEmail] = useState(prefillEmail);
@@ -40,9 +42,27 @@ export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', on
   const [isSending, setIsSending] = useState(false);
   const [createdInvite, setCreatedInvite] = useState<InviteResponse | null>(null);
   const [copied, setCopied] = useState(false);
+  const [plans, setPlans] = useState<{ id: string; name: string }[]>([]);
+  // '' is "No plan"; the field is then left out of the request.
+  const [planId, setPlanId] = useState('');
+
+  React.useEffect(() => {
+    if (!visible || !canPickPlan) return;
+    (async () => {
+      try {
+        const res = await createApiClient({ token }).get<{
+          plans?: { id: string; name: string; status: string }[];
+        }>(`/api/gyms/${gymId}/configuration/membership-plans`);
+        setPlans((res?.plans ?? []).filter((p) => p.status === 'active'));
+      } catch {
+        setPlans([]); // an empty picker beats blocking the invite
+      }
+    })();
+  }, [visible, canPickPlan, gymId, token]);
 
   React.useEffect(() => {
     if (visible) {
+      setPlanId('');
       setEmail(prefillEmail);
       setInviteLocale(userLocale);
       setCreatedInvite(null);
@@ -63,7 +83,11 @@ export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', on
     try {
       setIsSending(true);
       const client = createApiClient({ token });
-      const body: CreateInviteDto = { inviteeEmail: trimmedEmail, locale: inviteLocale };
+      const body: CreateInviteDto = {
+        inviteeEmail: trimmedEmail,
+        locale: inviteLocale,
+        ...(planId ? { membershipPlanId: planId } : {}),
+      };
       const response = await client.post<InviteResponse>(
         `/api/gyms/${gymId}/invites`,
         body as unknown as Record<string, unknown>,
@@ -126,6 +150,22 @@ export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', on
               />
             </View>
 
+            {canPickPlan && createdInvite === null && (
+              <SelectField
+                testID="invite-plan-select"
+                label={t('owner.invites.plan')}
+                items={[
+                  { id: '', label: t('owner.invites.noPlan'), testID: 'invite-plan-option-none' },
+                  ...plans.map((p) => ({ id: p.id, label: p.name, testID: `invite-plan-option-${p.id}` })),
+                ]}
+                selectedId={planId}
+                onSelect={setPlanId}
+                // Earlier pickers stack above later ones so the open menu covers them.
+                style={{ position: 'relative', zIndex: 2 }}
+                fetchState={{ status: 'success', data: null }}
+              />
+            )}
+
             {createdInvite === null && (
               <SelectField
                 testID="invite-language-select"
@@ -137,6 +177,7 @@ export function CreateInviteModal({ visible, gymId, token, prefillEmail = '', on
                 }))}
                 selectedId={inviteLocale}
                 onSelect={(id) => setInviteLocale(id as Locale)}
+                style={{ position: 'relative', zIndex: 1 }}
                 fetchState={{ status: 'success', data: null }}
               />
             )}

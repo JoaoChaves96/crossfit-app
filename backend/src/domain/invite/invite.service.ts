@@ -8,6 +8,9 @@ import { GymEntity } from '../../domain/gym/entities/gym.entity';
 import { UserEntity } from '../../domain/user/entities/user.entity';
 import { GymMembershipEntity } from '../../domain/gym-membership/entities/gym-membership.entity';
 import { GymStaffEntity } from '../../domain/gym-staff/entities/gym-staff.entity';
+import { MembershipPlanEntity } from '../../domain/membership-plan/entities/membership-plan.entity';
+import { AthleteMembershipPlanEntity } from '../../domain/athlete-membership-plan/entities/athlete-membership-plan.entity';
+import { addCycle } from '../../domain/athlete-membership-plan/billing-cycle';
 import { InviteResponseDto } from '../../api/invite/dto/invite-response.dto';
 import { InviteListItemDto } from '../../api/invite/dto/invite-list-item.dto';
 import { RevokeInviteResponseDto } from '../../api/invite/dto/revoke-invite-response.dto';
@@ -30,6 +33,8 @@ import {
   InviteExpiredError,
   InviteNotFoundError,
   InviteNotForCallerError,
+  InvitePlanNotAllowedError,
+  InvitePlanNotFoundError,
   InviteRevokedError,
 } from './invite.errors';
 
@@ -56,6 +61,7 @@ export class InviteService {
     inviteeEmail: string,
     role: InviteRole = 'athlete',
     locale?: Locale,
+    membershipPlanId?: string,
   ): Promise<InviteResponseDto> {
     // Verify gym exists
     const gym = await this.dataSource.getRepository(GymEntity).findOne({
@@ -67,6 +73,10 @@ export class InviteService {
 
     if (role === 'coach') {
       await this.assertCoachInvitable(gymId, inviteeEmail);
+    }
+
+    if (membershipPlanId && role === 'athlete') {
+      await this.assertPlanAssignable(gymId, createdByUserId, membershipPlanId);
     }
 
     const inviteToken = randomBytes(TOKEN_BYTE_LENGTH)
@@ -87,6 +97,8 @@ export class InviteService {
     invite.acceptedAt = null;
     invite.acceptedByUserId = null;
     invite.role = role;
+    invite.membershipPlanId =
+      role === 'athlete' ? (membershipPlanId ?? null) : null;
 
     await this.inviteRepository.save(invite);
 
@@ -115,6 +127,29 @@ export class InviteService {
       role,
       delivery,
     };
+  }
+
+  /**
+   * Only the gym's owner may attach a plan (same rule as assigning one in
+   * Members), and the plan must be an active one of this gym.
+   */
+  private async assertPlanAssignable(
+    gymId: string,
+    userId: string,
+    membershipPlanId: string,
+  ): Promise<void> {
+    const owner = await this.dataSource
+      .getRepository(GymStaffEntity)
+      .findOne({ where: { gymId, userId, role: 'owner', status: 'active' } });
+    if (!owner) {
+      throw new InvitePlanNotAllowedError();
+    }
+    const plan = await this.dataSource
+      .getRepository(MembershipPlanEntity)
+      .findOne({ where: { id: membershipPlanId, gymId, status: 'active' } });
+    if (!plan) {
+      throw new InvitePlanNotFoundError();
+    }
   }
 
   /**
@@ -311,6 +346,32 @@ export class InviteService {
         membership.status = 'active';
 
         await manager.save(GymMembershipEntity, membership);
+
+        // The plan was valid when the invite was made; if it has been archived
+        // since, the athlete still joins, just without it (the no-plan notice
+        // covers that). Same row shape as AssignMembershipPlanHandler.
+        const plan = invite.membershipPlanId
+          ? await manager.findOne(MembershipPlanEntity, {
+              where: {
+                id: invite.membershipPlanId,
+                gymId: invite.gymId,
+                status: 'active',
+              },
+            })
+          : null;
+        if (plan) {
+          const startedAt = new Date();
+          const athletePlan = new AthleteMembershipPlanEntity();
+          athletePlan.id = uuid();
+          athletePlan.gymMembershipId = membership.id;
+          athletePlan.membershipPlanId = plan.id;
+          athletePlan.status = 'active';
+          athletePlan.startedAt = startedAt;
+          athletePlan.expiresAt = addCycle(startedAt, plan.billingCycle);
+          athletePlan.autoRoll = true;
+          athletePlan.autoRollCount = 0;
+          await manager.save(AthleteMembershipPlanEntity, athletePlan);
+        }
       }
 
       await manager.update(InviteEntity, invite.id, {

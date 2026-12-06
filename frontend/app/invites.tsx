@@ -277,6 +277,7 @@ export default function InvitesScreen() {
   const modal = (
     <CreateInviteModal
       visible={modalVisible}
+      canPickPlan={user?.role === 'owner'}
       gymId={currentGymId}
       token={token}
       prefillEmail={modalPrefillEmail}

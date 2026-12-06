@@ -88,3 +88,19 @@ export class CoachInvitePendingError extends Error {
     this.name = 'CoachInvitePendingError';
   }
 }
+
+/** Only a gym owner may attach a plan to an invite (the owner alone assigns plans). */
+export class InvitePlanNotAllowedError extends Error {
+  constructor() {
+    super('Only the gym owner can choose a membership plan for an invite');
+    this.name = 'InvitePlanNotAllowedError';
+  }
+}
+
+/** The plan is missing, archived, or belongs to another gym. */
+export class InvitePlanNotFoundError extends Error {
+  constructor() {
+    super('Membership plan not found or is not active');
+    this.name = 'InvitePlanNotFoundError';
+  }
+}

@@ -711,7 +711,9 @@
       "colDate": "Data",
       "emptyTitle": "Ainda sem convites",
       "emptyDesc": "Convida um atleta por email. Recebe uma ligação que expira em 7 dias — e podes sempre copiá-la e enviá-la tu.",
-      "inviteAthlete": "Convidar um atleta"
+      "inviteAthlete": "Convidar um atleta",
+      "plan": "Plano de subscrição",
+      "noPlan": "Sem plano"
     },
     "coaches": {
       "deactivateTitle": "Desativar treinador",

@@ -708,7 +708,9 @@
       "colDate": "Datum",
       "emptyTitle": "Nog geen uitnodigingen",
       "emptyDesc": "Nodig een atleet uit via e-mail. Je atleet krijgt een link die 7 dagen geldig is, en je kunt de link altijd zelf kopiëren en doorsturen.",
-      "inviteAthlete": "Atleet uitnodigen"
+      "inviteAthlete": "Atleet uitnodigen",
+      "plan": "Lidmaatschapsplan",
+      "noPlan": "Geen plan"
     },
     "coaches": {
       "deactivateTitle": "Coach deactiveren",

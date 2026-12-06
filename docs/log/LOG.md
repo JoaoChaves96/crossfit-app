@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-06
+
+- **An owner can pick a plan when inviting an athlete.** Optional "Membership plan" picker in the invite form (owners only, 8 locales); the plan is stored on the invite (`invites.membershipPlanId`, migration `1788775200000`) and activated when the athlete accepts, so they see the schedule at once instead of "No plan yet". A coach sending a plan gets 403; an archived plan at acceptance just means no plan. The invite modal's pickers no longer get clipped or covered. Design `docs/log/specs/2026-12-06-plan-at-invite-design.md`, plan `docs/log/plans/2026-12-06-plan-at-invite.md`. Uncommitted.
+
 ## 2026-12-05
 
 - **No more guard-message flicker on reload.** `SessionGate` (root layout) covers the app with a spinner until the saved session and gym have loaded, so Members no longer flashes "Access denied" nor Schedule "select a gym" first. Journey 19 watches the DOM across reloads and fails without the gate. Uncommitted.

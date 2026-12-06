@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, ValidateIf } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsUUID, ValidateIf } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { ENABLED_LOCALES } from '../../../infrastructure/i18n/locales';
 import type { Locale } from '../../../infrastructure/i18n/locales';
@@ -20,4 +20,15 @@ export class CreateInviteDto {
   @ValidateIf((_, v) => v !== undefined)
   @IsIn([...ENABLED_LOCALES])
   locale?: Locale;
+
+  @ApiProperty({
+    description:
+      'Membership plan to activate when the invite is accepted (its cycle starts then). ' +
+      'Owner only: a coach sending it gets 403. Must be an active plan of this gym.',
+    required: false,
+    format: 'uuid',
+  })
+  @IsOptional()
+  @IsUUID()
+  membershipPlanId?: string;
 }

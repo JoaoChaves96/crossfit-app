@@ -6,12 +6,16 @@ import { GymEntity } from '../gym/entities/gym.entity';
 import { UserEntity } from '../user/entities/user.entity';
 import { GymStaffEntity } from '../gym-staff/entities/gym-staff.entity';
 import { GymMembershipEntity } from '../gym-membership/entities/gym-membership.entity';
+import { MembershipPlanEntity } from '../membership-plan/entities/membership-plan.entity';
+import { AthleteMembershipPlanEntity } from '../athlete-membership-plan/entities/athlete-membership-plan.entity';
 import { AuthService } from '../auth/auth.service';
 import { InviteMailer } from '../../infrastructure/mail/invite-mailer';
 import {
   CoachAlreadyStaffError,
   CoachInvitePendingError,
   GymSuspendedError,
+  InvitePlanNotAllowedError,
+  InvitePlanNotFoundError,
   InviteNotForCallerError,
 } from './invite.errors';
 
@@ -24,6 +28,7 @@ describe('InviteService — coach invites', () => {
   let inviteRepo: { findOne: jest.Mock; find: jest.Mock; save: jest.Mock; update: jest.Mock };
   let userFindOne: jest.Mock;
   let staffFindOne: jest.Mock;
+  let planFindOne: jest.Mock;
   let sendInviteEmail: jest.Mock;
 
   beforeEach(async () => {
@@ -36,9 +41,11 @@ describe('InviteService — coach invites', () => {
     };
     userFindOne = jest.fn().mockResolvedValue(null);
     staffFindOne = jest.fn().mockResolvedValue(null);
+    planFindOne = jest.fn().mockResolvedValue(null);
 
     const dataSource = {
       getRepository: jest.fn((entity: unknown) => {
+        if (entity === MembershipPlanEntity) return { findOne: planFindOne };
         if (entity === GymEntity) {
           return { findOne: jest.fn().mockResolvedValue({ id: GYM_ID, name: 'Box One', location: 'Lisbon' }) };
         }
@@ -130,6 +137,49 @@ describe('InviteService — coach invites', () => {
     const result = await service.createInvite(GYM_ID, OWNER_ID, 'athlete@example.com');
 
     expect(result.role).toBe('athlete');
+  });
+
+  describe('plan at invite time', () => {
+    const PLAN_ID = 'plan-1';
+
+    it('persists membershipPlanId for an owner inviting with an active plan of this gym', async () => {
+      staffFindOne.mockResolvedValue({ role: 'owner' });
+      planFindOne.mockResolvedValue({ id: PLAN_ID, gymId: GYM_ID, status: 'active' });
+
+      await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com', 'athlete', undefined, PLAN_ID);
+
+      expect(planFindOne).toHaveBeenCalledWith({ where: { id: PLAN_ID, gymId: GYM_ID, status: 'active' } });
+      expect(inviteRepo.save).toHaveBeenCalledWith(expect.objectContaining({ membershipPlanId: PLAN_ID }));
+    });
+
+    it('rejects a coach inviter with InvitePlanNotAllowedError and saves nothing', async () => {
+      staffFindOne.mockResolvedValue(null); // no active owner row for this user
+
+      await expect(
+        service.createInvite(GYM_ID, 'coach-1', 'a@example.com', 'athlete', undefined, PLAN_ID),
+      ).rejects.toThrow(InvitePlanNotAllowedError);
+      expect(staffFindOne).toHaveBeenCalledWith({
+        where: { gymId: GYM_ID, userId: 'coach-1', role: 'owner', status: 'active' },
+      });
+      expect(inviteRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('rejects an archived plan or a plan of another gym with InvitePlanNotFoundError', async () => {
+      staffFindOne.mockResolvedValue({ role: 'owner' });
+      planFindOne.mockResolvedValue(null); // the where clause filters gymId and status
+
+      await expect(
+        service.createInvite(GYM_ID, OWNER_ID, 'a@example.com', 'athlete', undefined, PLAN_ID),
+      ).rejects.toThrow(InvitePlanNotFoundError);
+      expect(inviteRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('stores no plan when none is given', async () => {
+      await service.createInvite(GYM_ID, OWNER_ID, 'a@example.com');
+
+      expect(planFindOne).not.toHaveBeenCalled();
+      expect(inviteRepo.save).toHaveBeenCalledWith(expect.objectContaining({ membershipPlanId: null }));
+    });
   });
 
   describe('FRONTEND_URL', () => {
@@ -266,6 +316,7 @@ describe('InviteService — accepting by role', () => {
   let inviteRepo: { findOne: jest.Mock; update: jest.Mock; save: jest.Mock; find: jest.Mock };
   let membershipRepo: { findOne: jest.Mock };
   let staffFindOne: jest.Mock;
+  let planFindOne: jest.Mock;
   let saved: Array<{ entity: unknown; row: Record<string, unknown> }>;
   let issueTokenForGym: jest.Mock;
   let managerFindUser: jest.Mock;
@@ -298,6 +349,7 @@ describe('InviteService — accepting by role', () => {
     };
     membershipRepo = { findOne: jest.fn().mockResolvedValue(null) };
     staffFindOne = jest.fn().mockResolvedValue(null);
+    planFindOne = jest.fn().mockResolvedValue(null);
     issueTokenForGym = jest.fn().mockResolvedValue('re-signed.jwt.token');
     managerFindUser = jest.fn().mockResolvedValue(USER);
     gymFindOne = jest.fn().mockResolvedValue({
@@ -313,7 +365,9 @@ describe('InviteService — accepting by role', () => {
         return Promise.resolve(row);
       }),
       update: jest.fn().mockResolvedValue(undefined),
-      findOne: jest.fn().mockResolvedValue(USER),
+      findOne: jest.fn((entity: unknown) =>
+        entity === MembershipPlanEntity ? planFindOne() : Promise.resolve(USER),
+      ),
     };
 
     transactionMock = jest.fn((cb: (m: typeof manager) => Promise<unknown>) => cb(manager));
@@ -341,6 +395,50 @@ describe('InviteService — accepting by role', () => {
     }).compile();
 
     service = module.get(InviteService);
+  });
+
+  describe('plan chosen at invite time', () => {
+    const PLAN = { id: 'plan-1', gymId: GYM_ID, status: 'active', billingCycle: 'monthly' };
+
+    it('activates the chosen plan in the same transaction as the membership', async () => {
+      inviteRepo.findOne.mockResolvedValue({ ...pendingInvite('athlete'), membershipPlanId: PLAN.id });
+      planFindOne.mockResolvedValue(PLAN);
+
+      await service.acceptInvite('tok-abc', USER.id);
+
+      expect(transactionMock).toHaveBeenCalledTimes(1);
+      const entities = saved.map((s) => s.entity);
+      expect(entities).toEqual(expect.arrayContaining([GymMembershipEntity, AthleteMembershipPlanEntity]));
+      const planRow = saved.find((s) => s.entity === AthleteMembershipPlanEntity)!.row;
+      const membershipRow = saved.find((s) => s.entity === GymMembershipEntity)!.row;
+      expect(planRow).toMatchObject({
+        gymMembershipId: membershipRow.id,
+        membershipPlanId: PLAN.id,
+        status: 'active',
+        autoRoll: true,
+        autoRollCount: 0,
+      });
+      expect((planRow.expiresAt as Date).getTime()).toBeGreaterThan((planRow.startedAt as Date).getTime());
+    });
+
+    it('still joins, with no plan row, when the plan is now archived or gone', async () => {
+      inviteRepo.findOne.mockResolvedValue({ ...pendingInvite('athlete'), membershipPlanId: PLAN.id });
+      planFindOne.mockResolvedValue(null);
+
+      const result = await service.acceptInvite('tok-abc', USER.id);
+
+      expect(saved.map((s) => s.entity)).not.toContain(AthleteMembershipPlanEntity);
+      expect(result.role).toBe('athlete');
+    });
+
+    it('is unchanged for an invite without a plan', async () => {
+      inviteRepo.findOne.mockResolvedValue({ ...pendingInvite('athlete'), membershipPlanId: null });
+
+      await service.acceptInvite('tok-abc', USER.id);
+
+      expect(planFindOne).not.toHaveBeenCalled();
+      expect(saved.map((s) => s.entity)).not.toContain(AthleteMembershipPlanEntity);
+    });
   });
 
   it('creates a gym_staff row for a coach invite, not a membership', async () => {

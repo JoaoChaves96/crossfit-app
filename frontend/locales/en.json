@@ -708,7 +708,9 @@
       "colDate": "Date",
       "emptyTitle": "No invites yet",
       "emptyDesc": "Invite an athlete by email. They get a link that expires in 7 days — and you can always copy it and send it yourself.",
-      "inviteAthlete": "Invite an Athlete"
+      "inviteAthlete": "Invite an Athlete",
+      "plan": "Membership plan",
+      "noPlan": "No plan"
     },
     "coaches": {
       "deactivateTitle": "Deactivate Coach",

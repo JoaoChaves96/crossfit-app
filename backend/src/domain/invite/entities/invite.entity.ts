@@ -59,6 +59,13 @@ export class InviteEntity {
   })
   role: InviteRole;
 
+  /**
+   * Plan the owner chose when inviting an athlete; activated on acceptance.
+   * No FK on purpose: a deleted plan must not break a pending invite.
+   */
+  @Column('uuid', { nullable: true })
+  membershipPlanId: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

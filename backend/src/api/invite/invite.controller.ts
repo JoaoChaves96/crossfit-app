@@ -49,6 +49,8 @@ import {
   InviteExpiredError,
   InviteNotFoundError,
   InviteNotForCallerError,
+  InvitePlanNotAllowedError,
+  InvitePlanNotFoundError,
   InviteRevokedError,
 } from '../../domain/invite/invite.errors';
 
@@ -92,7 +94,12 @@ export class InviteController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - owner or coach role required',
+    description:
+      'Forbidden - owner or coach role required; a coach may not set membershipPlanId',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Gym, or membershipPlanId (missing, archived or of another gym), not found',
   })
   async createInvite(
     @Param('gymId') gymId: string,
@@ -106,9 +113,16 @@ export class InviteController {
         createInviteDto.inviteeEmail,
         'athlete',
         createInviteDto.locale,
+        createInviteDto.membershipPlanId,
       );
     } catch (err) {
       if (err instanceof GymNotFoundError) {
+        throw new NotFoundException(err.message);
+      }
+      if (err instanceof InvitePlanNotAllowedError) {
+        throw new ForbiddenException(err.message);
+      }
+      if (err instanceof InvitePlanNotFoundError) {
         throw new NotFoundException(err.message);
       }
       throw err;

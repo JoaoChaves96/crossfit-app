@@ -201,7 +201,7 @@ function EmptyState() {
 
 export default function MembersScreen() {
   const { t } = useTranslation();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { currentGymId } = useGym();
   const { isMobile } = useResponsiveLayout();
 
@@ -363,6 +363,7 @@ export default function MembersScreen() {
         {isMobile && <MobileTabBar />}
       {token && currentGymId && (
         <CreateInviteModal
+          canPickPlan={user?.role === 'owner'}
           visible={inviteOpen}
           gymId={currentGymId}
           token={token}

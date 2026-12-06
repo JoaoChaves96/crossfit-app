@@ -180,7 +180,9 @@ export const styles = StyleSheet.create({
     maxWidth: 480,
     backgroundColor: Ground.surface,
     borderRadius: Radius.sheet,
-    overflow: 'hidden',
+    // Visible, not hidden: an open picker menu must be able to extend past the
+    // card's bottom edge (nothing inside has a background that needs clipping).
+    overflow: 'visible',
     ...Elevation.raised,
   },
   modalHeader: {
@@ -204,6 +206,10 @@ export const styles = StyleSheet.create({
     backgroundColor: Line.hairline,
   },
   modalBody: {
+    // Above the footer, so an open picker menu covers the buttons below it
+    // instead of being drawn under them.
+    position: 'relative',
+    zIndex: 1,
     padding: Space.xl,
     gap: Space.lg,
   },

@@ -51,6 +51,7 @@ appended to the end of their area and added to the index.
 | One Schedule For Every Role; Class Management Opens From A Class | Product and domain | 2026-12-04 | active |
 | Athletes See Who Is Booked In A Class They Can See | Product and domain | 2026-12-04 | active |
 | A Recurring Series May Span Up To 1 Year | Product and domain | 2026-12-05 | active |
+| A Plan Chosen At Invite Time Starts On Acceptance, Owner Only | Product and domain | 2026-12-06 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -850,6 +851,18 @@ allowed end date in the error, and says so in a hint under the dates; the backen
 
 **Rationale:** the owner wanted to schedule further ahead, and found the old limit only by reading a network
 error. The cap exists to bound how many classes one request generates; a year of a few weekdays stays small.
+
+## A Plan Chosen At Invite Time Starts On Acceptance, Owner Only (2026-12-06)
+
+An owner may attach one active membership plan of the gym to an athlete invite. The plan is stored on the
+invite and activated when the invite is accepted (`startedAt` = acceptance, same cycle, auto-roll on and
+count 0 as an owner assignment), in the same transaction as the membership. Only the gym's owner may set
+it: a coach sending `membershipPlanId` gets 403. If the plan was archived or removed before acceptance the
+athlete still joins, with no plan, and sees the "No plan yet" notice. Coach invites carry no plan.
+
+**Rationale:** the owner already knows the plan when inviting, and assigning later in Members was a second
+trip for one decision. Starting at acceptance keeps the billing cycle from running while an invite sits
+unopened; matching the existing rule that only the owner assigns plans keeps coaches' reach unchanged.
 
 # Area: Auth and security
 

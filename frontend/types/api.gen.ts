@@ -67,7 +67,7 @@ export interface paths {
         put?: never;
         /**
          * Create a recurring series of classes
-         * @description Generate multiple classes from a weekly recurrence rule (weekdays + shared time, bounded by an end date within 6 months). Skips past and exact-duplicate occurrences and returns a summary. Only gym owners can create classes.
+         * @description Generate multiple classes from a weekly recurrence rule (weekdays + shared time, bounded by an end date within 1 year). Skips past and exact-duplicate occurrences and returns a summary. Only gym owners can create classes.
          */
         post: operations["ClassSchedulingController_createRecurringClasses"];
         delete?: never;
@@ -125,7 +125,7 @@ export interface paths {
         };
         /**
          * Get booked athletes for a class
-         * @description Retrieve the list of athletes with active bookings (booked or waitlisted) for a class. Booked athletes are listed first, followed by waitlisted athletes in promotion order (waitlistPosition ascending), so the list can be rendered as returned. Accessible by the assigned coach or the gym owner. gymId is validated against the class.
+         * @description Retrieve the list of athletes with active bookings (booked or waitlisted) for a class. Booked athletes are listed first, followed by waitlisted athletes in promotion order (waitlistPosition ascending), so the list can be rendered as returned. Accessible by the gym owner, any active coach of the gym, and an athlete who can see the class (active membership in this gym whose active, non-lapsed plan includes the class type). gymId is validated against the class.
          */
         get: operations["ClassBookingController_getClassBookings"];
         put?: never;
@@ -1183,7 +1183,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register a new user account and receive a JWT token */
+        /**
+         * Register a new user account
+         * @description Creates an unverified account and emails a verification link. Returns 200 with an empty body and NO token: the account cannot log in until the link is opened (POST /api/auth/verify-email).
+         */
         post: operations["AuthController_register"];
         delete?: never;
         options?: never;
@@ -1282,6 +1285,66 @@ export interface paths {
          * @description On success the user is signed in: the response carries a JWT, as register and login do. Sessions issued before the reset are NOT revoked — an accepted limit recorded in docs/log/epics/PASSWORD_RESET_EPIC.md.
          */
         post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify an email address using a link token
+         * @description Marks the account verified and signs the user in: the response carries a JWT, as login does.
+         */
+        post: operations["AuthController_verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/resend-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a new verification link
+         * @description Always returns 200 with an empty body — unknown address, already verified, throttled (one per 2 minutes) and sent alike — so it is not an account-enumeration oracle.
+         */
+        post: operations["AuthController_resendVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in or up with a social account (Google)
+         * @description Verifies the provider's ID token and returns the same JWT as login. An existing account with the same verified email is merged into rather than duplicated; if that account's address was never verified, linking also verifies it and clears its password. A new account has no password and no gym.
+         */
+        post: operations["AuthController_socialLogin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3266,6 +3329,11 @@ export interface components {
              * @enum {string}
              */
             locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
+            /**
+             * Format: uuid
+             * @description Membership plan to activate when the invite is accepted (its cycle starts then). Owner only: a coach sending it gets 403. Must be an active plan of this gym.
+             */
+            membershipPlanId?: string;
         };
         InviteResponseDto: {
             /**
@@ -3823,13 +3891,6 @@ export interface components {
              */
             locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
         };
-        LoginResponseDto: {
-            /**
-             * @description Signed JWT access token
-             * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-             */
-            accessToken: string;
-        };
         LoginDto: {
             /**
              * @description User email address
@@ -3841,6 +3902,13 @@ export interface components {
              * @example secret123
              */
             password: string;
+        };
+        LoginResponseDto: {
+            /**
+             * @description Signed JWT access token
+             * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+             */
+            accessToken: string;
         };
         SwitchGymContextDto: {
             /**
@@ -3874,6 +3942,39 @@ export interface components {
              * @example secret123
              */
             password: string;
+        };
+        VerifyEmailDto: {
+            /**
+             * @description The token from the verification link
+             * @example k7Qd3Zk1t0m9vY6bF2sN8pR4wJ5xL1cH0aT7uE3gQ2i
+             */
+            token: string;
+        };
+        ResendVerificationDto: {
+            /**
+             * @description Email address to send a new verification link to
+             * @example user@example.com
+             */
+            email: string;
+        };
+        SocialLoginDto: {
+            /**
+             * @description The identity provider. Only Google is supported.
+             * @example google
+             * @enum {string}
+             */
+            provider: "google";
+            /**
+             * @description The ID token (JWT) Google's sign-in button returned
+             * @example eyJhbGciOiJSUzI1NiIsImtpZCI6...
+             */
+            idToken: string;
+            /**
+             * @description The new user's language, used only when this sign-in creates an account
+             * @example pt-PT
+             * @enum {string}
+             */
+            locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
         };
         ChangePasswordDto: {
             /**
@@ -4155,7 +4256,7 @@ export interface operations {
                     "application/json": components["schemas"]["CreateRecurringClassesResponseDto"];
                 };
             };
-            /** @description Invalid rule (bad range, >6 months, etc.) */
+            /** @description Invalid rule (bad range, >1 year, etc.) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -4318,7 +4419,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Forbidden - Coach or owner role required */
+            /** @description Forbidden - not gym staff and the class is not visible to the athlete (no active membership in this gym, or the plan is lapsed or excludes the class type) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -6544,8 +6645,15 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Forbidden - owner or coach role required */
+            /** @description Forbidden - owner or coach role required; a coach may not set membershipPlanId */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Gym, or membershipPlanId (missing, archived or of another gym), not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7004,14 +7112,12 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Registration successful. Returns a signed JWT access token. */
+            /** @description Account created; verification email sent. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["LoginResponseDto"];
-                };
+                content?: never;
             };
             /** @description Validation error (missing or malformed fields). */
             400: {
@@ -7060,6 +7166,13 @@ export interface operations {
             };
             /** @description Invalid credentials. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Correct credentials but the email address is not verified yet. Body: { code: "EMAIL_NOT_VERIFIED" }. Only returned after the password checks out. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7181,6 +7294,118 @@ export interface operations {
             };
             /** @description The reset link is unknown, expired or already used — the three are deliberately indistinguishable. Also returned for validation errors. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailDto"];
+            };
+        };
+        responses: {
+            /** @description Email verified. Returns a signed JWT access token. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponseDto"];
+                };
+            };
+            /** @description The link is unknown, expired or already used — the three are deliberately indistinguishable. Also returned for validation errors. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resendVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationDto"];
+            };
+        };
+        responses: {
+            /** @description Request accepted. Reveals nothing about the address. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation error (malformed email). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_socialLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialLoginDto"];
+            };
+        };
+        responses: {
+            /** @description Signed in. Returns a signed JWT access token. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponseDto"];
+                };
+            };
+            /** @description Validation error (unknown provider, missing token). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token is invalid, expired, for another app, or its email is not verified. One message for all. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The email already belongs to an account linked to a different Google account. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google sign-in is not configured on this server. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

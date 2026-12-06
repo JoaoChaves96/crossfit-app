@@ -711,7 +711,9 @@
       "colDate": "Date",
       "emptyTitle": "Aucune invitation pour l'instant",
       "emptyDesc": "Invite un athlète par e-mail. Il reçoit un lien qui expire dans 7 jours, et tu peux toujours le copier et l'envoyer toi-même.",
-      "inviteAthlete": "Inviter un athlète"
+      "inviteAthlete": "Inviter un athlète",
+      "plan": "Formule d'abonnement",
+      "noPlan": "Aucune formule"
     },
     "coaches": {
       "deactivateTitle": "Désactiver le coach",
