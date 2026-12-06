@@ -39,11 +39,11 @@ const GYM = {
   gyms: [], activeGym: null, isLoading: false, setActiveGym: jest.fn(), refresh: jest.fn(),
 } as unknown as GymContextType;
 
-const HOUR = 3_600_000;
 const item = (over: Record<string, unknown>) => ({
   recordId: 'r1', movementId: 'm1', movementName: 'Back Squat', movementCategory: 'weightlifting',
   scoreType: 'load', weightKg: 100, reps: 5, estimated1RM: 116, scaling: null, timeSeconds: null,
-  rounds: null, repsInFinal: null, note: null, loggedAt: new Date(Date.now() - HOUR).toISOString(),
+  rounds: null, repsInFinal: null, note: null, // Exactly now: an earlier time falls in last week during the first hour of a Monday (jest pins TZ).
+  loggedAt: new Date().toISOString(),
   isPr: false, delta: null, deltaUnit: null, ...over,
 });
 const feed = (items: unknown[], nextBefore: string | null = null) => ({ items, nextBefore });
