@@ -73,6 +73,7 @@ appended to the end of their area and added to the index.
 | Resend Is The Email Provider | Infrastructure and staging | 2026-08-21 | active |
 | Invite Delivery Reports Status Synchronously, With No Send Log | Infrastructure and staging | 2026-08-21 | active |
 | Impeccable Is the Design Source of Truth (Pencil Retired) | Frontend and design | - | active |
+| On Mobile Every Staff Screen Names Itself In The Header; The Drawer's Gym Name Is The Switcher | Frontend and design | 2026-12-07 | active |
 
 # Area: Product and domain
 
@@ -1344,3 +1345,21 @@ Rules:
 
 Supersedes the Pencil design-to-code workflow and the mandatory Design Pre-Check in
 `CLAUDE.md` and `docs/dev/FRONTEND_WORKFLOW.md`.
+
+## On Mobile Every Staff Screen Names Itself In The Header; The Drawer's Gym Name Is The Switcher (2026-12-07)
+
+On mobile the owner and coach screens (Members, Coaches, Invites, Announcements, Settings, My Assigned Classes,
+Find a box) show their own title in the header bar, beside the hamburger, exactly like the athlete tab screens.
+The title is no longer repeated in the page body. The header is the same height on every screen. On desktop the
+title stays at the top of the page on the gray ground (no white band, no divider), as on Members. The gym name
+with its switcher and Log Out moves from the mobile header into the top of the mobile drawer (`GymMenu`), so
+switching gyms stays one tap behind the hamburger. The desktop sidebar is unchanged for now; a gym dropdown on
+its current-gym label is expected later.
+
+This replaces the part of "Every Role Gets The Athlete's Five Tabs; Role Extras Live In One Sidebar" (2026-12-04)
+that put the gym name and its switcher in the mobile header with the page title beneath it. The rest of that
+entry stands.
+
+**Rationale:** the same shell should look the same for every role. The box name in the header read as the
+screen's identity and hid the page the person was on; the athlete screens already put the title there.
+Schedule keeps the gym name in its header, and a screen whose title is not fixed (class details) keeps its own.

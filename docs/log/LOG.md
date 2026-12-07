@@ -4,6 +4,11 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-07
+
+- **Find a box, slice 1: search.** An owner can list the box in search (`gyms.listed`, off by default, migration `1788861600000`, switch in Settings > Profile); any logged-in person can search listed, active boxes by name or location (`GET /api/gyms/search`, 5-field projection, max 20) from a new Find a box screen, an item in the sidebar and the athlete top bar (and a button on the no-gym screen). 8 locales, journey 21. The map and nearby view are slice 2. Design `docs/log/specs/2026-12-06-find-a-box-design.md`, plan `docs/log/plans/2026-12-07-find-a-box-slice-1.md`.
+- **Staff screens name themselves in the mobile header.** Members, Coaches, Invites, Announcements, Settings, My Assigned Classes and Find a box show their title in the header (the athlete tabs' pattern), at one header height; Invites and Find a box titles sit on the gray ground like Members; the gym switcher moved into the mobile drawer's gym name. Decision logged in `docs/DECISIONS.md`.
+
 ## 2026-12-06
 
 - **Invites show their plan, the Invites list survives a reload, and the Coaches invite button matches Add class.** `GET /invites` now returns `membershipPlanName` (one gym-scoped lookup per page); the Invites screen used to show only invites created since the page opened, and now loads the gym's athlete invites (revoked ones hidden, spinner instead of an empty-state flash) with a quiet "Plan: X" line under the email (8 locales). Coaches' invite button now uses the shared `Button` on desktop and the bare accent `+` on mobile. Uncommitted.
