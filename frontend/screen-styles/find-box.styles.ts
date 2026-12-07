@@ -64,6 +64,18 @@ export const styles = StyleSheet.create({
     color: Ink.strong,
   },
 
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Space.md,
+  },
+
+  // The toggle's track fills its parent; without a width it collapses beside the button.
+  viewToggle: {
+    width: 160,
+  },
+
   // Results: one hairline card, rows separated by hairlines.
   list: {
     backgroundColor: Ground.surface,
@@ -76,6 +88,10 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Space.md,
     padding: Space.base,
+  },
+  // The pin the person tapped on the map.
+  rowSelected: {
+    backgroundColor: Ground.sunken,
   },
   rowDivider: {
     borderTopWidth: 1,

@@ -254,6 +254,9 @@ export function e2eBackendEnv(): Record<string, string> {
     // Silences the class-lifecycle, membership-renewal and reminder crons so a
     // fixture cannot change state mid-test. See backend/src/app.module.ts.
     DISABLE_SCHEDULERS: 'true',
+    // Every address is placed in Lisbon and nothing reaches Mapbox, whatever token
+    // a developer's backend/.env holds.
+    GEOCODER_DRIVER: 'fixed',
     // `production`, so synchronize is OFF: the schema is built by
     // `migration:run` in global-setup.ts and by nothing else. While this was
     // `test`, synchronize built the e2e schema on boot and the migration path

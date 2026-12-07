@@ -849,7 +849,8 @@
         "logo": "Logo",
         "logoSoon": "Import du logo\nbientôt disponible",
         "failedLoad": "Impossible de charger le profil de la salle",
-        "failedSave": "Impossible d'enregistrer le profil de la salle"
+        "failedSave": "Impossible d'enregistrer le profil de la salle",
+        "locationNotPlaced": "Nous n'avons pas pu placer cette adresse sur la carte."
       }
     }
   },
@@ -1013,6 +1014,17 @@
     "hint": "Saisissez au moins 2 lettres.",
     "empty": "Aucune salle trouvée. Les salles n'apparaissent ici que lorsque leur responsable les affiche.",
     "askToBeAdded": "Demandez à cette salle de vous ajouter avec votre e-mail.",
-    "failed": "La recherche est impossible pour le moment. Réessayez."
+    "failed": "La recherche est impossible pour le moment. Réessayez.",
+    "nearby": {
+      "useMyLocation": "Utiliser ma position",
+      "distance": "{{km}} km",
+      "heading": "Salles près de chez vous, de la plus proche à la plus éloignée.",
+      "denied": "La localisation est désactivée pour ce site. Cherchez plutôt par nom ou par lieu.",
+      "unavailable": "Impossible d'obtenir votre position. Cherchez plutôt par nom ou par lieu.",
+      "empty": "Aucune salle affichée à moins de {{km}} km de vous. Essayez de chercher par nom ou par lieu.",
+      "viewList": "Liste",
+      "viewMap": "Carte",
+      "mapLabel": "Carte des salles près de chez vous"
+    }
   }
 }

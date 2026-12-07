@@ -25,7 +25,14 @@ jest.mock('@/hooks/useResponsiveLayout', () => ({
 
 // ─── Test data factories ──────────────────────────────────────────────────────
 
-function buildProfile(overrides?: Partial<{ timezone: string; listed: boolean }>) {
+function buildProfile(
+  overrides?: Partial<{
+    timezone: string;
+    listed: boolean;
+    latitude: number | null;
+    longitude: number | null;
+  }>,
+) {
   return {
     id: 'gym-abc',
     name: 'CrossFit Downtown',
@@ -33,6 +40,8 @@ function buildProfile(overrides?: Partial<{ timezone: string; listed: boolean }>
     location: '123 Main St',
     timezone: overrides?.timezone ?? 'Europe/Lisbon',
     listed: overrides?.listed ?? false,
+    latitude: overrides && 'latitude' in overrides ? overrides.latitude : null,
+    longitude: overrides && 'longitude' in overrides ? overrides.longitude : null,
     status: 'active',
     createdAt: '2026-01-15T10:00:00.000Z',
   };
@@ -155,5 +164,54 @@ describe.each([
       '/api/gyms/gym-abc/profile',
       expect.objectContaining({ listed: false }),
     );
+  });
+
+  describe('map pin notice', () => {
+    const NOTICE = "We couldn't place this address on the map.";
+
+    it('says so when a listed box has no pin', async () => {
+      mockApiClient.get.mockResolvedValueOnce(buildProfile({ listed: true }));
+      renderTab();
+
+      await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
+    });
+
+    it('says nothing when the box is pinned', async () => {
+      mockApiClient.get.mockResolvedValueOnce(
+        buildProfile({ listed: true, latitude: 38.7, longitude: -9.1 }),
+      );
+      renderTab();
+      await waitFor(() => expect(screen.getByTestId('gym-listed-on')).toBeTruthy());
+
+      expect(screen.queryByText(NOTICE)).toBeNull();
+    });
+
+    it('says nothing when the box is not listed', async () => {
+      mockApiClient.get.mockResolvedValueOnce(buildProfile({ listed: false }));
+      renderTab();
+      await waitFor(() => expect(screen.getByTestId('gym-listed-off')).toBeTruthy());
+
+      expect(screen.queryByText(NOTICE)).toBeNull();
+    });
+
+    it('appears after a save that could not place the address, and goes after one that could', async () => {
+      mockApiClient.get.mockResolvedValueOnce(buildProfile({ listed: false }));
+      mockApiClient.patch
+        .mockResolvedValueOnce(buildProfile({ listed: true }))
+        .mockResolvedValueOnce(
+          buildProfile({ listed: true, latitude: 38.7, longitude: -9.1 }),
+        );
+      renderTab();
+      await waitFor(() => expect(screen.getByTestId('gym-listed-on')).toBeTruthy());
+
+      fireEvent.press(screen.getByTestId('gym-listed-on'));
+      fireEvent.press(screen.getByText('Save Changes'));
+      await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
+
+      fireEvent.changeText(screen.getByDisplayValue('123 Main St'), '9 Better St');
+      fireEvent.press(screen.getByText('Save Changes'));
+      await waitFor(() => expect(mockApiClient.patch).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(screen.queryByText(NOTICE)).toBeNull());
+    });
   });
 });

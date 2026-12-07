@@ -846,7 +846,8 @@
         "logo": "Logo",
         "logoSoon": "Logo-Upload\ndemnächst",
         "failedLoad": "Gym-Profil konnte nicht geladen werden",
-        "failedSave": "Gym-Profil konnte nicht gespeichert werden"
+        "failedSave": "Gym-Profil konnte nicht gespeichert werden",
+        "locationNotPlaced": "Wir konnten diese Adresse nicht auf der Karte platzieren."
       }
     }
   },
@@ -1005,6 +1006,17 @@
     "hint": "Gib mindestens 2 Buchstaben ein.",
     "empty": "Keine Boxen gefunden. Boxen erscheinen hier nur, wenn die Inhaberin oder der Inhaber sie freigibt.",
     "askToBeAdded": "Bitte diese Box, dich mit deiner E-Mail-Adresse hinzuzufügen.",
-    "failed": "Die Suche ist gerade nicht möglich. Versuche es erneut."
+    "failed": "Die Suche ist gerade nicht möglich. Versuche es erneut.",
+    "nearby": {
+      "useMyLocation": "Meinen Standort verwenden",
+      "distance": "{{km}} km",
+      "heading": "Boxen in deiner Nähe, die nächste zuerst.",
+      "denied": "Der Standort ist für diese Seite deaktiviert. Suche stattdessen nach Name oder Ort.",
+      "unavailable": "Wir konnten deinen Standort nicht ermitteln. Suche stattdessen nach Name oder Ort.",
+      "empty": "Keine freigegebenen Boxen im Umkreis von {{km}} km. Versuche es mit einer Suche nach Name oder Ort.",
+      "viewList": "Liste",
+      "viewMap": "Karte",
+      "mapLabel": "Karte der Boxen in deiner Nähe"
+    }
   }
 }

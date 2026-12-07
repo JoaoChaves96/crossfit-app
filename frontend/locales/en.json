@@ -846,7 +846,8 @@
         "logo": "Logo",
         "logoSoon": "Logo upload\ncoming soon",
         "failedLoad": "Failed to load gym profile",
-        "failedSave": "Failed to save gym profile"
+        "failedSave": "Failed to save gym profile",
+        "locationNotPlaced": "We couldn't place this address on the map."
       }
     }
   },
@@ -1005,6 +1006,17 @@
     "hint": "Type at least 2 letters.",
     "empty": "No boxes found. Boxes only appear here when their owner lists them.",
     "askToBeAdded": "Ask this box to add you with your email.",
-    "failed": "We couldn't search right now. Try again."
+    "failed": "We couldn't search right now. Try again.",
+    "nearby": {
+      "useMyLocation": "Use my location",
+      "distance": "{{km}} km",
+      "heading": "Boxes near you, nearest first.",
+      "denied": "Location is turned off for this site. Search by name or place instead.",
+      "unavailable": "We couldn't find your location. Search by name or place instead.",
+      "empty": "No listed boxes within {{km}} km of you. Try searching by name or place.",
+      "viewList": "List",
+      "viewMap": "Map",
+      "mapLabel": "Map of boxes near you"
+    }
   }
 }

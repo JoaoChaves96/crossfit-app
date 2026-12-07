@@ -857,6 +857,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gyms/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find boxes near a position
+         * @description Listed, active boxes that have a pin on the map, nearest first, within radiusKm (default 50, maximum 200), as a public projection plus latitude, longitude and distanceKm. At most 50. Any authenticated user may call it, including one with no gym. The position is sent in the body and is never stored or logged.
+         */
+        post: operations["GymNearbyController_nearby"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gyms/{gymId}/schedule": {
         parameters: {
             query?: never;
@@ -2954,6 +2974,16 @@ export interface components {
              */
             listed: boolean;
             /**
+             * @description Latitude of the pin on the find-a-box map; null while unlisted or when the address could not be placed
+             * @example 38.7223
+             */
+            latitude: number | null;
+            /**
+             * @description Longitude of the pin on the find-a-box map; null while unlisted or when the address could not be placed
+             * @example -9.1393
+             */
+            longitude: number | null;
+            /**
              * @description Current lifecycle status of the gym
              * @example active
              * @enum {string}
@@ -3259,6 +3289,66 @@ export interface components {
              * @example https://cdn.example.com/logo.png
              */
             logoUrl: string | null;
+        };
+        NearbyGymsBodyDto: {
+            /**
+             * @description The searcher's latitude in degrees
+             * @example 38.7223
+             */
+            latitude: number;
+            /**
+             * @description The searcher's longitude in degrees
+             * @example -9.1393
+             */
+            longitude: number;
+            /**
+             * @description Search radius in kilometres (1 to 200, default 50)
+             * @default 50
+             * @example 50
+             */
+            radiusKm: number;
+        };
+        GymNearbyResultDto: {
+            /**
+             * @description Gym id
+             * @example b6f1c9a0-1234-4cde-9f00-0a1b2c3d4e5f
+             */
+            id: string;
+            /**
+             * @description Name of the gym
+             * @example CrossFit Downtown
+             */
+            name: string;
+            /**
+             * @description Optional description of the gym
+             * @example A community-driven box focused on functional fitness.
+             */
+            description: string | null;
+            /**
+             * @description Physical location of the gym
+             * @example 123 Main St, Lisbon
+             */
+            location: string;
+            /**
+             * @description Optional logo URL
+             * @example https://cdn.example.com/logo.png
+             */
+            logoUrl: string | null;
+            /**
+             * @description Latitude of the gym pin
+             * @example 38.7223
+             */
+            latitude: number;
+            /**
+             * @description Longitude of the gym pin
+             * @example -9.1393
+             */
+            longitude: number;
+            /**
+             * @description Distance from the searcher in kilometres, one decimal
+             * @example 4.2
+             */
+            distanceKm: number;
         };
         CoachClassItemDto: {
             /**
@@ -6442,6 +6532,44 @@ export interface operations {
                 };
             };
             /** @description q is missing, shorter than 2 characters after trimming, or longer than 100 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymNearbyController_nearby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NearbyGymsBodyDto"];
+            };
+        };
+        responses: {
+            /** @description Nearby gyms, nearest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymNearbyResultDto"][];
+                };
+            };
+            /** @description latitude, longitude or radiusKm is missing or out of range */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -849,7 +849,8 @@
         "logo": "Logotipo",
         "logoSoon": "Envio de logotipo\nem breve",
         "failedLoad": "Não foi possível carregar o perfil da academia",
-        "failedSave": "Não foi possível salvar o perfil da academia"
+        "failedSave": "Não foi possível salvar o perfil da academia",
+        "locationNotPlaced": "Não foi possível colocar este endereço no mapa."
       }
     }
   },
@@ -1013,6 +1014,17 @@
     "hint": "Digite pelo menos 2 letras.",
     "empty": "Nenhum box encontrado. Os boxes só aparecem aqui quando o responsável os lista.",
     "askToBeAdded": "Peça a este box para adicionar você com o seu e-mail.",
-    "failed": "Não foi possível buscar agora. Tente novamente."
+    "failed": "Não foi possível buscar agora. Tente novamente.",
+    "nearby": {
+      "useMyLocation": "Usar minha localização",
+      "distance": "{{km}} km",
+      "heading": "Boxes perto de você, do mais próximo ao mais distante.",
+      "denied": "A localização está desativada para este site. Busque por nome ou local.",
+      "unavailable": "Não foi possível obter sua localização. Busque por nome ou local.",
+      "empty": "Nenhum box listado a menos de {{km}} km de você. Tente buscar por nome ou local.",
+      "viewList": "Lista",
+      "viewMap": "Mapa",
+      "mapLabel": "Mapa dos boxes perto de você"
+    }
   }
 }

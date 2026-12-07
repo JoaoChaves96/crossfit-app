@@ -849,7 +849,8 @@
         "logo": "Logo",
         "logoSoon": "Caricamento del logo\nin arrivo",
         "failedLoad": "Impossibile caricare il profilo della palestra",
-        "failedSave": "Impossibile salvare il profilo della palestra"
+        "failedSave": "Impossibile salvare il profilo della palestra",
+        "locationNotPlaced": "Non siamo riusciti a collocare questo indirizzo sulla mappa."
       }
     }
   },
@@ -1013,6 +1014,17 @@
     "hint": "Scrivi almeno 2 lettere.",
     "empty": "Nessun box trovato. I box compaiono qui solo quando il responsabile li rende visibili.",
     "askToBeAdded": "Chiedi a questo box di aggiungerti con la tua email.",
-    "failed": "Impossibile cercare al momento. Riprova."
+    "failed": "Impossibile cercare al momento. Riprova.",
+    "nearby": {
+      "useMyLocation": "Usa la mia posizione",
+      "distance": "{{km}} km",
+      "heading": "Box vicino a te, dal più vicino.",
+      "denied": "La posizione è disattivata per questo sito. Cerca invece per nome o luogo.",
+      "unavailable": "Non siamo riusciti a trovare la tua posizione. Cerca invece per nome o luogo.",
+      "empty": "Nessun box visibile entro {{km}} km da te. Prova a cercare per nome o luogo.",
+      "viewList": "Elenco",
+      "viewMap": "Mappa",
+      "mapLabel": "Mappa dei box vicino a te"
+    }
   }
 }

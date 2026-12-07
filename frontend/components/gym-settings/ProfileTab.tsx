@@ -209,6 +209,11 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
             ]}
           />
           <Text size="meta" tone="faint">{t('owner.settings.profile.listedHelp')}</Text>
+          {profile?.listed && profile.latitude == null ? (
+            <Text size="meta" tone="muted" testID="gym-location-not-placed">
+              {t('owner.settings.profile.locationNotPlaced')}
+            </Text>
+          ) : null}
         </View>
 
         <View style={styles.profileInfoRow}>

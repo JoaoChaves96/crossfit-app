@@ -849,7 +849,8 @@
         "logo": "Logotipo",
         "logoSoon": "Subida de logotipo\npróximamente",
         "failedLoad": "No se pudo cargar el perfil del gimnasio",
-        "failedSave": "No se pudo guardar el perfil del gimnasio"
+        "failedSave": "No se pudo guardar el perfil del gimnasio",
+        "locationNotPlaced": "No pudimos situar esta dirección en el mapa."
       }
     }
   },
@@ -1013,6 +1014,17 @@
     "hint": "Escribe al menos 2 letras.",
     "empty": "No se encontraron boxes. Los boxes solo aparecen aquí cuando su responsable los publica.",
     "askToBeAdded": "Pide a este box que te añada con tu correo electrónico.",
-    "failed": "No se pudo buscar ahora. Inténtalo de nuevo."
+    "failed": "No se pudo buscar ahora. Inténtalo de nuevo.",
+    "nearby": {
+      "useMyLocation": "Usar mi ubicación",
+      "distance": "{{km}} km",
+      "heading": "Boxes cerca de ti, del más cercano al más lejano.",
+      "denied": "La ubicación está desactivada para este sitio. Busca por nombre o lugar.",
+      "unavailable": "No pudimos obtener tu ubicación. Busca por nombre o lugar.",
+      "empty": "No hay boxes publicados a menos de {{km}} km de ti. Prueba a buscar por nombre o lugar.",
+      "viewList": "Lista",
+      "viewMap": "Mapa",
+      "mapLabel": "Mapa de los boxes cerca de ti"
+    }
   }
 }

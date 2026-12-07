@@ -849,7 +849,8 @@
         "logo": "Logótipo",
         "logoSoon": "Carregamento do logótipo\nem breve",
         "failedLoad": "Não foi possível carregar o perfil do ginásio",
-        "failedSave": "Não foi possível guardar o perfil do ginásio"
+        "failedSave": "Não foi possível guardar o perfil do ginásio",
+        "locationNotPlaced": "Não foi possível colocar esta morada no mapa."
       }
     }
   },
@@ -1013,6 +1014,17 @@
     "hint": "Escreva pelo menos 2 letras.",
     "empty": "Nenhum box encontrado. Os boxes só aparecem aqui quando o responsável os lista.",
     "askToBeAdded": "Peça a este box que o adicione com o seu email.",
-    "failed": "Não foi possível pesquisar agora. Tente novamente."
+    "failed": "Não foi possível pesquisar agora. Tente novamente.",
+    "nearby": {
+      "useMyLocation": "Usar a minha localização",
+      "distance": "{{km}} km",
+      "heading": "Boxes perto de si, do mais próximo para o mais distante.",
+      "denied": "A localização está desativada para este site. Pesquise antes por nome ou local.",
+      "unavailable": "Não foi possível obter a sua localização. Pesquise antes por nome ou local.",
+      "empty": "Nenhum box listado a menos de {{km}} km de si. Experimente pesquisar por nome ou local.",
+      "viewList": "Lista",
+      "viewMap": "Mapa",
+      "mapLabel": "Mapa dos boxes perto de si"
+    }
   }
 }

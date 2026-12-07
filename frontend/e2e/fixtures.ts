@@ -8,7 +8,7 @@
  * the guarantee from being opt-in.
  */
 import { test as base, expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { e2eApiUrl } from './env';
 
 /**
@@ -70,11 +70,14 @@ export const test = base.extend<{ page: Page }>({
  * The caller owns the returned context and should close it. Carries the same
  * API pin as the default page.
  */
-export async function newActorPage(browser: Browser): Promise<{
+export async function newActorPage(
+  browser: Browser,
+  options?: BrowserContextOptions,
+): Promise<{
   page: Page;
   close: () => Promise<void>;
 }> {
-  const context = await browser.newContext();
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   pinApiOrigin(page);
 

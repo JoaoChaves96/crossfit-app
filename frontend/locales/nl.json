@@ -846,7 +846,8 @@
         "logo": "Logo",
         "logoSoon": "Logo uploaden\nbinnenkort beschikbaar",
         "failedLoad": "Sportschoolprofiel laden mislukt",
-        "failedSave": "Sportschoolprofiel opslaan mislukt"
+        "failedSave": "Sportschoolprofiel opslaan mislukt",
+        "locationNotPlaced": "We konden dit adres niet op de kaart plaatsen."
       }
     }
   },
@@ -1005,6 +1006,17 @@
     "hint": "Typ minstens 2 letters.",
     "empty": "Geen sportscholen gevonden. Sportscholen verschijnen hier alleen als de eigenaar ze zichtbaar maakt.",
     "askToBeAdded": "Vraag deze sportschool om je toe te voegen met je e-mailadres.",
-    "failed": "Zoeken lukt nu niet. Probeer het opnieuw."
+    "failed": "Zoeken lukt nu niet. Probeer het opnieuw.",
+    "nearby": {
+      "useMyLocation": "Mijn locatie gebruiken",
+      "distance": "{{km}} km",
+      "heading": "Sportscholen bij jou in de buurt, de dichtstbijzijnde eerst.",
+      "denied": "Locatie staat uit voor deze site. Zoek in plaats daarvan op naam of plaats.",
+      "unavailable": "We konden je locatie niet bepalen. Zoek in plaats daarvan op naam of plaats.",
+      "empty": "Geen zichtbare sportscholen binnen {{km}} km van jou. Probeer te zoeken op naam of plaats.",
+      "viewList": "Lijst",
+      "viewMap": "Kaart",
+      "mapLabel": "Kaart van sportscholen bij jou in de buurt"
+    }
   }
 }
