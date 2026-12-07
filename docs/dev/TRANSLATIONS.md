@@ -4,7 +4,7 @@ How the app is localised and how to add or review a language.
 
 ## What exists
 
-- Eight locales: `en`, `pt-PT`, `pt-BR`, `de`, `es`, `fr`, `it`, `nl`. All eight are **enabled**. All eight had a native review (done 2026-12-06); the six other than `pt-PT` were first drafted by Claude. The strings added since then (`findBox.*`, `owner.settings.profile.listed*`, 2026-12-07) are Claude drafts with no native read yet.
+- Eight locales: `en`, `pt-PT`, `pt-BR`, `de`, `es`, `fr`, `it`, `nl`. All eight are **enabled**. All eight had a native review (done 2026-12-06); the six other than `pt-PT` were first drafted by Claude. The strings added since then (`findBox.*` (including `findBox.nearby.*`), `owner.settings.profile.listed*` and `owner.settings.profile.locationNotPlaced`, 2026-12-07) are Claude drafts with no native read yet.
 - A locale is enabled only when its translation is complete. Order in `ENABLED_LOCALES` matters: `pt-PT` stays before `pt-BR` so a bare `pt` device maps to `pt-PT`.
 - Missing keys fall back to English.
 - Locale is per person: `users.locale` (nullable), set via `PATCH /api/me`. The device language is synced once on first login.

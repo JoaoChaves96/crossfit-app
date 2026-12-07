@@ -53,6 +53,16 @@ environment for a production-ready one.
       API and `EXPO_PUBLIC_GOOGLE_CLIENT_ID` in the production web build. Staging needs the same two:
       `fly secrets set GOOGLE_CLIENT_ID=<id> -a boxops-api-staging` and a GitHub Actions repository
       variable `GOOGLE_CLIENT_ID`.
+- [ ] **Find a box map on staging and production.** Mapbox account: a card on file (permanent
+      geocoding is refused without one, and has no free allowance: $5 per 1,000 requests, only on an
+      owner's save). Set `GEOCODER_DRIVER=mapbox` and `MAPBOX_ACCESS_TOKEN` as API secrets
+      (`fly secrets set ... -a boxops-api-staging`), and the GitHub Actions repository variable
+      `MAPBOX_PUBLIC_TOKEN` for the web build. **URL-restrict the public token** at Mapbox to the web
+      origins that serve the app: on 2026-12-07 the local token answered 200 for any origin, so anyone
+      who reads the bundle can spend its map loads (50,000 free a month, then $5 per 1,000). Re-read
+      Mapbox's terms before production: geocoding results may only be shown on a Mapbox map and the
+      permanent tier is for our own use, not redistribution. Boxes listed before the pin existed get a
+      pin the next time their owner saves the profile.
 - [ ] **Turn the Cloudflare proxy on for `api.boxops.dev`, with SSL mode Full (strict).**
       Deferred from Task 3: the record is a grey cloud today because Fly terminates TLS itself
       and proxying it without Full (strict) would have downgraded the hop. Doing it properly

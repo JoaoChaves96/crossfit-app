@@ -124,6 +124,14 @@ DATABASE_LOGGING=false
 
 If you changed PostgreSQL credentials, update `DB_*` variables.
 
+**Find a box map and geocoding (optional).** Without these the screen still searches and lists nearby
+boxes; boxes just have no pin and there is no map toggle. To try the real thing locally set
+`GEOCODER_DRIVER=mapbox` and `MAPBOX_ACCESS_TOKEN` in `backend/.env`, and `EXPO_PUBLIC_MAPBOX_TOKEN`
+(the public token) in `frontend/.env.local`; see the comments in both `.env.example` files. Listing a box
+then makes one billed geocoding call. `GEOCODER_DRIVER=fixed` pins every box in Lisbon without any
+token. Metro does not always see edits made outside the editor: if a change does not show, restart
+`expo start --clear`.
+
 ### 2. Start the backend
 
 ```bash

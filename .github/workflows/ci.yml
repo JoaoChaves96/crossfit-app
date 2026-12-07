@@ -302,6 +302,9 @@ jobs:
           # Public OAuth client id (not a secret): a repository variable, so the
           # Google button renders on staging. Empty hides the button.
           EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          # Public, URL-restricted Mapbox token for the Find a box map: a repository
+          # variable (MAPBOX_PUBLIC_TOKEN). Empty hides the map toggle.
+          EXPO_PUBLIC_MAPBOX_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
 
       - name: Assert no asset sits under a node_modules path
         # Pages skips these silently and the SPA rewrite answers 200 with HTML,

@@ -53,6 +53,7 @@ appended to the end of their area and added to the index.
 | A Recurring Series May Span Up To 1 Year | Product and domain | 2026-12-05 | active |
 | A Plan Chosen At Invite Time Starts On Acceptance, Owner Only | Product and domain | 2026-12-06 | active |
 | A Box Is Findable Only When Its Owner Lists It | Product and domain | 2026-12-07 | active |
+| A Listed Box's Pin Comes From Mapbox Permanent Geocoding And Exists Only While It Is Listed | Product and domain | 2026-12-07 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -888,6 +889,28 @@ each other stay out of scope. Opt-in find-a-box search and a nearby view are in.
 to see which boxes use the app. Owner opt-in keeps existing boxes from being exposed without their say,
 and the login requirement and fixed projection keep this one deliberate cross-gym read from leaking
 anything about a gym's members or staff. Design: `docs/log/specs/2026-12-06-find-a-box-design.md`.
+
+## A Listed Box's Pin Comes From Mapbox Permanent Geocoding And Exists Only While It Is Listed (2026-12-07)
+
+A box's map position is `gyms.latitude` and `gyms.longitude`, plain doubles, set by the server and by nothing
+else. When an owner saves the profile of a **listed** box and its address changed, or it has no pin yet, the
+server geocodes the address (Mapbox Geocoding v6 in its permanent mode, the one whose terms allow storing the
+result) and stores the point. Saving an unlisted box clears any pin, and a changed address clears the old pin
+before the new one is looked up, so a position never outlives the address or the listing it came from. A
+geocoding failure of any kind (no match, error, timeout, no configuration) leaves the pin empty and never
+fails the save; the box still appears in text search and the owner sees "We couldn't place this address on the
+map." Geocoding sits behind a `Geocoder` interface whose driver must be chosen with `GEOCODER_DRIVER` (`off`,
+the default, `fixed` for tests, `mapbox`), so a token in a developer's environment never makes a test reach
+Mapbox. `POST /api/gyms/nearby` (position in the body, never stored or logged) returns listed, active, pinned
+boxes within 50 km by default (at most 200), nearest first, at most 50, with the public projection plus
+position and distance. The map is Mapbox GL JS on web only, behind a public URL-restricted token; without the
+token the list/map toggle is hidden and the list still works. Geocoding results are shown only on a Mapbox
+map, as Mapbox's terms require.
+
+**Rationale:** the pin is the only new data this slice stores about a box, and it is the owner's own address,
+so it follows the listing switch. Permanent geocoding costs $5 per 1,000 requests with no free allowance, but it
+only runs on an owner's save, so it is cents. Design: `docs/log/specs/2026-12-06-find-a-box-design.md`; plan:
+`docs/log/plans/2026-12-07-find-a-box-slice-2.md`.
 
 # Area: Auth and security
 
