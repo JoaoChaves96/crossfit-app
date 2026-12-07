@@ -47,6 +47,18 @@ export class GymEntity {
   @Column('boolean', { default: false })
   listed: boolean;
 
+  /**
+   * Where the gym is, from geocoding `location` when the box is listed. Both
+   * null for a box that is unlisted, whose address changed and could not be
+   * placed, or that was listed before coordinates existed. Never both-or-neither
+   * broken: they are set and cleared together.
+   */
+  @Column('double precision', { nullable: true })
+  latitude: number | null;
+
+  @Column('double precision', { nullable: true })
+  longitude: number | null;
+
   @Column('uuid')
   ownerUserId: string;
 

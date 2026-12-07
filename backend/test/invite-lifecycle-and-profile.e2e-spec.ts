@@ -158,7 +158,14 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       INSERT INTO gyms (id, name, description, location, "ownerUserId", status, "createdAt", "lastModifiedAt")
       VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
       `,
-      [gymId, 'Lifecycle Test Gym', 'Gym for lifecycle tests', 'Lisbon', ownerUserId, 'active'],
+      [
+        gymId,
+        'Lifecycle Test Gym',
+        'Gym for lifecycle tests',
+        'Lisbon',
+        ownerUserId,
+        'active',
+      ],
     );
 
     await dataSource.query(
@@ -166,7 +173,14 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       INSERT INTO gyms (id, name, description, location, "ownerUserId", status, "createdAt", "lastModifiedAt")
       VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
       `,
-      [otherGymId, 'Other Lifecycle Gym', 'Other gym', 'Porto', otherOwnerUserId, 'active'],
+      [
+        otherGymId,
+        'Other Lifecycle Gym',
+        'Other gym',
+        'Porto',
+        otherOwnerUserId,
+        'active',
+      ],
     );
 
     await dataSource.query(
@@ -206,7 +220,8 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
 
     // Seed one pending invite for listing/revoking tests
     const inviteId = uuidv4();
-    const inviteToken = `test-token-pending-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+    const inviteToken =
+      `test-token-pending-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     await dataSource.query(
@@ -231,11 +246,33 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
   async function cleanupTestData() {
     if (!dataSource) return;
     try {
-      await dataSource.query('DELETE FROM invites WHERE "gymId" IN ($1, $2)', [gymId, otherGymId]);
-      await dataSource.query('DELETE FROM gym_memberships WHERE "gymId" IN ($1, $2)', [gymId, otherGymId]);
-      await dataSource.query('DELETE FROM gym_staff WHERE "gymId" IN ($1, $2)', [gymId, otherGymId]);
-      await dataSource.query('DELETE FROM gyms WHERE id IN ($1, $2)', [gymId, otherGymId]);
-      await dataSource.query('DELETE FROM users WHERE id IN ($1, $2, $3, $4, $5, $6)', [ownerUserId, otherOwnerUserId, athleteUserId, newCoachUserId, twoGymCoachUserId, otherGymCoachUserId]);
+      await dataSource.query('DELETE FROM invites WHERE "gymId" IN ($1, $2)', [
+        gymId,
+        otherGymId,
+      ]);
+      await dataSource.query(
+        'DELETE FROM gym_memberships WHERE "gymId" IN ($1, $2)',
+        [gymId, otherGymId],
+      );
+      await dataSource.query(
+        'DELETE FROM gym_staff WHERE "gymId" IN ($1, $2)',
+        [gymId, otherGymId],
+      );
+      await dataSource.query('DELETE FROM gyms WHERE id IN ($1, $2)', [
+        gymId,
+        otherGymId,
+      ]);
+      await dataSource.query(
+        'DELETE FROM users WHERE id IN ($1, $2, $3, $4, $5, $6)',
+        [
+          ownerUserId,
+          otherOwnerUserId,
+          athleteUserId,
+          newCoachUserId,
+          twoGymCoachUserId,
+          otherGymCoachUserId,
+        ],
+      );
     } catch {
       // silently ignore cleanup errors
     }
@@ -276,7 +313,8 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       if (!dataSource || !dataSource.isInitialized) return;
 
       const inviteId = uuidv4();
-      const inviteToken = `test-token-accept-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const inviteToken =
+        `test-token-accept-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await dataSource.query(
@@ -284,7 +322,15 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, "acceptedAt", "acceptedByUserId", "createdAt")
         VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, NOW())
         `,
-        [inviteId, gymId, ownerUserId, athleteEmail, inviteToken, expiresAt, 'pending'],
+        [
+          inviteId,
+          gymId,
+          ownerUserId,
+          athleteEmail,
+          inviteToken,
+          expiresAt,
+          'pending',
+        ],
       );
 
       acceptInviteToken = inviteToken;
@@ -323,7 +369,8 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
 
     it('authenticated caller who is not the invitee → 403, no token, invite untouched', async () => {
       const foreignInviteId = uuidv4();
-      const foreignToken = `test-token-foreign-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const foreignToken =
+        `test-token-foreign-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       const foreignEmail = `foreign-invitee-${uuidv4()}@test.local`;
 
       await dataSource!.query(
@@ -348,7 +395,9 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       expect(rows[0].status).toBe('pending');
       expect(rows[0].acceptedByUserId).toBeNull();
 
-      await dataSource!.query('DELETE FROM invites WHERE id = $1', [foreignInviteId]);
+      await dataSource!.query('DELETE FROM invites WHERE id = $1', [
+        foreignInviteId,
+      ]);
     });
 
     it('already accepted invite → 400', async () => {
@@ -356,7 +405,11 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
 
       // Seed an already-accepted invite
       const alreadyAcceptedId = uuidv4();
-      const alreadyAcceptedToken = `test-token-already-accepted-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const alreadyAcceptedToken =
+        `test-token-already-accepted-${uuidv4().replace(/-/g, '')}`.slice(
+          0,
+          43,
+        );
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await dataSource.query(
@@ -364,7 +417,16 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, "acceptedAt", "acceptedByUserId", "createdAt")
         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, NOW())
         `,
-        [alreadyAcceptedId, gymId, ownerUserId, `accepted-invitee-${uuidv4()}@test.local`, alreadyAcceptedToken, expiresAt, 'accepted', ownerUserId],
+        [
+          alreadyAcceptedId,
+          gymId,
+          ownerUserId,
+          `accepted-invitee-${uuidv4()}@test.local`,
+          alreadyAcceptedToken,
+          expiresAt,
+          'accepted',
+          ownerUserId,
+        ],
       );
 
       await request(app.getHttpServer())
@@ -372,14 +434,17 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         .set('Authorization', `Bearer ${athleteToken}`)
         .expect(400);
 
-      await dataSource.query('DELETE FROM invites WHERE id = $1', [alreadyAcceptedId]);
+      await dataSource.query('DELETE FROM invites WHERE id = $1', [
+        alreadyAcceptedId,
+      ]);
     });
 
     it('expired invite → 400', async () => {
       if (!dataSource || !dataSource.isInitialized) return;
 
       const expiredId = uuidv4();
-      const expiredToken = `test-token-expired-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const expiredToken =
+        `test-token-expired-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       const expiredAt = new Date(Date.now() - 1000);
 
       await dataSource.query(
@@ -387,7 +452,15 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, "acceptedAt", "acceptedByUserId", "createdAt")
         VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, NOW())
         `,
-        [expiredId, gymId, ownerUserId, `expired-invitee-${uuidv4()}@test.local`, expiredToken, expiredAt, 'pending'],
+        [
+          expiredId,
+          gymId,
+          ownerUserId,
+          `expired-invitee-${uuidv4()}@test.local`,
+          expiredToken,
+          expiredAt,
+          'pending',
+        ],
       );
 
       await request(app.getHttpServer())
@@ -440,7 +513,8 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
     it('athlete already member → 409', async () => {
       // Seed a new invite for the athlete (who is now already a member)
       const duplicateInviteId = uuidv4();
-      const duplicateToken = `test-token-duplicate-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const duplicateToken =
+        `test-token-duplicate-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await dataSource!.query(
@@ -448,7 +522,15 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, "acceptedAt", "acceptedByUserId", "createdAt")
         VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, NOW())
         `,
-        [duplicateInviteId, gymId, ownerUserId, athleteEmail, duplicateToken, expiresAt, 'pending'],
+        [
+          duplicateInviteId,
+          gymId,
+          ownerUserId,
+          athleteEmail,
+          duplicateToken,
+          expiresAt,
+          'pending',
+        ],
       );
 
       await request(app.getHttpServer())
@@ -456,11 +538,14 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         .set('Authorization', `Bearer ${athleteToken}`)
         .expect(409);
 
-      await dataSource!.query('DELETE FROM invites WHERE id = $1', [duplicateInviteId]);
+      await dataSource!.query('DELETE FROM invites WHERE id = $1', [
+        duplicateInviteId,
+      ]);
     });
 
     it('accepting a coach invite creates active staff and returns a coach token for that gym', async () => {
-      const token = `coach-invite-token-e2e-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const token =
+        `coach-invite-token-e2e-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       await dataSource!.query(
         `INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, role)
          VALUES ($1, $2, $3, $4, $5, NOW() + INTERVAL '7 days', 'pending', 'coach')`,
@@ -497,7 +582,10 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       // their *default* context would name that gym while the client stores the
       // accepted one — reads look fine and the first write 403s on
       // GymOwnershipGuard.
-      const token = `multi-gym-accept-e2e-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const token = `multi-gym-accept-e2e-${uuidv4().replace(/-/g, '')}`.slice(
+        0,
+        43,
+      );
       await dataSource!.query(
         `INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, role)
          VALUES ($1, $2, $3, $4, $5, NOW() + INTERVAL '7 days', 'pending', 'coach')`,
@@ -553,7 +641,9 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         expect(item).toHaveProperty('inviteToken');
         // The API composes the link, so a client never rebuilds it from its
         // own origin and the emailed link cannot name a different host.
-        expect(item.inviteLink).toContain(`/invite/${item.inviteToken as string}`);
+        expect(item.inviteLink).toContain(
+          `/invite/${item.inviteToken as string}`,
+        );
         expect(item).toHaveProperty('status');
         expect(item).toHaveProperty('createdAt');
         expect(item).toHaveProperty('expiresAt');
@@ -606,9 +696,9 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
 
       const body = response.body as Array<Record<string, unknown>>;
       expect(body.length).toBeGreaterThan(0);
-      expect(
-        body.some((item) => item.inviteToken === pendingInviteToken),
-      ).toBe(true);
+      expect(body.some((item) => item.inviteToken === pendingInviteToken)).toBe(
+        true,
+      );
       for (const item of body) {
         expect(item).toHaveProperty('role', 'athlete');
       }
@@ -675,7 +765,8 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       if (!dataSource || !dataSource.isInitialized) return;
 
       const acceptedId = uuidv4();
-      const acceptedToken = `test-token-accepted-revoke-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
+      const acceptedToken =
+        `test-token-accepted-revoke-${uuidv4().replace(/-/g, '')}`.slice(0, 43);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await dataSource.query(
@@ -683,7 +774,16 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         INSERT INTO invites (id, "gymId", "createdByUserId", "inviteeEmail", "inviteToken", "expiresAt", status, "acceptedAt", "acceptedByUserId", "createdAt")
         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, NOW())
         `,
-        [acceptedId, gymId, ownerUserId, `accepted-${uuidv4()}@test.local`, acceptedToken, expiresAt, 'accepted', ownerUserId],
+        [
+          acceptedId,
+          gymId,
+          ownerUserId,
+          `accepted-${uuidv4()}@test.local`,
+          acceptedToken,
+          expiresAt,
+          'accepted',
+          ownerUserId,
+        ],
       );
 
       await request(app.getHttpServer())
@@ -723,9 +823,7 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
     });
 
     it('no auth token → 401', async () => {
-      await request(app.getHttpServer())
-        .get('/api/me')
-        .expect(401);
+      await request(app.getHttpServer()).get('/api/me').expect(401);
     });
   });
 
@@ -913,6 +1011,42 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         .expect(200);
     });
 
+    it('listing pins the address (fixed geocoder), unlisting clears the pin, an unplaceable address saves unpinned', async () => {
+      const patch = (body: Record<string, unknown>) =>
+        request(app.getHttpServer())
+          .patch(`/api/gyms/${gymId}/profile`)
+          .set('Authorization', `Bearer ${ownerToken}`)
+          .send(body)
+          .expect(200);
+
+      const listed = await patch({ listed: true });
+      expect(listed.body).toMatchObject({
+        listed: true,
+        latitude: 38.7223,
+        longitude: -9.1393,
+      });
+
+      const fetched = await request(app.getHttpServer())
+        .get(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(200);
+      expect(fetched.body).toMatchObject({
+        latitude: 38.7223,
+        longitude: -9.1393,
+      });
+
+      const unplaced = await patch({ location: 'Nowhere Land' });
+      expect(unplaced.body).toMatchObject({
+        location: 'Nowhere Land',
+        latitude: null,
+        longitude: null,
+      });
+
+      await patch({ location: 'Rua Nova 1, Lisboa' });
+      const unlisted = await patch({ listed: false });
+      expect(unlisted.body).toMatchObject({ latitude: null, longitude: null });
+    });
+
     it('listed must be a boolean → 400', async () => {
       await request(app.getHttpServer())
         .patch(`/api/gyms/${gymId}/profile`)
@@ -938,7 +1072,10 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
 
       const body = response.body as Record<string, unknown>;
       expect(body).toHaveProperty('id', gymId);
-      expect(body).toHaveProperty('description', 'Updated description for lifecycle gym');
+      expect(body).toHaveProperty(
+        'description',
+        'Updated description for lifecycle gym',
+      );
     });
   });
 
@@ -956,7 +1093,9 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       const ids = res.body.gyms.map((g: { gymId: string }) => g.gymId);
       expect(ids).toContain(gymId);
       expect(ids).toContain(otherGymId);
-      expect(res.body.gyms.every((g: { role: string }) => g.role === 'coach')).toBe(true);
+      expect(
+        res.body.gyms.every((g: { role: string }) => g.role === 'coach'),
+      ).toBe(true);
     });
 
     it('re-signs the token for the second gym', async () => {
@@ -967,7 +1106,9 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         .expect(200);
 
       const claims = JSON.parse(
-        Buffer.from(res.body.accessToken.split('.')[1], 'base64').toString('utf8'),
+        Buffer.from(res.body.accessToken.split('.')[1], 'base64').toString(
+          'utf8',
+        ),
       );
       expect(claims.gymId).toBe(otherGymId);
       expect(claims.role).toBe('coach');

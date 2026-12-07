@@ -9,6 +9,8 @@ import { pinE2eDatabase } from './e2e-database';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'test-secret';
+// A developer's .env holds the real Mapbox token; the e2e suite must never reach it.
+process.env.GEOCODER_DRIVER = 'fixed';
 
 /**
  * Every worker is pinned to the e2e database, and proves it.

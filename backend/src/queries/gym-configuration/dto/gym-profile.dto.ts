@@ -41,6 +41,24 @@ export class GymProfileDto {
   listed: boolean;
 
   @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 38.7223,
+    description:
+      'Latitude of the pin on the find-a-box map; null while unlisted or when the address could not be placed',
+  })
+  latitude: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: -9.1393,
+    description:
+      'Longitude of the pin on the find-a-box map; null while unlisted or when the address could not be placed',
+  })
+  longitude: number | null;
+
+  @ApiProperty({
     example: 'active',
     enum: ['active', 'pending_approval', 'suspended'],
     description: 'Current lifecycle status of the gym',

@@ -12,6 +12,7 @@ import { ClassEntity } from '../class/entities/class.entity';
 import { BookingEntity } from '../booking/entities/booking.entity';
 import { GymEntity } from '../gym/entities/gym.entity';
 import { GymModule } from '../gym/gym.module';
+import { GeocodingModule } from '../../infrastructure/geocoding/geocoding.module';
 import { NotificationModule } from '../notification/notification.module';
 import { InviteModule } from '../../api/invite/invite.module';
 import { GymStaffService } from '../gym-staff/gym-staff.service';
@@ -58,6 +59,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     GymModule,
     InviteModule,
     NotificationModule,
+    GeocodingModule,
     TypeOrmModule.forFeature([
       SpaceEntity,
       ClassTypeEntity,

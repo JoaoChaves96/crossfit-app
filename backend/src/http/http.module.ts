@@ -17,6 +17,8 @@ import { GymFeatureModule } from '../domain/gym/gym-feature.module';
 import { GymController } from '../api/gym/gym.controller';
 import { GymSearchController } from '../api/gym/gym-search.controller';
 import { SearchGymsService } from '../queries/gym-search/search-gyms.service';
+import { GymNearbyController } from '../api/gym/gym-nearby.controller';
+import { NearbyGymsService } from '../queries/gym-nearby/nearby-gyms.service';
 import { NotificationModule } from '../domain/notification/notification.module';
 import { NotificationController } from '../api/notification/notification.controller';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -94,6 +96,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     AthleteController,
     GymController,
     GymSearchController,
+    GymNearbyController,
     GymScheduleController,
     CoachClassesController,
     NotificationController,
@@ -128,6 +131,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     GetMovementHistoryService,
     GetRecordFeedService,
     SearchGymsService,
+    NearbyGymsService,
   ],
 })
 export class HttpModule {}

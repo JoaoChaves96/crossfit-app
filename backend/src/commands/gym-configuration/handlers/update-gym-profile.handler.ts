@@ -8,6 +8,8 @@ import { ClassEntity } from '../../../domain/class/entities/class.entity';
 import { GymProfileDto } from '../../../queries/gym-configuration/dto/gym-profile.dto';
 import { toCalendarDay } from '../../../domain/shared/calendar-day';
 import { resolveZonedStart } from '../../../domain/shared/zoned-time';
+import { GEOCODER_TOKEN } from '../../../infrastructure/geocoding/geocoder.types';
+import type { Geocoder } from '../../../infrastructure/geocoding/geocoder.types';
 
 @CommandHandler(UpdateGymProfileCommand)
 export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfileCommand> {
@@ -16,6 +18,7 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
   constructor(
     @Inject(GymService) private readonly gymService: GymService,
     @Inject(DataSource) private readonly dataSource: DataSource,
+    @Inject(GEOCODER_TOKEN) private readonly geocoder: Geocoder,
   ) {}
 
   async execute(command: UpdateGymProfileCommand): Promise<GymProfileDto> {
@@ -33,6 +36,9 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
       gym.description = command.description;
     }
 
+    const locationChanged =
+      command.location !== undefined && command.location !== gym.location;
+
     if (command.location !== undefined) {
       gym.location = command.location;
     }
@@ -47,6 +53,8 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
     if (command.listed !== undefined) {
       gym.listed = command.listed;
     }
+
+    await this.syncPin(gym, locationChanged);
 
     // The zone and the classes' derived instants must change together: if the
     // recompute failed after the zone was saved, a retry would see no change
@@ -70,9 +78,43 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
       location: saved.location,
       timezone: saved.timezone,
       listed: saved.listed,
+      latitude: saved.latitude,
+      longitude: saved.longitude,
       status: saved.status,
       createdAt: saved.createdAt,
     };
+  }
+
+  /**
+   * Keeps the map pin honest. A box has a pin only while it is listed: an
+   * unlisted box keeps no stored position, and a changed address never keeps the
+   * old one. The geocode runs before the save and outside its transaction (a
+   * network call has no business holding a database transaction), and a failure
+   * of any kind leaves the pin empty without failing the save.
+   */
+  private async syncPin(gym: GymEntity, locationChanged: boolean) {
+    if (!gym.listed) {
+      gym.latitude = null;
+      gym.longitude = null;
+      return;
+    }
+    if (!locationChanged && gym.latitude !== null && gym.longitude !== null) {
+      return;
+    }
+    gym.latitude = null;
+    gym.longitude = null;
+    if (!gym.location.trim()) return;
+    try {
+      const point = await this.geocoder.geocode(gym.location);
+      if (point) {
+        gym.latitude = point.latitude;
+        gym.longitude = point.longitude;
+      }
+    } catch {
+      // The Geocoder contract is "null, never throw"; a fake or a future driver
+      // that breaks it must still not fail an owner's save. Nothing is logged:
+      // the address is the owner's data and an error can echo it.
+    }
   }
 
   /**

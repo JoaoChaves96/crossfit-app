@@ -6,12 +6,14 @@ import { UpdateGymProfileCommand } from '../update-gym-profile.command';
 import { GymService } from '../../../domain/gym/gym.service';
 import { GymEntity } from '../../../domain/gym/entities/gym.entity';
 import { ClassEntity } from '../../../domain/class/entities/class.entity';
+import { GEOCODER_TOKEN } from '../../../infrastructure/geocoding/geocoder.types';
 
 describe('UpdateGymProfileHandler', () => {
   let handler: UpdateGymProfileHandler;
   let gymService: { getGymById: jest.Mock; saveGym: jest.Mock };
   let manager: { find: jest.Mock; save: jest.Mock };
   let dataSource: { transaction: jest.Mock };
+  let geocoder: { geocode: jest.Mock };
 
   const mockGymId = 'gym-123';
 
@@ -21,6 +23,9 @@ describe('UpdateGymProfileHandler', () => {
       name: 'Box',
       description: null,
       location: 'Lisbon',
+      listed: false,
+      latitude: null,
+      longitude: null,
       logoUrl: null,
       ownerUserId: 'owner-1',
       status: 'active',
@@ -47,11 +52,18 @@ describe('UpdateGymProfileHandler', () => {
       ),
     };
 
+    geocoder = {
+      geocode: jest
+        .fn()
+        .mockResolvedValue({ latitude: 38.7223, longitude: -9.1393 }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UpdateGymProfileHandler,
         { provide: GymService, useValue: gymService },
         { provide: DataSource, useValue: dataSource },
+        { provide: GEOCODER_TOKEN, useValue: geocoder },
       ],
     }).compile();
 
@@ -195,5 +207,156 @@ describe('UpdateGymProfileHandler', () => {
     await expect(
       handler.execute(new UpdateGymProfileCommand('nope', 'X')),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  describe('pin on the map', () => {
+    function listedGym(over: Partial<GymEntity> = {}): GymEntity {
+      return {
+        ...buildGym(),
+        listed: true,
+        latitude: 41.1579,
+        longitude: -8.6291,
+        ...over,
+      } as GymEntity;
+    }
+
+    it('geocodes a box that is being listed and has no pin', async () => {
+      gymService.getGymById.mockResolvedValue(buildGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        ),
+      );
+
+      expect(geocoder.geocode).toHaveBeenCalledWith('Lisbon');
+      expect(result.latitude).toBe(38.7223);
+      expect(result.longitude).toBe(-9.1393);
+    });
+
+    it('re-geocodes when the address of a listed box changes', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          'Rua Nova 1, Lisboa',
+        ),
+      );
+
+      expect(geocoder.geocode).toHaveBeenCalledWith('Rua Nova 1, Lisboa');
+      expect(result.latitude).toBe(38.7223);
+    });
+
+    it('leaves no stale pin when the new address cannot be placed, and still saves', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+      geocoder.geocode.mockResolvedValue(null);
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          'Nowhere Land',
+        ),
+      );
+
+      expect(result.location).toBe('Nowhere Land');
+      expect(result.latitude).toBeNull();
+      expect(result.longitude).toBeNull();
+      expect(gymService.saveGym).toHaveBeenCalled();
+    });
+
+    it('saves even when the geocoder throws', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+      geocoder.geocode.mockRejectedValue(new Error('boom'));
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          'Rua Nova 1',
+        ),
+      );
+
+      expect(result.location).toBe('Rua Nova 1');
+      expect(result.latitude).toBeNull();
+    });
+
+    it('clears the pin when the box is unlisted', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          false,
+        ),
+      );
+
+      expect(result.listed).toBe(false);
+      expect(result.latitude).toBeNull();
+      expect(result.longitude).toBeNull();
+      expect(geocoder.geocode).not.toHaveBeenCalled();
+    });
+
+    it('does not geocode an unlisted box whose address changes, and keeps it unpinned', async () => {
+      gymService.getGymById.mockResolvedValue(buildGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          'Rua Nova 1',
+        ),
+      );
+
+      expect(geocoder.geocode).not.toHaveBeenCalled();
+      expect(result.latitude).toBeNull();
+    });
+
+    it('does not call the geocoder for an unrelated change to a listed, pinned box', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(mockGymId, 'New Name'),
+      );
+
+      expect(geocoder.geocode).not.toHaveBeenCalled();
+      expect(result.latitude).toBe(41.1579);
+    });
+
+    it('does not call the geocoder when the address is only re-sent unchanged', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+
+      await handler.execute(
+        new UpdateGymProfileCommand(mockGymId, undefined, undefined, 'Lisbon'),
+      );
+
+      expect(geocoder.geocode).not.toHaveBeenCalled();
+    });
+
+    it('does not geocode a blank address', async () => {
+      gymService.getGymById.mockResolvedValue(listedGym());
+
+      const result = await handler.execute(
+        new UpdateGymProfileCommand(mockGymId, undefined, undefined, '   '),
+      );
+
+      expect(geocoder.geocode).not.toHaveBeenCalled();
+      expect(result.latitude).toBeNull();
+    });
   });
 });
