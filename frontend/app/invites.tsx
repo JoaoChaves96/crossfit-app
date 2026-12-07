@@ -201,7 +201,7 @@ export default function InvitesScreen() {
     return (
       <View style={[styles.root, isMobile && styles.rootMobile]}>
         {!isMobile && <DesktopNav activeItem="invites" />}
-        {isMobile && <MobileHeader activeItem="invites" />}
+        {isMobile && <MobileHeader activeItem="invites" title={t('nav.invites')} />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -218,7 +218,7 @@ export default function InvitesScreen() {
     return (
       <View style={[styles.root, isMobile && styles.rootMobile]}>
         {!isMobile && <DesktopNav activeItem="invites" />}
-        {isMobile && <MobileHeader activeItem="invites" />}
+        {isMobile && <MobileHeader activeItem="invites" title={t('nav.invites')} />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -356,14 +356,14 @@ export default function InvitesScreen() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]}>
       {!isMobile && <DesktopNav activeItem="invites" />}
-      {isMobile && <MobileHeader activeItem="invites" right={createBtn} />}
+      {isMobile && <MobileHeader activeItem="invites" title={t('nav.invites')} right={createBtn} />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
-        {/* Page header */}
-        <SafeScreen style={styles.pageHeader} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
-          <View style={styles.pageHeaderLeft}>
-            <Text size="screen" weight="bold">{t('nav.invites')}</Text>
-          </View>
-          {!isMobile && (
+        {/* Page header: desktop only; on mobile the title is in the header bar */}
+        {!isMobile && (
+          <SafeScreen style={styles.pageHeader} applyTopInset={false}>
+            <View style={styles.pageHeaderLeft}>
+              <Text size="screen" weight="bold">{t('nav.invites')}</Text>
+            </View>
             <View style={styles.headerActions}>
               <Button
                 testID="create-invite-btn"
@@ -375,10 +375,8 @@ export default function InvitesScreen() {
                 }}
               />
             </View>
-          )}
-        </SafeScreen>
-
-        <View style={styles.headerDivider} />
+          </SafeScreen>
+        )}
 
         {inviteContent}
       </View>

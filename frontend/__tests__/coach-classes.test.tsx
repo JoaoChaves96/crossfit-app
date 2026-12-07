@@ -75,14 +75,14 @@ describe('CoachClassesScreen — gym menu placement', () => {
     mockIsMobile = true;
   });
 
-  it('carries the gym menu in the header on mobile', async () => {
+  it('names the screen in the mobile header, not the gym', async () => {
     await renderScreen();
 
-    // Beside the hamburger, not inside the drawer it opens: the control that
-    // names the gym and signs the coach out has to be reachable without a tap.
+    // Like the athlete tab screens: hamburger, then the screen title. The gym
+    // name lives in the drawer the hamburger opens.
     expect(screen.getByTestId('nav-button-open-drawer')).toBeTruthy();
-    expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
-    expect(screen.getByText('Box One')).toBeTruthy();
+    expect(screen.queryByTestId('gym-menu-trigger')).toBeNull();
+    expect(screen.getAllByText('My Assigned Classes')).toHaveLength(1);
   });
 
   it('leaves the menu to the sidebar on desktop', async () => {

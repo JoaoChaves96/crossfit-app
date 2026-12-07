@@ -260,7 +260,7 @@ export default function MembersScreen() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]}>
       {!isMobile && <DesktopNav activeItem="members" />}
-      {isMobile && <MobileHeader activeItem="members" right={inviteBtn} />}
+      {isMobile && <MobileHeader activeItem="members" title={t('nav.members')} right={inviteBtn} />}
       <SafeScreen style={[styles.contentRow, isMobile && styles.contentRowMobile]} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
           <View style={[styles.main, isMobile && styles.mainMobile]}>
             {/* Page Header */}
@@ -289,7 +289,6 @@ export default function MembersScreen() {
 
             {isMobile && (
               <View style={styles.pageHeaderMobile}>
-                <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
                 <View style={styles.countBadge}>
                   <Text size="meta" weight="medium" tone="muted">
                     {isLoading

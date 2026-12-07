@@ -64,7 +64,7 @@ export default function AnnouncementsScreen() {
     return (
       <View style={[styles.root, isMobile && styles.rootMobile]}>
         {!isMobile && <DesktopNav activeItem="announcements" />}
-        {isMobile && <MobileHeader activeItem="announcements" />}
+        {isMobile && <MobileHeader activeItem="announcements" title={t('nav.announcements')} />}
         <View style={styles.main}>
           <View style={styles.centeredState}>
             <Text size="body" tone={Status.danger} style={styles.errorText}>
@@ -80,14 +80,18 @@ export default function AnnouncementsScreen() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]}>
       {!isMobile && <DesktopNav activeItem="announcements" />}
-      {isMobile && <MobileHeader activeItem="announcements" />}
+      {isMobile && <MobileHeader activeItem="announcements" title={t('nav.announcements')} />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
-        <SafeScreen style={styles.pageHeader} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
-          <View style={styles.pageHeaderLeft}>
-            <Text size="screen" weight="bold">{t('nav.announcements')}</Text>
-          </View>
-        </SafeScreen>
-        <View style={styles.headerDivider} />
+        {!isMobile && (
+          <>
+            <SafeScreen style={styles.pageHeader} applyTopInset={false}>
+              <View style={styles.pageHeaderLeft}>
+                <Text size="screen" weight="bold">{t('nav.announcements')}</Text>
+              </View>
+            </SafeScreen>
+            <View style={styles.headerDivider} />
+          </>
+        )}
 
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text size="meta" tone="muted">

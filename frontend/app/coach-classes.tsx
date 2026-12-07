@@ -301,15 +301,17 @@ export default function CoachClassesScreen() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]} testID="coach-classes-screen">
       {!isMobile && <DesktopNav activeItem="coach-classes" />}
-      {isMobile && <MobileHeader activeItem="coach-classes" />}
+      {isMobile && <MobileHeader activeItem="coach-classes" title={t('classes.coachList.title')} />}
       <SafeScreen
         style={[styles.main, isMobile && styles.mainMobile]}
         applyTopInset={false}
         extraTopPadding={isMobile ? 0 : Space.base}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text size="screen" weight="bold" tone="strong">{t('classes.coachList.title')}</Text>
-        </View>
+        {!isMobile && (
+          <View style={styles.header}>
+            <Text size="screen" weight="bold" tone="strong">{t('classes.coachList.title')}</Text>
+          </View>
+        )}
 
         {/* Upcoming / Past filter */}
         <View style={styles.filterRow}>

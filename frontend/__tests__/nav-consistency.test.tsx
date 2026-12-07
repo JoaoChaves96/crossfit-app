@@ -29,22 +29,23 @@ jest.mock('@/components/NavButton', () => ({
 
 jest.mock('@/components/MobileHeader', () => {
   return {
-    MobileHeader: ({ activeItem, right }: { activeItem?: string; right?: React.ReactNode }) => {
+    MobileHeader: ({ activeItem, title, right }: { activeItem?: string; title?: string; right?: React.ReactNode }) => {
       const React = require('react');
       if (mockRealChrome) {
         try {
           const real = jest.requireActual('@/components/MobileHeader');
-          return React.createElement(real.MobileHeader, { activeItem, right });
+          return React.createElement(real.MobileHeader, { activeItem, title, right });
         } catch {
           // Fallback to stub if real module access fails
         }
       }
-      const { View } = require('react-native');
+      const { View, Text } = require('react-native');
       const NavButtonComponent = require('@/components/NavButton').NavButton;
       return React.createElement(
         View,
         { testID: 'mobile-header' },
         React.createElement(NavButtonComponent, { activeItem }),
+        title ? React.createElement(Text, null, title) : null,
         right
       );
     },

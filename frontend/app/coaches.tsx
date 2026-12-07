@@ -662,7 +662,7 @@ export default function CoachesScreen() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]}>
       {!isMobile && <DesktopNav activeItem="coaches" />}
-      {isMobile && <MobileHeader activeItem="coaches" right={inviteBtn} />}
+      {isMobile && <MobileHeader activeItem="coaches" title={t('nav.coaches')} right={inviteBtn} />}
       <SafeScreen style={[styles.main, isMobile && styles.mainMobile]} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
         {/* Header */}
         {!isMobile && (
@@ -681,12 +681,6 @@ export default function CoachesScreen() {
               icon="add"
               onPress={() => setModalVisible(true)}
             />
-          </View>
-        )}
-
-        {isMobile && (
-          <View style={styles.headerMobile}>
-            <Text size="screen" weight="bold">{t('nav.coaches')}</Text>
           </View>
         )}
 

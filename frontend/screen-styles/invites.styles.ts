@@ -27,9 +27,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: Space.xl,
-    paddingTop: Space.jumbo,
-    paddingBottom: Space.base,
-    backgroundColor: Ground.surface,
+    // Same rhythm as Members: 24 above the title, 24 to the content.
+    paddingTop: Space.xl,
+    paddingBottom: Space.xl,
+    // Title sits on the page ground, like Members; no white band.
+    backgroundColor: Ground.base,
   },
   pageHeaderLeft: {
     flexDirection: 'row',

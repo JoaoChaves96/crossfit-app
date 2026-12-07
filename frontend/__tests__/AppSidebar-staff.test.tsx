@@ -119,6 +119,7 @@ describe('AppSidebar — owner', () => {
     await act(async () => {});
 
     expect(screen.getByText('Box One')).toBeTruthy();
+    expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
     expect(screen.queryByText('BoxOps')).toBeNull();
   });
 
@@ -153,7 +154,8 @@ describe('AppSidebar — coach and athlete', () => {
     await act(async () => {});
 
     expect(screen.getByText('Box One')).toBeTruthy();
-    expect(screen.queryByTestId('gym-menu-trigger')).toBeNull();
+    // The drawer's gym name is the switcher: the mobile headers show the screen title now.
+    expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
     expect(screen.queryByText('BoxOps')).toBeNull();
   });
 

@@ -8,7 +8,6 @@ import { Text, Icon, type IconName } from '@/components/cleanink';
 import { Space, Status } from '@/constants/design';
 import { useAuth } from '@/hooks/useAuth';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
-import { useUserGyms } from '@/hooks/useUserGyms';
 import { styles } from './AppSidebar.styles';
 
 // ─── Nav model ──────────────────────────────────────────────────────────────
@@ -74,15 +73,14 @@ interface AppSidebarProps {
   onNavigate?: (href: string) => void;
 }
 
-// Its own component so the gym-list fetch happens only where the name is shown
-// (the mobile drawer, which mounts its children only while open).
+// The mobile drawer's gym name is the gym switcher (the owner and coach mobile
+// headers show the screen title now, so this is where switching lives there).
+// Its own component so the gym-list fetch happens only where the menu is shown
+// (the drawer mounts its children only while open).
 function DrawerGymName() {
-  const { currentGymName } = useUserGyms();
   return (
     <View style={styles.sidebarLogo}>
-      <Text weight="bold" size="title" tone="strong" numberOfLines={1}>
-        {currentGymName ?? ''}
-      </Text>
+      <GymMenu />
     </View>
   );
 }

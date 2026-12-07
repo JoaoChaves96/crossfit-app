@@ -36,11 +36,13 @@ export default function GymSettings() {
   return (
     <View style={[styles.root, isMobile && styles.rootMobile]}>
       {!isMobile && <DesktopNav activeItem="settings" />}
-      {isMobile && <MobileHeader activeItem="settings" />}
+      {isMobile && <MobileHeader activeItem="settings" title={t('owner.settings.title')} />}
       <View style={[styles.main, isMobile && styles.mainMobile]}>
-        <SafeScreen style={styles.pageTitleRow} applyTopInset={false} extraTopPadding={isMobile ? 0 : Space.base}>
-          <Text size="screen" weight="bold" tone="strong">{t('owner.settings.title')}</Text>
-        </SafeScreen>
+        {!isMobile && (
+          <SafeScreen style={styles.pageTitleRow} applyTopInset={false}>
+            <Text size="screen" weight="bold" tone="strong">{t('owner.settings.title')}</Text>
+          </SafeScreen>
+        )}
 
         <SettingsTabBar activeTab={activeTab} onTabChange={setActiveTab} />
 

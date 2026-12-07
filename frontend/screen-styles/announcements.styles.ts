@@ -9,7 +9,13 @@ export const styles = StyleSheet.create({
   rootMobile: shell.rootMobile,
   main: shell.main,
   mainMobile: shell.mainMobile,
-  pageHeader: shell.pageHeader,
+  // Announcements keeps its white header band (and divider); only Invites and Find a box moved to the page ground.
+  pageHeader: {
+    ...shell.pageHeader,
+    backgroundColor: Ground.surface,
+    paddingTop: Space.jumbo,
+    paddingBottom: Space.base,
+  },
   pageHeaderLeft: shell.pageHeaderLeft,
   headerActions: shell.headerActions,
   headerDivider: shell.headerDivider,
