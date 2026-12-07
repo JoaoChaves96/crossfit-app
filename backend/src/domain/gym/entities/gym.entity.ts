@@ -39,6 +39,14 @@ export class GymEntity {
   @Column('varchar', { nullable: true })
   logoUrl: string | null;
 
+  /**
+   * Whether the owner has put this gym in find-a-box search. Off by default so
+   * no existing gym appears without its owner's say; a gym is findable only
+   * when this is true AND its status is 'active'.
+   */
+  @Column('boolean', { default: false })
+  listed: boolean;
+
   @Column('uuid')
   ownerUserId: string;
 

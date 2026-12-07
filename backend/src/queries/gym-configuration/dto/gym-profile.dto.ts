@@ -34,6 +34,13 @@ export class GymProfileDto {
   timezone: string;
 
   @ApiProperty({
+    example: false,
+    description:
+      'Whether the gym appears in find-a-box search (off by default)',
+  })
+  listed: boolean;
+
+  @ApiProperty({
     example: 'active',
     enum: ['active', 'pending_approval', 'suspended'],
     description: 'Current lifecycle status of the gym',

@@ -44,6 +44,10 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
       gym.timezone = command.timezone;
     }
 
+    if (command.listed !== undefined) {
+      gym.listed = command.listed;
+    }
+
     // The zone and the classes' derived instants must change together: if the
     // recompute failed after the zone was saved, a retry would see no change
     // and never repair them.
@@ -65,6 +69,7 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
       description: saved.description,
       location: saved.location,
       timezone: saved.timezone,
+      listed: saved.listed,
       status: saved.status,
       createdAt: saved.createdAt,
     };

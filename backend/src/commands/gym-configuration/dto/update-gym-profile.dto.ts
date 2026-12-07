@@ -1,5 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, MinLength, ValidateIf } from 'class-validator';
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
 import { IsIanaTimeZone } from '../../../http/validators/is-iana-time-zone.validator';
 
 export class UpdateGymProfileDto {
@@ -42,4 +48,13 @@ export class UpdateGymProfileDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsIanaTimeZone()
   timezone?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Whether the gym appears in find-a-box search. Off by default; a suspended or pending gym never appears whatever this says.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  listed?: boolean;
 }

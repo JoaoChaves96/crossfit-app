@@ -812,6 +812,15 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       expect(body).toHaveProperty('createdAt');
     });
 
+    it('a new gym is not listed in search by default', async () => {
+      const response = await request(app.getHttpServer())
+        .get(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(200);
+
+      expect(response.body).toHaveProperty('listed', false);
+    });
+
     it('no auth token → 401', async () => {
       await request(app.getHttpServer())
         .get(`/api/gyms/${gymId}/profile`)
@@ -879,6 +888,44 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
         .patch(`/api/gyms/${gymId}/profile`)
         .set('Authorization', `Bearer ${otherOwnerToken}`)
         .send({ name: 'Cross-gym Hack' })
+        .expect(403);
+    });
+
+    it('owner can list the gym in search, and a later GET agrees', async () => {
+      const patched = await request(app.getHttpServer())
+        .patch(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ listed: true })
+        .expect(200);
+      expect(patched.body).toHaveProperty('listed', true);
+
+      const fetched = await request(app.getHttpServer())
+        .get(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(200);
+      expect(fetched.body).toHaveProperty('listed', true);
+
+      // Other fields are untouched by a listed-only patch.
+      await request(app.getHttpServer())
+        .patch(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ listed: false })
+        .expect(200);
+    });
+
+    it('listed must be a boolean → 400', async () => {
+      await request(app.getHttpServer())
+        .patch(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ listed: 'yes' })
+        .expect(400);
+    });
+
+    it('athlete role cannot list the gym → 403', async () => {
+      await request(app.getHttpServer())
+        .patch(`/api/gyms/${gymId}/profile`)
+        .set('Authorization', `Bearer ${athleteToken}`)
+        .send({ listed: true })
         .expect(403);
     });
 
