@@ -52,6 +52,7 @@ appended to the end of their area and added to the index.
 | Athletes See Who Is Booked In A Class They Can See | Product and domain | 2026-12-04 | active |
 | A Recurring Series May Span Up To 1 Year | Product and domain | 2026-12-05 | active |
 | A Plan Chosen At Invite Time Starts On Acceptance, Owner Only | Product and domain | 2026-12-06 | active |
+| A Box Is Findable Only When Its Owner Lists It | Product and domain | 2026-12-07 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -863,6 +864,29 @@ athlete still joins, with no plan, and sees the "No plan yet" notice. Coach invi
 **Rationale:** the owner already knows the plan when inviting, and assigning later in Members was a second
 trip for one decision. Starting at acceptance keeps the billing cycle from running while an invite sits
 unopened; matching the existing rule that only the owner assigns plans keeps coaches' reach unchanged.
+
+## A Box Is Findable Only When Its Owner Lists It (2026-12-07)
+
+A logged-in person can search for boxes by name or location text, and later see listed boxes near
+their device location on a map. A box appears only when its owner has switched on "List my box in
+search" (`gyms.listed`, off by default, so no existing box appears when this ships) **and** the gym is
+`active`; a pending-approval or suspended box never appears. A result carries only the gym's name,
+description, location and logo (plus coordinates and distance in the nearby view): no member, staff or
+owner data and no contact details. Searching needs a login, and there is no public endpoint. There is
+no "request to join": a person finds the box, talks to it outside the app, and the owner adds their
+email through the existing invite or add-member flow. Coordinates come from geocoding the gym's
+address on the server when an owner saves it or lists the box, stored as plain latitude and longitude;
+a failed geocode never fails the save. A searcher's position is sent in a POST body and never stored
+or logged.
+
+This narrows the "National gym discovery or marketplace" exclusion in `docs/product/PRODUCT.md` §6 to
+what it was meant to rule out: a national marketplace, reviews and ratings, and ranking boxes against
+each other stay out of scope. Opt-in find-a-box search and a nearby view are in.
+
+**Rationale:** the only way into a box today is to already know someone there; a newcomer has no way
+to see which boxes use the app. Owner opt-in keeps existing boxes from being exposed without their say,
+and the login requirement and fixed projection keep this one deliberate cross-gym read from leaking
+anything about a gym's members or staff. Design: `docs/log/specs/2026-12-06-find-a-box-design.md`.
 
 # Area: Auth and security
 
