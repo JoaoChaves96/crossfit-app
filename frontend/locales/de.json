@@ -838,6 +838,10 @@
         "descriptionPlaceholder": "Eine Community-getriebene CrossFit-Box…",
         "locationPlaceholder": "z. B. Hauptstraße 123, Berlin",
         "timeZone": "Zeitzone",
+        "listed": "Meine Box in der Suche anzeigen",
+        "listedHelp": "Wenn aktiviert, kann jede Person mit einem Konto diese Box über Name oder Ort finden. Standardmäßig aus.",
+        "listedOn": "Sichtbar",
+        "listedOff": "Nicht sichtbar",
         "created": "Erstellt {{date}}",
         "logo": "Logo",
         "logoSoon": "Logo-Upload\ndemnächst",
@@ -993,5 +997,14 @@
   "noPlan": {
     "title": "Noch kein Tarif",
     "body": "Dein Gym hat dir noch keinen Mitgliedschaftstarif zugewiesen, oder dein Tarif ist abgelaufen. Bitte es, einen einzurichten, dann erscheinen deine Kurse hier."
+  },
+  "findBox": {
+    "cta": "Eine Box finden",
+    "title": "Eine Box finden",
+    "searchPlaceholder": "Name oder Ort der Box",
+    "hint": "Gib mindestens 2 Buchstaben ein.",
+    "empty": "Keine Boxen gefunden. Boxen erscheinen hier nur, wenn die Inhaberin oder der Inhaber sie freigibt.",
+    "askToBeAdded": "Bitte diese Box, dich mit deiner E-Mail-Adresse hinzuzufügen.",
+    "failed": "Die Suche ist gerade nicht möglich. Versuche es erneut."
   }
 }

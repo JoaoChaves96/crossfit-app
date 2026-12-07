@@ -687,7 +687,7 @@ export interface paths {
         head?: never;
         /**
          * Update gym profile
-         * @description Updates editable gym profile fields (name, description, location, timezone). Changing the timezone recomputes the start instant of the gym’s future classes. Returns the updated profile. Gym owners only.
+         * @description Updates editable gym profile fields (name, description, location, timezone, listed). `listed` puts the gym in find-a-box search (off by default). Changing the timezone recomputes the start instant of the gym’s future classes. Returns the updated profile. Gym owners only.
          */
         patch: operations["GymProfileController_updateProfile"];
         trace?: never;
@@ -831,6 +831,26 @@ export interface paths {
          * @description Register a new gym. The authenticated user becomes the gym owner. Returns a re-signed access token carrying the new gym context, which the client must store in place of the one it used for this request. An owner may own at most one gym; a second attempt is rejected with 409.
          */
         post: operations["GymController_createGym"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gyms/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search for boxes
+         * @description Finds gyms by name or location text. Only gyms whose owner has listed them and that are active are returned, as a public projection (id, name, description, location, logoUrl). Any authenticated user may search, including one with no gym. At most 20 results, ordered by name.
+         */
+        get: operations["GymSearchController_search"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2929,6 +2949,11 @@ export interface components {
              */
             timezone: string;
             /**
+             * @description Whether the gym appears in find-a-box search (off by default)
+             * @example false
+             */
+            listed: boolean;
+            /**
              * @description Current lifecycle status of the gym
              * @example active
              * @enum {string}
@@ -2962,6 +2987,11 @@ export interface components {
              * @example Europe/Lisbon
              */
             timezone?: string;
+            /**
+             * @description Whether the gym appears in find-a-box search. Off by default; a suspended or pending gym never appears whatever this says.
+             * @example true
+             */
+            listed?: boolean;
         };
         UserBookingItemDto: {
             /**
@@ -3202,6 +3232,33 @@ export interface components {
              * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
              */
             accessToken: string;
+        };
+        GymSearchResultDto: {
+            /**
+             * @description Gym id
+             * @example b6f1c9a0-1234-4cde-9f00-0a1b2c3d4e5f
+             */
+            id: string;
+            /**
+             * @description Name of the gym
+             * @example CrossFit Downtown
+             */
+            name: string;
+            /**
+             * @description Optional description of the gym
+             * @example A community-driven box focused on functional fitness.
+             */
+            description: string | null;
+            /**
+             * @description Physical location of the gym
+             * @example 123 Main St, Lisbon
+             */
+            location: string;
+            /**
+             * @description Optional logo URL
+             * @example https://cdn.example.com/logo.png
+             */
+            logoUrl: string | null;
         };
         CoachClassItemDto: {
             /**
@@ -6356,6 +6413,43 @@ export interface operations {
             };
             /** @description The authenticated user already owns an active gym */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymSearchController_search: {
+        parameters: {
+            query: {
+                /** @description Text to look for in a gym name or location (case-insensitive substring). Trimmed; 2 to 100 characters. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching gyms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymSearchResultDto"][];
+                };
+            };
+            /** @description q is missing, shorter than 2 characters after trimming, or longer than 100 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

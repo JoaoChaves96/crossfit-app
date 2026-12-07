@@ -6,7 +6,7 @@ import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-nati
 import { showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { Text, Button, StatusChip, SelectField } from '@/components/cleanink';
+import { Text, Button, StatusChip, SelectField, SegmentedToggle } from '@/components/cleanink';
 import { COMMON_TIME_ZONES } from '@/constants/timezones';
 import { Ink, Status } from '@/constants/design';
 import { styles } from './gym-settings.styles';
@@ -41,13 +41,15 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [timezone, setTimezone] = useState('');
+  const [listed, setListed] = useState(false);
 
   const isDirty =
     profile !== null &&
     (name !== profile.name ||
       description !== resolveDescription(profile.description) ||
       location !== profile.location ||
-      timezone !== profile.timezone);
+      timezone !== profile.timezone ||
+      listed !== profile.listed);
 
   /**
    * The picker rows. A gym whose stored zone is not in the curated list still
@@ -73,6 +75,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setDescription(resolveDescription(data.description));
       setLocation(data.location);
       setTimezone(data.timezone);
+      setListed(data.listed);
     } catch (err) {
       const msg = err instanceof Error ? err.message : i18n.t('owner.settings.profile.failedLoad');
       setError(msg);
@@ -89,7 +92,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
     setIsSaving(true);
     try {
       const client = createApiClient({ token });
-      const body: UpdateGymProfileDto = { name, description, location, timezone };
+      const body: UpdateGymProfileDto = { name, description, location, timezone, listed };
       const updated = await client.patch<GymProfileDto>(
         `/api/gyms/${gymId}/profile`,
         body as unknown as Record<string, unknown>
@@ -99,13 +102,14 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setDescription(resolveDescription(updated.description));
       setLocation(updated.location);
       setTimezone(updated.timezone);
+      setListed(updated.listed);
     } catch (err) {
       const msg = err instanceof Error ? err.message : i18n.t('owner.settings.profile.failedSave');
       showError(i18n.t('owner.common.error'), msg);
     } finally {
       setIsSaving(false);
     }
-  }, [token, gymId, name, description, location, timezone]);
+  }, [token, gymId, name, description, location, timezone, listed]);
 
   if (isLoading) {
     return (
@@ -132,6 +136,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         <Text size="title" weight="semibold" tone="strong">{t('owner.settings.profile.heading')}</Text>
         <View style={styles.profileSaveBtnWrap}>
           <Button
+            testID="gym-profile-save-btn"
             label={t('profile.saveChanges')}
             variant="primary"
             onPress={handleSave}
@@ -190,6 +195,20 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
             fetchState={{ status: 'success', data: timezoneItems }}
             testID="gym-timezone-select"
           />
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.profile.listed')}</Text>
+          <SegmentedToggle
+            testIDPrefix="gym-listed"
+            value={listed ? 'on' : 'off'}
+            onChange={(v) => setListed(v === 'on')}
+            options={[
+              { value: 'on', label: t('owner.settings.profile.listedOn') },
+              { value: 'off', label: t('owner.settings.profile.listedOff') },
+            ]}
+          />
+          <Text size="meta" tone="faint">{t('owner.settings.profile.listedHelp')}</Text>
         </View>
 
         <View style={styles.profileInfoRow}>

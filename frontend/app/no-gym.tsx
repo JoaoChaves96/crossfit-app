@@ -52,6 +52,14 @@ export default function NoGymScreen() {
           />
         </View>
         <View style={styles.secondaryButton}>
+          <Button
+            testID="no-gym-find-box-btn"
+            variant="quiet"
+            label={t('findBox.cta')}
+            onPress={() => router.push('/find-box' as never)}
+          />
+        </View>
+        <View style={styles.secondaryButton}>
           <Button variant="danger" label={t('onboarding.noGym.logOut')} onPress={handleLogout} />
         </View>
       </View>

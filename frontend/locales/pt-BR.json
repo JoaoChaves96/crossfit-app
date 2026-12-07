@@ -841,6 +841,10 @@
         "descriptionPlaceholder": "Uma box de CrossFit feita pela comunidade...",
         "locationPlaceholder": "ex.: Rua Principal, 123, São Paulo",
         "timeZone": "Fuso horário",
+        "listed": "Listar meu box na busca",
+        "listedHelp": "Quando ativado, qualquer pessoa com conta pode encontrar este box pelo nome ou localização. Desativado por padrão.",
+        "listedOn": "Listado",
+        "listedOff": "Não listado",
         "created": "Criado em {{date}}",
         "logo": "Logotipo",
         "logoSoon": "Envio de logotipo\nem breve",
@@ -1001,5 +1005,14 @@
   "noPlan": {
     "title": "Ainda sem plano",
     "body": "Sua academia ainda não atribuiu um plano a você, ou seu plano terminou. Peça para configurarem um e suas aulas aparecerão aqui."
+  },
+  "findBox": {
+    "cta": "Encontrar um box",
+    "title": "Encontrar um box",
+    "searchPlaceholder": "Nome ou local do box",
+    "hint": "Digite pelo menos 2 letras.",
+    "empty": "Nenhum box encontrado. Os boxes só aparecem aqui quando o responsável os lista.",
+    "askToBeAdded": "Peça a este box para adicionar você com o seu e-mail.",
+    "failed": "Não foi possível buscar agora. Tente novamente."
   }
 }

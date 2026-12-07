@@ -21,6 +21,14 @@ describe('DesktopTopNav', () => {
     expect(screen.getByTestId('tab-schedule')).toBeTruthy();
   });
 
+  it('lists Find a box for an athlete as a sixth destination', () => {
+    mockRole = 'athlete';
+
+    render(<DesktopTopNav />);
+
+    expect(screen.getByTestId('tab-find-box')).toBeTruthy();
+  });
+
   it.each(['owner', 'coach'] as const)('renders nothing for a %s, whose left rail already lists the tabs', (role) => {
     // Arrange
     mockRole = role;

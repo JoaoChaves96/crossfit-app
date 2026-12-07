@@ -838,6 +838,10 @@
         "descriptionPlaceholder": "A community-driven CrossFit box...",
         "locationPlaceholder": "e.g. 123 Main St, New York, NY",
         "timeZone": "Time Zone",
+        "listed": "List my box in search",
+        "listedHelp": "When on, anyone with an account can find this box by name or location. Off by default.",
+        "listedOn": "Listed",
+        "listedOff": "Not listed",
         "created": "Created {{date}}",
         "logo": "Logo",
         "logoSoon": "Logo upload\ncoming soon",
@@ -993,5 +997,14 @@
   "noPlan": {
     "title": "No plan yet",
     "body": "Your gym hasn't assigned you a membership plan yet, or your plan has ended. Ask them to set one up and your classes will appear here."
+  },
+  "findBox": {
+    "cta": "Find a box",
+    "title": "Find a box",
+    "searchPlaceholder": "Box name or place",
+    "hint": "Type at least 2 letters.",
+    "empty": "No boxes found. Boxes only appear here when their owner lists them.",
+    "askToBeAdded": "Ask this box to add you with your email.",
+    "failed": "We couldn't search right now. Try again."
   }
 }

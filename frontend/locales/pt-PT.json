@@ -841,6 +841,10 @@
         "descriptionPlaceholder": "Uma box de CrossFit feita pela comunidade...",
         "locationPlaceholder": "ex.: Rua Principal 123, Lisboa",
         "timeZone": "Fuso horário",
+        "listed": "Listar o meu box na pesquisa",
+        "listedHelp": "Quando ativado, qualquer pessoa com conta pode encontrar este box pelo nome ou localização. Desativado por predefinição.",
+        "listedOn": "Listado",
+        "listedOff": "Não listado",
         "created": "Criado em {{date}}",
         "logo": "Logótipo",
         "logoSoon": "Carregamento do logótipo\nem breve",
@@ -1001,5 +1005,14 @@
   "noPlan": {
     "title": "Ainda sem plano",
     "body": "O seu ginásio ainda não lhe atribuiu um plano de adesão, ou o seu plano terminou. Peça-lhe que o configure e as suas aulas aparecerão aqui."
+  },
+  "findBox": {
+    "cta": "Encontrar um box",
+    "title": "Encontrar um box",
+    "searchPlaceholder": "Nome ou local do box",
+    "hint": "Escreva pelo menos 2 letras.",
+    "empty": "Nenhum box encontrado. Os boxes só aparecem aqui quando o responsável os lista.",
+    "askToBeAdded": "Peça a este box que o adicione com o seu email.",
+    "failed": "Não foi possível pesquisar agora. Tente novamente."
   }
 }

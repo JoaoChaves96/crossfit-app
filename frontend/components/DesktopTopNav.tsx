@@ -18,6 +18,8 @@ const NAV_ITEMS = [
   { labelKey: 'nav.trainingHistory', path: '/(tabs)/training-history', testID: 'tab-training-history' },
   { labelKey: 'nav.records', path: '/(tabs)/records', testID: 'tab-records' },
   { labelKey: 'nav.profile', path: '/(tabs)/profile', testID: 'tab-profile' },
+  // Not a tab: the mobile bar stays at five, and the drawer carries this one there.
+  { labelKey: 'findBox.cta', path: '/find-box', testID: 'tab-find-box' },
 ];
 
 export function DesktopTopNav() {
@@ -32,7 +34,7 @@ export function DesktopTopNav() {
   };
 
   // Owners and coaches already have the left rail (AppSidebar's DesktopNav) with these same
-  // five destinations; a second bar would duplicate it.
+  // destinations; a second bar would duplicate it.
   if (user?.role === 'owner' || user?.role === 'coach') return null;
 
   return (

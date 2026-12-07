@@ -841,6 +841,10 @@
         "descriptionPlaceholder": "Un box CrossFit guidato dalla community...",
         "locationPlaceholder": "es. Via Roma 123, Milano",
         "timeZone": "Fuso orario",
+        "listed": "Mostra il mio box nella ricerca",
+        "listedHelp": "Se attivo, chiunque abbia un account può trovare questo box tramite nome o posizione. Disattivato per impostazione predefinita.",
+        "listedOn": "Visibile",
+        "listedOff": "Non visibile",
         "created": "Creata il {{date}}",
         "logo": "Logo",
         "logoSoon": "Caricamento del logo\nin arrivo",
@@ -1001,5 +1005,14 @@
   "noPlan": {
     "title": "Nessun piano per ora",
     "body": "La tua palestra non ti ha ancora assegnato un piano, oppure il tuo piano è scaduto. Chiedi di impostarne uno e i tuoi corsi appariranno qui."
+  },
+  "findBox": {
+    "cta": "Trova un box",
+    "title": "Trova un box",
+    "searchPlaceholder": "Nome o luogo del box",
+    "hint": "Scrivi almeno 2 lettere.",
+    "empty": "Nessun box trovato. I box compaiono qui solo quando il responsabile li rende visibili.",
+    "askToBeAdded": "Chiedi a questo box di aggiungerti con la tua email.",
+    "failed": "Impossibile cercare al momento. Riprova."
   }
 }

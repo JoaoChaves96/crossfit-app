@@ -841,6 +841,10 @@
         "descriptionPlaceholder": "Un box de CrossFit lleno de comunidad...",
         "locationPlaceholder": "p. ej. Calle Mayor 123, Madrid",
         "timeZone": "Zona horaria",
+        "listed": "Mostrar mi box en la búsqueda",
+        "listedHelp": "Si está activado, cualquier persona con una cuenta puede encontrar este box por su nombre o ubicación. Desactivado por defecto.",
+        "listedOn": "Visible",
+        "listedOff": "No visible",
         "created": "Creado el {{date}}",
         "logo": "Logotipo",
         "logoSoon": "Subida de logotipo\npróximamente",
@@ -1001,5 +1005,14 @@
   "noPlan": {
     "title": "Aún no tienes plan",
     "body": "Tu gimnasio todavía no te ha asignado un plan, o tu plan ha terminado. Pídeles que lo configuren y tus clases aparecerán aquí."
+  },
+  "findBox": {
+    "cta": "Encontrar un box",
+    "title": "Encontrar un box",
+    "searchPlaceholder": "Nombre o lugar del box",
+    "hint": "Escribe al menos 2 letras.",
+    "empty": "No se encontraron boxes. Los boxes solo aparecen aquí cuando su responsable los publica.",
+    "askToBeAdded": "Pide a este box que te añada con tu correo electrónico.",
+    "failed": "No se pudo buscar ahora. Inténtalo de nuevo."
   }
 }

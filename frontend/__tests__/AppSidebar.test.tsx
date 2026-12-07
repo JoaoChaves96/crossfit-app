@@ -213,6 +213,26 @@ describe('AppSidebar', () => {
     });
   });
 
+  describe('Find a box', () => {
+    it.each(['athlete', 'coach', 'owner'] as const)(
+      '%s sees Find a box and it opens /find-box',
+      (role) => {
+        const handleNavigate = jest.fn();
+        render(<AppSidebar role={role} onNavigate={handleNavigate} />);
+
+        fireEvent.press(screen.getByTestId('nav-find-box'));
+
+        expect(handleNavigate).toHaveBeenCalledWith('/find-box');
+      },
+    );
+
+    it('marks it active on its own screen', () => {
+      render(<AppSidebar role="owner" activeItem="find-box" onNavigate={jest.fn()} />);
+
+      expect(screen.getByTestId('nav-find-box')).toBeOnTheScreen();
+    });
+  });
+
   describe('no duplicate keys or hrefs per role', () => {
     it('athlete has unique keys', () => {
       const { getByTestId } = render(

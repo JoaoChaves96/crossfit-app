@@ -838,6 +838,10 @@
         "descriptionPlaceholder": "Een CrossFit box met een sterke community...",
         "locationPlaceholder": "bijv. Hoofdstraat 123, Amsterdam",
         "timeZone": "Tijdzone",
+        "listed": "Toon mijn sportschool in zoeken",
+        "listedHelp": "Indien aan kan iedereen met een account deze sportschool vinden op naam of locatie. Standaard uit.",
+        "listedOn": "Zichtbaar",
+        "listedOff": "Niet zichtbaar",
         "created": "Aangemaakt {{date}}",
         "logo": "Logo",
         "logoSoon": "Logo uploaden\nbinnenkort beschikbaar",
@@ -993,5 +997,14 @@
   "noPlan": {
     "title": "Nog geen abonnement",
     "body": "Je sportschool heeft je nog geen abonnement toegewezen, of je abonnement is afgelopen. Vraag ze er een in te stellen, dan verschijnen je lessen hier."
+  },
+  "findBox": {
+    "cta": "Een sportschool vinden",
+    "title": "Een sportschool vinden",
+    "searchPlaceholder": "Naam of plaats van de sportschool",
+    "hint": "Typ minstens 2 letters.",
+    "empty": "Geen sportscholen gevonden. Sportscholen verschijnen hier alleen als de eigenaar ze zichtbaar maakt.",
+    "askToBeAdded": "Vraag deze sportschool om je toe te voegen met je e-mailadres.",
+    "failed": "Zoeken lukt nu niet. Probeer het opnieuw."
   }
 }

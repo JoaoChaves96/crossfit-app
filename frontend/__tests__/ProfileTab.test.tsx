@@ -25,13 +25,14 @@ jest.mock('@/hooks/useResponsiveLayout', () => ({
 
 // ─── Test data factories ──────────────────────────────────────────────────────
 
-function buildProfile(overrides?: Partial<{ timezone: string }>) {
+function buildProfile(overrides?: Partial<{ timezone: string; listed: boolean }>) {
   return {
     id: 'gym-abc',
     name: 'CrossFit Downtown',
     description: 'A community box',
     location: '123 Main St',
     timezone: overrides?.timezone ?? 'Europe/Lisbon',
+    listed: overrides?.listed ?? false,
     status: 'active',
     createdAt: '2026-01-15T10:00:00.000Z',
   };
@@ -101,5 +102,58 @@ describe.each([
     // discard the gym's real zone.
     fireEvent.press(screen.getByTestId('gym-timezone-select'));
     expect(screen.getAllByText('Indian/Mauritius')).toHaveLength(2);
+  });
+});
+
+describe.each([
+  ['desktop', false],
+  ['mobile', true],
+])('ProfileTab list in search (%s)', (_register, isMobile) => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockIsMobile = isMobile;
+  });
+
+  it('shows the list-in-search switch, off when the gym is not listed', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    renderTab();
+    await waitFor(() => expect(screen.getByText('List my box in search')).toBeTruthy());
+
+    // Pressing Save on a clean form sends nothing, so "off" is the loaded state.
+    fireEvent.press(screen.getByText('Save Changes'));
+    expect(mockApiClient.patch).not.toHaveBeenCalled();
+    expect(screen.getByTestId('gym-listed-off')).toBeTruthy();
+  });
+
+  it('turning it on and saving sends listed: true with the other fields', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    mockApiClient.patch.mockResolvedValueOnce(buildProfile({ listed: true }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-listed-on')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-listed-on'));
+    fireEvent.press(screen.getByText('Save Changes'));
+
+    await waitFor(() => expect(mockApiClient.patch).toHaveBeenCalledTimes(1));
+    expect(mockApiClient.patch).toHaveBeenCalledWith(
+      '/api/gyms/gym-abc/profile',
+      expect.objectContaining({ listed: true, name: 'CrossFit Downtown' }),
+    );
+  });
+
+  it('the switch alone makes the form dirty, and saving syncs it back', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile({ listed: true }));
+    mockApiClient.patch.mockResolvedValueOnce(buildProfile({ listed: false }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-listed-off')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-listed-off'));
+    fireEvent.press(screen.getByText('Save Changes'));
+
+    await waitFor(() => expect(mockApiClient.patch).toHaveBeenCalledTimes(1));
+    expect(mockApiClient.patch).toHaveBeenCalledWith(
+      '/api/gyms/gym-abc/profile',
+      expect.objectContaining({ listed: false }),
+    );
   });
 });

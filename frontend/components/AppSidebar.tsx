@@ -37,6 +37,15 @@ const TAB_ITEMS: AppNavItem[] = [
   { labelKey: 'nav.profile', key: 'profile', href: '/(tabs)/profile', icon: 'coach' },
 ];
 
+// Find a box: search for boxes that have listed themselves. Offered to every
+// role, right after the five tabs. Reuses the screen's own title as its label.
+const FIND_BOX_ITEM: AppNavItem = {
+  labelKey: 'findBox.cta',
+  key: 'find-box',
+  href: '/find-box',
+  icon: 'place',
+};
+
 // Coach-specific extras.
 // Key: coach-classes (distinct from owner class-management)
 const COACH_EXTRAS: AppNavItem[] = [
@@ -57,13 +66,13 @@ const OWNER_EXTRAS: AppNavItem[] = [
 function getItemsForRole(role: 'athlete' | 'coach' | 'owner'): AppNavItem[] {
   switch (role) {
     case 'athlete':
-      return TAB_ITEMS;
+      return [...TAB_ITEMS, FIND_BOX_ITEM];
     case 'coach':
-      return [...TAB_ITEMS, ...COACH_EXTRAS];
+      return [...TAB_ITEMS, FIND_BOX_ITEM, ...COACH_EXTRAS];
     case 'owner':
-      return [...TAB_ITEMS, ...OWNER_EXTRAS];
+      return [...TAB_ITEMS, FIND_BOX_ITEM, ...OWNER_EXTRAS];
     default:
-      return TAB_ITEMS;
+      return [...TAB_ITEMS, FIND_BOX_ITEM];
   }
 }
 

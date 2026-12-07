@@ -841,6 +841,10 @@
         "descriptionPlaceholder": "Un box CrossFit porté par sa communauté…",
         "locationPlaceholder": "ex. 12 rue Principale, Paris",
         "timeZone": "Fuseau horaire",
+        "listed": "Afficher ma salle dans la recherche",
+        "listedHelp": "Si activé, toute personne ayant un compte peut trouver cette salle par son nom ou son lieu. Désactivé par défaut.",
+        "listedOn": "Visible",
+        "listedOff": "Masquée",
         "created": "Créée le {{date}}",
         "logo": "Logo",
         "logoSoon": "Import du logo\nbientôt disponible",
@@ -1001,5 +1005,14 @@
   "noPlan": {
     "title": "Pas encore de formule",
     "body": "Votre salle ne vous a pas encore attribué de formule, ou votre formule est terminée. Demandez-leur d'en configurer une et vos cours apparaîtront ici."
+  },
+  "findBox": {
+    "cta": "Trouver une salle",
+    "title": "Trouver une salle",
+    "searchPlaceholder": "Nom ou lieu de la salle",
+    "hint": "Saisissez au moins 2 lettres.",
+    "empty": "Aucune salle trouvée. Les salles n'apparaissent ici que lorsque leur responsable les affiche.",
+    "askToBeAdded": "Demandez à cette salle de vous ajouter avec votre e-mail.",
+    "failed": "La recherche est impossible pour le moment. Réessayez."
   }
 }
