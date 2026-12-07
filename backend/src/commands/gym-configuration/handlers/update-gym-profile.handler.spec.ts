@@ -234,9 +234,43 @@ describe('UpdateGymProfileHandler', () => {
         ),
       );
 
-      expect(geocoder.geocode).toHaveBeenCalledWith('Lisbon');
+      expect(geocoder.geocode).toHaveBeenCalledWith('Lisbon', 'PT');
       expect(result.latitude).toBe(38.7223);
       expect(result.longitude).toBe(-9.1393);
+    });
+
+    it("narrows the geocode to the gym's own country (from its time zone)", async () => {
+      gymService.getGymById.mockResolvedValue(buildGym('Europe/Lisbon'));
+
+      await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        ),
+      );
+
+      expect(geocoder.geocode).toHaveBeenCalledWith('Lisbon', 'PT');
+    });
+
+    it('gives no country for a time zone it does not know', async () => {
+      gymService.getGymById.mockResolvedValue(buildGym('Pacific/Chatham'));
+
+      await handler.execute(
+        new UpdateGymProfileCommand(
+          mockGymId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        ),
+      );
+
+      expect(geocoder.geocode).toHaveBeenCalledWith('Lisbon', undefined);
     });
 
     it('re-geocodes when the address of a listed box changes', async () => {
@@ -251,7 +285,7 @@ describe('UpdateGymProfileHandler', () => {
         ),
       );
 
-      expect(geocoder.geocode).toHaveBeenCalledWith('Rua Nova 1, Lisboa');
+      expect(geocoder.geocode).toHaveBeenCalledWith('Rua Nova 1, Lisboa', 'PT');
       expect(result.latitude).toBe(38.7223);
     });
 

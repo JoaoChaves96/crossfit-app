@@ -8,6 +8,7 @@ import { ClassEntity } from '../../../domain/class/entities/class.entity';
 import { GymProfileDto } from '../../../queries/gym-configuration/dto/gym-profile.dto';
 import { toCalendarDay } from '../../../domain/shared/calendar-day';
 import { resolveZonedStart } from '../../../domain/shared/zoned-time';
+import { countryForTimezone } from '../../../domain/shared/timezone-country';
 import { GEOCODER_TOKEN } from '../../../infrastructure/geocoding/geocoder.types';
 import type { Geocoder } from '../../../infrastructure/geocoding/geocoder.types';
 
@@ -105,7 +106,10 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
     gym.longitude = null;
     if (!gym.location.trim()) return;
     try {
-      const point = await this.geocoder.geocode(gym.location);
+      const point = await this.geocoder.geocode(
+        gym.location,
+        countryForTimezone(gym.timezone),
+      );
       if (point) {
         gym.latitude = point.latitude;
         gym.longitude = point.longitude;

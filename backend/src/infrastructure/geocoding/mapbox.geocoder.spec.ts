@@ -35,6 +35,20 @@ describe('MapboxGeocoder', () => {
     expect(url.searchParams.get('limit')).toBe('1');
   });
 
+  it('narrows the search to the given country, lower-cased, and not at all without one', async () => {
+    const fetchMock = respond({
+      features: [{ geometry: { coordinates: [-8.6, 41.1] } }],
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    await new MapboxGeocoder(TOKEN).geocode('Rua da Alegria 12, Porto', 'PT');
+    await new MapboxGeocoder(TOKEN).geocode('Rua da Alegria 12, Porto');
+
+    const calls = fetchMock.mock.calls as [string][];
+    expect(new URL(calls[0][0]).searchParams.get('country')).toBe('pt');
+    expect(new URL(calls[1][0]).searchParams.has('country')).toBe(false);
+  });
+
   it('returns null when nothing matches', async () => {
     global.fetch = respond({ features: [] }) as unknown as typeof fetch;
     await expect(new MapboxGeocoder(TOKEN).geocode('zzzz')).resolves.toBeNull();

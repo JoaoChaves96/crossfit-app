@@ -16,11 +16,15 @@ export class MapboxGeocoder implements Geocoder {
     private readonly timeoutMs = 5000,
   ) {}
 
-  async geocode(address: string): Promise<GeocodedPoint | null> {
+  async geocode(
+    address: string,
+    countryCode?: string,
+  ): Promise<GeocodedPoint | null> {
     const url = new URL(ENDPOINT);
     url.searchParams.set('q', address);
     url.searchParams.set('permanent', 'true');
     url.searchParams.set('limit', '1');
+    if (countryCode) url.searchParams.set('country', countryCode.toLowerCase());
     url.searchParams.set('access_token', this.accessToken);
 
     const controller = new AbortController();
