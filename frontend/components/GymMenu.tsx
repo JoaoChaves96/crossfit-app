@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserGyms } from '@/hooks/useUserGyms';
-import { Icon, Text } from '@/components/cleanink';
+import { Avatar, Icon, Text } from '@/components/cleanink';
 import { Elevation, Ground, Line, Radius, Space, Status } from '@/constants/design';
 
 interface GymMenuProps {
@@ -17,6 +17,11 @@ interface GymMenuProps {
   gymName?: string;
   /** Style overrides for the gym-name label (size differs desktop vs mobile). */
   nameStyle?: object;
+  /**
+   * Put the box's avatar (its logo, or initials) to the left of the name. Only
+   * the sidebar asks for it: the headers and the menu's own rows stay text.
+   */
+  showAvatar?: boolean;
 }
 
 /**
@@ -30,12 +35,12 @@ interface GymMenuProps {
  * state that draws a header, so the other gyms belong directly beneath it. A
  * single-gym caller sees exactly the menu they saw before.
  */
-export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
+export function GymMenu({ gymName, nameStyle, showAvatar }: GymMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { logout } = useAuth();
-  const { gyms, currentGymId, currentGymName, canSwitch, error, select } = useUserGyms();
+  const { gyms, currentGymId, currentGymName, currentGymLogoUrl, canSwitch, error, select } = useUserGyms();
 
   // No placeholder name. A generic stand-in reads as the gym's actual name, so
   // it does not degrade — it lies, and it lied on every athlete screen but
@@ -66,6 +71,9 @@ export function GymMenu({ gymName, nameStyle }: GymMenuProps) {
         testID="gym-menu-trigger"
         accessibilityLabel={displayName ?? t('nav.gymMenu')}
       >
+        {showAvatar && displayName ? (
+          <Avatar name={displayName} url={currentGymLogoUrl} size={32} />
+        ) : null}
         {displayName ? (
           <Text weight="bold" tone="strong" tracking="snug" numberOfLines={1} style={[menuStyles.gymName, nameStyle]}>
             {displayName}

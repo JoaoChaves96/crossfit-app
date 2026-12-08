@@ -130,6 +130,30 @@ export const styles = StyleSheet.create({
     maxWidth: 520,
   },
 
+  // Box photo
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.base,
+  },
+  logoPlaceholder: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Ground.sunken,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoText: {
+    flex: 1,
+    gap: Space.xs,
+  },
+  logoActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+  },
+
   // Fields
   field: {
     marginBottom: Space.base,

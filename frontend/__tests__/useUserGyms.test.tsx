@@ -20,7 +20,7 @@ jest.mock('@/hooks/useGym', () => ({
   }),
 }));
 
-import { useUserGyms } from '@/hooks/useUserGyms';
+import { useUserGyms, refreshUserGyms } from '@/hooks/useUserGyms';
 
 const TWO_GYMS = [
   { gymId: 'gym-a', gymName: 'Box A', role: 'athlete' },
@@ -43,6 +43,35 @@ describe('useUserGyms', () => {
     expect(mockGet).toHaveBeenCalledWith('/api/me/gyms');
     expect(result.current.currentGymId).toBe('gym-a');
     expect(result.current.canSwitch).toBe(true);
+  });
+
+  it('reloads every mounted list when something changes the gym, so a new name or avatar shows without a reload', async () => {
+    mockGet.mockResolvedValueOnce({ gyms: [{ ...TWO_GYMS[0], logoUrl: null }] });
+    const first = renderHook(() => useUserGyms());
+    const second = renderHook(() => useUserGyms());
+    await waitFor(() => expect(first.result.current.currentGymName).toBe('Box A'));
+    await waitFor(() => expect(second.result.current.currentGymName).toBe('Box A'));
+    expect(first.result.current.currentGymLogoUrl).toBeNull();
+
+    mockGet.mockResolvedValue({
+      gyms: [{ ...TWO_GYMS[0], gymName: 'Box A2', logoUrl: 'https://img.example.test/a.jpg' }],
+    });
+    act(() => refreshUserGyms());
+
+    await waitFor(() => expect(first.result.current.currentGymLogoUrl).toBe('https://img.example.test/a.jpg'));
+    await waitFor(() => expect(second.result.current.currentGymName).toBe('Box A2'));
+  });
+
+  it('stops listening for refreshes once unmounted', async () => {
+    mockGet.mockResolvedValue({ gyms: [TWO_GYMS[0]] });
+    const { unmount } = renderHook(() => useUserGyms());
+    await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(1));
+    unmount();
+
+    act(() => refreshUserGyms());
+
+    await act(async () => {});
+    expect(mockGet).toHaveBeenCalledTimes(1);
   });
 
   it('cannot switch with a single gym', async () => {

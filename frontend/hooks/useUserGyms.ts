@@ -18,6 +18,8 @@ export interface UserGymsState {
    * response to read a name from — the coach shell — head their menu with this.
    */
   currentGymName: string | null;
+  /** That gym's avatar URL, or null when it has none or the list has not arrived. */
+  currentGymLogoUrl: string | null;
   /** False for the common single-gym case: there is nothing to switch between. */
   canSwitch: boolean;
   /** Copy for a refused switch, or null. Cleared on the next attempt. */
@@ -29,6 +31,16 @@ export interface UserGymsState {
    * value.
    */
   select: (gymId: string) => Promise<boolean>;
+}
+
+// Every mounted useUserGyms re-reads the list when this fires. The list is
+// fetched once per mount, so a new gym name or avatar saved in Settings would
+// otherwise stay stale in the sidebar until a reload.
+const refreshListeners = new Set<() => void>();
+
+/** Tell every mounted gym list that something about the gym changed. */
+export function refreshUserGyms(): void {
+  refreshListeners.forEach((listener) => listener());
 }
 
 /**
@@ -48,6 +60,15 @@ export function useUserGyms(): UserGymsState {
   const { currentGymId, switchGym } = useGym();
   const [gyms, setGyms] = useState<UserGym[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const listener = () => setVersion((v) => v + 1);
+    refreshListeners.add(listener);
+    return () => {
+      refreshListeners.delete(listener);
+    };
+  }, []);
 
   useEffect(() => {
     // A caller can navigate away before this resolves — no screen blocks
@@ -71,7 +92,7 @@ export function useUserGyms(): UserGymsState {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, version]);
 
   const select = async (gymId: string): Promise<boolean> => {
     setError(null);
@@ -88,6 +109,7 @@ export function useUserGyms(): UserGymsState {
     gyms,
     currentGymId: currentGymId ?? null,
     currentGymName: gyms.find((gym) => gym.gymId === currentGymId)?.gymName ?? null,
+    currentGymLogoUrl: gyms.find((gym) => gym.gymId === currentGymId)?.logoUrl ?? null,
     canSwitch: gyms.length >= 2,
     error,
     select,

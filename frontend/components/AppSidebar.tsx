@@ -89,7 +89,7 @@ interface AppSidebarProps {
 function DrawerGymName() {
   return (
     <View style={styles.sidebarLogo}>
-      <GymMenu />
+      <GymMenu showAvatar />
     </View>
   );
 }
@@ -113,23 +113,16 @@ export function AppSidebar({ role, activeItem, onNavigate }: AppSidebarProps) {
     router.replace('/login' as never);
   };
 
-  // Top-left identity: desktop rail shows GymMenu for coach, BoxOps logo for owner;
-  // the mobile drawer starts with the gym name for every role.
-  const showGymMenuDesktop = role === 'coach' && !isMobile;
-  const showLogoDesktop = role === 'owner' && !isMobile;
+  // Top-left identity: the box's avatar and name (the gym menu) on the desktop
+  // rail of both staff roles and at the top of the mobile drawer for every role.
+  const showGymMenuDesktop = (role === 'coach' || role === 'owner') && !isMobile;
 
   return (
     <SafeScreen style={styles.sidebar} extraTopPadding={Space.lg}>
       {isMobile && <DrawerGymName />}
       {showGymMenuDesktop && (
         <View style={styles.sidebarLogo}>
-          <GymMenu />
-        </View>
-      )}
-      {showLogoDesktop && (
-        <View style={styles.sidebarLogo}>
-          <Icon name="gym" size={20} tone="strong" />
-          <Text weight="bold" size="title" tone="strong">BoxOps</Text>
+          <GymMenu showAvatar />
         </View>
       )}
       <View style={styles.navGroup}>

@@ -228,7 +228,10 @@
       "successSubtitle": "\"{{gymName}}\" a bien été configurée.",
       "successBody": "Tes espaces et tes types de cours sont configurés. Tu peux planifier ton premier cours dès maintenant et le coacher toi-même, ou inviter un coach pour s'en charger.",
       "createFirstClass": "Créer ton premier cours",
-      "goToGym": "Aller à ma salle"
+      "goToGym": "Aller à ma salle",
+      "boxPhoto": "Photo de la salle (facultatif)",
+      "boxPhotoHint": "Affichée dans la barre latérale et dans « Trouver une salle ».",
+      "boxPhotoUploadFailed": "Ta salle a été créée, mais la photo n’a pas été envoyée. Ajoute-la plus tard dans les Réglages."
     }
   },
   "nav": {
@@ -846,11 +849,12 @@
         "listedOn": "Visible",
         "listedOff": "Masquée",
         "created": "Créée le {{date}}",
-        "logo": "Logo",
-        "logoSoon": "Import du logo\nbientôt disponible",
         "failedLoad": "Impossible de charger le profil de la salle",
         "failedSave": "Impossible d'enregistrer le profil de la salle",
-        "locationNotPlaced": "Nous n'avons pas pu placer cette adresse sur la carte."
+        "locationNotPlaced": "Nous n'avons pas pu placer cette adresse sur la carte.",
+        "boxPhoto": "Photo de la salle",
+        "boxPhotoA11y": "Changer la photo de la salle",
+        "boxPhotoFailed": "Impossible de mettre à jour la photo de la salle. Réessaie."
       }
     }
   },

@@ -24,6 +24,13 @@ jest.mock('@/hooks/useResponsiveLayout', () => ({
 }));
 
 
+const mockPickLogoImage = jest.fn();
+const mockUploadPickedLogo = jest.fn();
+jest.mock('@/utils/avatar-upload', () => ({
+  pickLogoImage: (...args: unknown[]) => mockPickLogoImage(...args),
+  uploadPickedLogo: (...args: unknown[]) => mockUploadPickedLogo(...args),
+}));
+
 const mockRouter = {
   push: jest.fn(),
   replace: jest.fn(),
@@ -104,6 +111,104 @@ beforeEach(() => {
   mockIsMobile = true;
   api = createMockApiClient();
   (createApiClient as jest.Mock).mockReturnValue(api);
+});
+
+// ─── Optional box photo ───────────────────────────────────────────────────────
+
+describe('GymSetupScreen — box photo', () => {
+  const PICKED = 'file:///small.jpg';
+
+  it('is optional: a box is created without one and nothing is uploaded', async () => {
+    api.post
+      .mockResolvedValueOnce(CREATE_GYM_RESPONSE)
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({});
+    const utils = renderWizard();
+    goToReview(utils);
+    fireEvent.press(utils.getByTestId('create-gym-btn'));
+
+    await waitFor(() => expect(utils.getByTestId('setup-continue-btn')).toBeTruthy());
+    expect(mockUploadPickedLogo).not.toHaveBeenCalled();
+    expect(utils.queryByTestId('gym-setup-logo-error')).toBeNull();
+  });
+
+  it('shows a neutral placeholder, not a question mark, until there is a name or a photo', () => {
+    const utils = renderWizard();
+    expect(utils.queryByText('?')).toBeNull();
+    expect(utils.getByTestId('gym-setup-logo-placeholder')).toBeTruthy();
+
+    fireEvent.changeText(utils.getByTestId('gym-name-input'), 'CrossFit Downtown');
+
+    expect(utils.queryByTestId('gym-setup-logo-placeholder')).toBeNull();
+    expect(utils.getByText('CD')).toBeTruthy();
+  });
+
+  it('shows the picked photo on step 1 and lets the owner remove it', async () => {
+    mockPickLogoImage.mockResolvedValueOnce(PICKED);
+    const utils = renderWizard();
+
+    fireEvent.press(utils.getByTestId('gym-setup-logo-btn'));
+
+    await waitFor(() => expect(utils.getByTestId('avatar-image')).toBeTruthy());
+    expect(utils.getByTestId('avatar-image').props.source).toEqual({ uri: PICKED });
+
+    fireEvent.press(utils.getByTestId('gym-setup-logo-remove-btn'));
+    await waitFor(() => expect(utils.queryByTestId('avatar-image')).toBeNull());
+  });
+
+  it('keeps the picked photo while the owner walks the steps, then uploads it once the box exists', async () => {
+    mockPickLogoImage.mockResolvedValueOnce(PICKED);
+    mockUploadPickedLogo.mockResolvedValueOnce({});
+    api.post
+      .mockResolvedValueOnce(CREATE_GYM_RESPONSE)
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({});
+    const utils = renderWizard();
+    fireEvent.press(utils.getByTestId('gym-setup-logo-btn'));
+    await waitFor(() => expect(utils.getByTestId('avatar-image')).toBeTruthy());
+
+    goToReview(utils);
+    fireEvent.press(utils.getByTestId('create-gym-btn'));
+
+    await waitFor(() => expect(mockUploadPickedLogo).toHaveBeenCalledTimes(1));
+    // The gym id exists only after the create, and the re-signed owner token is what authorizes the upload.
+    expect(mockUploadPickedLogo).toHaveBeenCalledWith(api, GYM_ID, PICKED);
+    expect(mockLogin).toHaveBeenCalledWith('fresh.jwt.token');
+    await waitFor(() => expect(utils.getByTestId('setup-continue-btn')).toBeTruthy());
+    expect(utils.queryByTestId('gym-setup-logo-error')).toBeNull();
+  });
+
+  it('still creates the box and says so when the photo upload fails', async () => {
+    mockPickLogoImage.mockResolvedValueOnce(PICKED);
+    mockUploadPickedLogo.mockRejectedValueOnce(new Error('storage down'));
+    api.post
+      .mockResolvedValueOnce(CREATE_GYM_RESPONSE)
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({});
+    const utils = renderWizard();
+    fireEvent.press(utils.getByTestId('gym-setup-logo-btn'));
+    await waitFor(() => expect(utils.getByTestId('avatar-image')).toBeTruthy());
+
+    goToReview(utils);
+    fireEvent.press(utils.getByTestId('create-gym-btn'));
+
+    await waitFor(() => expect(utils.getByTestId('setup-continue-btn')).toBeTruthy());
+    expect(utils.getByTestId('gym-setup-logo-error')).toBeTruthy();
+    // The spaces and class types were still created after the failed upload.
+    expect(api.post).toHaveBeenCalledTimes(3);
+    expect(mockSetCurrentGymId).toHaveBeenCalledWith(GYM_ID);
+  });
+
+  it('ignores a cancelled picker', async () => {
+    mockPickLogoImage.mockResolvedValueOnce(null);
+    const utils = renderWizard();
+
+    fireEvent.press(utils.getByTestId('gym-setup-logo-btn'));
+    await waitFor(() => expect(mockPickLogoImage).toHaveBeenCalled());
+
+    expect(utils.queryByTestId('avatar-image')).toBeNull();
+    expect(utils.queryByTestId('gym-setup-logo-remove-btn')).toBeNull();
+  });
 });
 
 // ─── Minimum configuration: at least one space ────────────────────────────────

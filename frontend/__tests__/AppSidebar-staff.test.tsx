@@ -41,6 +41,7 @@ jest.mock('@/hooks/useUserGyms', () => ({
     gyms: [{ gymId: 'gym-1', gymName: 'Box One', role: 'coach' }],
     currentGymId: 'gym-1',
     currentGymName: 'Box One',
+    currentGymLogoUrl: 'https://img.example.test/gym-logos/gym-1/a.jpg',
     canSwitch: false,
     error: null,
     select: jest.fn(),
@@ -74,10 +75,9 @@ describe('AppSidebar — owner', () => {
     expect(screen.queryByText('Athletes')).toBeNull();
   });
 
-  it('renders the logo and a Log Out control', () => {
+  it('renders a Log Out control', () => {
     render(<AppSidebar role="owner" activeItem="members" />);
 
-    expect(screen.getByText('BoxOps')).toBeTruthy();
     expect(screen.getByTestId('nav-logout')).toBeTruthy();
   });
 
@@ -112,7 +112,7 @@ describe('AppSidebar — owner', () => {
     expect(getMockRouter().push).not.toHaveBeenCalled();
   });
 
-  it('the mobile drawer starts with the gym name, not the BoxOps logo', async () => {
+  it('the mobile drawer starts with the box avatar and name, not the BoxOps logo', async () => {
     mockIsMobile = true;
 
     render(<AppSidebar role="owner" activeItem="members" />);
@@ -120,15 +120,22 @@ describe('AppSidebar — owner', () => {
 
     expect(screen.getByText('Box One')).toBeTruthy();
     expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({
+      uri: 'https://img.example.test/gym-logos/gym-1/a.jpg',
+    });
     expect(screen.queryByText('BoxOps')).toBeNull();
   });
 
-  it('the owner desktop rail keeps the BoxOps logo', () => {
+  it('the owner desktop rail is headed by the box avatar and name, not the BoxOps logo', async () => {
     // mockIsMobile defaults to false, so this is a desktop test
     render(<AppSidebar role="owner" activeItem="members" />);
 
-    expect(screen.getByText('BoxOps')).toBeTruthy();
-    expect(screen.queryByText('Box One')).toBeNull();
+    expect(await screen.findByText('Box One')).toBeTruthy();
+    expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({
+      uri: 'https://img.example.test/gym-logos/gym-1/a.jpg',
+    });
+    expect(screen.queryByText('BoxOps')).toBeNull();
   });
 });
 
@@ -139,11 +146,12 @@ describe('AppSidebar — coach and athlete', () => {
     mockIsMobile = false;
   });
 
-  it('heads the coach desktop sidebar with the gym menu, not the product name', async () => {
+  it('heads the coach desktop sidebar with the box avatar and gym menu, not the product name', async () => {
     render(<AppSidebar role="coach" activeItem="coach-classes" />);
 
     expect(await screen.findByText('Box One')).toBeTruthy();
     expect(screen.getByTestId('gym-menu-trigger')).toBeTruthy();
+    expect(screen.getByTestId('avatar-image')).toBeTruthy();
     expect(screen.queryByText('BoxOps')).toBeNull();
   });
 

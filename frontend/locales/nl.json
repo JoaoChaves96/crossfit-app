@@ -228,7 +228,10 @@
       "successSubtitle": "\"{{gymName}}\" is succesvol ingesteld.",
       "successBody": "Je ruimtes en lestypes zijn ingesteld. Je kunt nu je eerste les plannen en die zelf coachen, of een coach uitnodigen om hem over te nemen.",
       "createFirstClass": "Maak je eerste les aan",
-      "goToGym": "Naar mijn sportschool"
+      "goToGym": "Naar mijn sportschool",
+      "boxPhoto": "Sportschoolfoto (optioneel)",
+      "boxPhotoHint": "Wordt getoond in de zijbalk en bij ‘Een sportschool vinden’.",
+      "boxPhotoUploadFailed": "Je sportschool is aangemaakt, maar de foto is niet geüpload. Voeg hem later toe in de Instellingen."
     }
   },
   "nav": {
@@ -843,11 +846,12 @@
         "listedOn": "Zichtbaar",
         "listedOff": "Niet zichtbaar",
         "created": "Aangemaakt {{date}}",
-        "logo": "Logo",
-        "logoSoon": "Logo uploaden\nbinnenkort beschikbaar",
         "failedLoad": "Sportschoolprofiel laden mislukt",
         "failedSave": "Sportschoolprofiel opslaan mislukt",
-        "locationNotPlaced": "We konden dit adres niet op de kaart plaatsen."
+        "locationNotPlaced": "We konden dit adres niet op de kaart plaatsen.",
+        "boxPhoto": "Sportschoolfoto",
+        "boxPhotoA11y": "Sportschoolfoto wijzigen",
+        "boxPhotoFailed": "De sportschoolfoto kon niet worden bijgewerkt. Probeer het opnieuw."
       }
     }
   },

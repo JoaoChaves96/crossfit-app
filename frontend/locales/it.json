@@ -228,7 +228,10 @@
       "successSubtitle": "\"{{gymName}}\" è stata configurata con successo.",
       "successBody": "I tuoi spazi e i tipi di lezione sono configurati. Puoi programmare subito la tua prima lezione e farla tu come coach, oppure invitare un coach che se ne occupi.",
       "createFirstClass": "Crea la tua prima lezione",
-      "goToGym": "Vai alla mia palestra"
+      "goToGym": "Vai alla mia palestra",
+      "boxPhoto": "Foto del box (facoltativa)",
+      "boxPhotoHint": "Mostrata nella barra laterale e in «Trova un box».",
+      "boxPhotoUploadFailed": "Il tuo box è stato creato, ma la foto non è stata caricata. Aggiungila più tardi nelle Impostazioni."
     }
   },
   "nav": {
@@ -846,11 +849,12 @@
         "listedOn": "Visibile",
         "listedOff": "Non visibile",
         "created": "Creata il {{date}}",
-        "logo": "Logo",
-        "logoSoon": "Caricamento del logo\nin arrivo",
         "failedLoad": "Impossibile caricare il profilo della palestra",
         "failedSave": "Impossibile salvare il profilo della palestra",
-        "locationNotPlaced": "Non siamo riusciti a collocare questo indirizzo sulla mappa."
+        "locationNotPlaced": "Non siamo riusciti a collocare questo indirizzo sulla mappa.",
+        "boxPhoto": "Foto del box",
+        "boxPhotoA11y": "Cambia foto del box",
+        "boxPhotoFailed": "Impossibile aggiornare la foto del box. Riprova."
       }
     }
   },

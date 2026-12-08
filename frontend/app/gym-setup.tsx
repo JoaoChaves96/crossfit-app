@@ -23,7 +23,8 @@ import { useKeyboardAwareScroll } from '@/hooks/useKeyboardAwareScroll';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
 import { ApiError, createApiClient } from '@/utils/api-client';
-import { Text, Button, Icon } from '@/components/cleanink';
+import { Avatar, Text, Button, Icon } from '@/components/cleanink';
+import { pickLogoImage, uploadPickedLogo } from '@/utils/avatar-upload';
 import { Ink, Status } from '@/constants/design';
 import { components } from '@/types/api.gen';
 import { detectTimeZone } from '@/constants/timezones';
@@ -51,6 +52,8 @@ interface GymBasics {
 
 interface WizardState {
   basics: GymBasics;
+  /** The picked box photo (a local, already shrunk image), uploaded once the box exists. */
+  logoUri: string | null;
   spaces: SpaceEntry[];
   classTypes: ClassTypeEntry[];
 }
@@ -158,12 +161,15 @@ interface LayoutProps {
 
 interface Step1Props extends KeyboardHandlers, LayoutProps {
   basics: GymBasics;
+  logoUri: string | null;
+  onPickLogo: () => void;
+  onRemoveLogo: () => void;
   onChange: (basics: GymBasics) => void;
   onNext: () => void;
   onCancel: () => void;
 }
 
-function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInputBlur, isMobile }: Step1Props) {
+function Step1Basics({ basics, logoUri, onPickLogo, onRemoveLogo, onChange, onNext, onCancel, onInputFocus, onInputBlur, isMobile }: Step1Props) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<Partial<GymBasics>>({});
   const [focusedField, setFocusedField] = useState<keyof GymBasics | null>(null);
@@ -200,6 +206,49 @@ function Step1Basics({ basics, onChange, onNext, onCancel, onInputFocus, onInput
       <Text size="body" tone="muted" style={styles.stepSubtitle}>
         {t('onboarding.gymSetup.step1Subtitle')}
       </Text>
+
+      <View style={styles.field}>
+        <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.boxPhoto')}</Text>
+        <View style={styles.logoRow}>
+          <TouchableOpacity
+            testID="gym-setup-logo-btn"
+            accessibilityLabel={t('owner.settings.profile.boxPhotoA11y')}
+            onPress={onPickLogo}
+            activeOpacity={0.7}
+          >
+            {logoUri || basics.name.trim() ? (
+              <Avatar name={basics.name} url={logoUri} size={64} />
+            ) : (
+              // Nothing to show initials of yet: a neutral mark, not the Avatar's "?".
+              <View style={styles.logoPlaceholder} testID="gym-setup-logo-placeholder">
+                <Icon name="gym" size={26} tone={Ink.faint} />
+              </View>
+            )}
+          </TouchableOpacity>
+          <View style={styles.logoText}>
+            <View style={styles.logoActions}>
+              <TouchableOpacity onPress={onPickLogo} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Text size="meta" weight="semibold" tone="strong">
+                  {logoUri ? t('profile.changePhoto') : t('profile.addPhoto')}
+                </Text>
+              </TouchableOpacity>
+              {logoUri ? (
+                <>
+                  <Text size="meta" tone={Ink.faint}>·</Text>
+                  <TouchableOpacity
+                    testID="gym-setup-logo-remove-btn"
+                    onPress={onRemoveLogo}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text size="meta" weight="semibold" tone={Ink.muted}>{t('common.remove')}</Text>
+                  </TouchableOpacity>
+                </>
+              ) : null}
+            </View>
+            <Text size="meta" tone="faint">{t('onboarding.gymSetup.boxPhotoHint')}</Text>
+          </View>
+        </View>
+      </View>
 
       <View style={styles.field}>
         <Text size="label" weight="semibold" tone="faint" upper>{t('onboarding.gymSetup.gymName')}</Text>
@@ -687,11 +736,13 @@ function Step4Review({ state, onBack, onSubmit, isSubmitting, submitError, isMob
 
 interface SuccessScreenProps extends LayoutProps {
   gymName: string;
+  /** The box was created but its photo did not upload. */
+  logoFailed: boolean;
   onContinue: () => void;
   onCreateClass: () => void;
 }
 
-function SuccessScreen({ gymName, onContinue, onCreateClass, isMobile }: SuccessScreenProps) {
+function SuccessScreen({ gymName, logoFailed, onContinue, onCreateClass, isMobile }: SuccessScreenProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.successContainer}>
@@ -711,6 +762,11 @@ function SuccessScreen({ gymName, onContinue, onCreateClass, isMobile }: Success
       <Text size="body" tone="muted" style={styles.successBody}>
         {t('onboarding.gymSetup.successBody')}
       </Text>
+      {logoFailed ? (
+        <Text size="meta" tone="muted" style={styles.successBody} testID="gym-setup-logo-error">
+          {t('onboarding.gymSetup.boxPhotoUploadFailed')}
+        </Text>
+      ) : null}
       <View style={[styles.successBtnWrap, isMobile && styles.successBtnWrapMobile]}>
         <Button label={t('onboarding.gymSetup.createFirstClass')} variant="primary" onPress={onCreateClass} testID="setup-create-class-btn" />
         <Button label={t('onboarding.gymSetup.goToGym')} variant="quiet" onPress={onContinue} testID="setup-continue-btn" />
@@ -737,12 +793,23 @@ export default function GymSetupScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [createdGymName, setCreatedGymName] = useState('');
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const [wizardState, setWizardState] = useState<WizardState>({
     basics: { name: '', location: '', description: '' },
+    logoUri: null,
     spaces: [],
     classTypes: [],
   });
+
+  const handlePickLogo = async () => {
+    try {
+      const uri = await pickLogoImage();
+      if (uri) setWizardState((s) => ({ ...s, logoUri: uri }));
+    } catch {
+      // The photo is optional: a picker that fails leaves the box without one.
+    }
+  };
 
   const handleCancel = () => {
     // Not router.back(): the wizard is reachable by deep link, where there is
@@ -784,6 +851,18 @@ export default function GymSetupScreen() {
       await login(ownerToken);
 
       const client = createApiClient({ token: ownerToken });
+
+      // The box photo is optional and never worth losing the box over: a failed
+      // upload is reported on the success screen and can be redone in Settings.
+      // It runs first, right after the gym exists, so a later failure in the
+      // configuration steps does not also cost the owner their photo.
+      if (wizardState.logoUri) {
+        try {
+          await uploadPickedLogo(client, gymId, wizardState.logoUri);
+        } catch {
+          setLogoFailed(true);
+        }
+      }
 
       // Step 2: Create spaces sequentially
       for (const space of wizardState.spaces) {
@@ -878,6 +957,7 @@ export default function GymSetupScreen() {
           <View style={styles.contentWrap}>
             <SuccessScreen
               gymName={createdGymName}
+              logoFailed={logoFailed}
               isMobile={isMobile}
               // The owner's home, matching login's routeForRole. `/(tabs)/schedule`
               // is the athlete surface and would strand them outside their new gym.
@@ -910,6 +990,9 @@ export default function GymSetupScreen() {
           {currentStep === 1 && (
             <Step1Basics
               basics={wizardState.basics}
+              logoUri={wizardState.logoUri}
+              onPickLogo={handlePickLogo}
+              onRemoveLogo={() => setWizardState((s) => ({ ...s, logoUri: null }))}
               onChange={(basics) => setWizardState((s) => ({ ...s, basics }))}
               onNext={() => setCurrentStep(2)}
               onCancel={handleCancel}

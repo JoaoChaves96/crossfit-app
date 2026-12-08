@@ -228,7 +228,10 @@
       "successSubtitle": "\"{{gymName}}\" has been successfully set up.",
       "successBody": "Your spaces and class types are configured. You can schedule your first class now and coach it yourself, or invite a coach to take it.",
       "createFirstClass": "Create Your First Class",
-      "goToGym": "Go to My Gym"
+      "goToGym": "Go to My Gym",
+      "boxPhoto": "Box photo (optional)",
+      "boxPhotoHint": "Shown in the sidebar and in Find a box.",
+      "boxPhotoUploadFailed": "Your box was created, but the photo did not upload. Add it later in Settings."
     }
   },
   "nav": {
@@ -843,11 +846,12 @@
         "listedOn": "Listed",
         "listedOff": "Not listed",
         "created": "Created {{date}}",
-        "logo": "Logo",
-        "logoSoon": "Logo upload\ncoming soon",
         "failedLoad": "Failed to load gym profile",
         "failedSave": "Failed to save gym profile",
-        "locationNotPlaced": "We couldn't place this address on the map."
+        "locationNotPlaced": "We couldn't place this address on the map.",
+        "boxPhoto": "Box photo",
+        "boxPhotoA11y": "Change box photo",
+        "boxPhotoFailed": "Could not update the box photo. Please try again."
       }
     }
   },

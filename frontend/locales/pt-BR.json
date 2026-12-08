@@ -228,7 +228,10 @@
       "successSubtitle": "\"{{gymName}}\" foi configurada com sucesso.",
       "successBody": "Seus espaços e tipos de aula estão configurados. Você pode agendar sua primeira aula agora e dar o treino você mesmo, ou convidar um treinador para dar.",
       "createFirstClass": "Criar sua primeira aula",
-      "goToGym": "Ir para minha academia"
+      "goToGym": "Ir para minha academia",
+      "boxPhoto": "Foto do box (opcional)",
+      "boxPhotoHint": "Aparece na barra lateral e em “Encontrar um box”.",
+      "boxPhotoUploadFailed": "Seu box foi criado, mas a foto não foi enviada. Adicione-a depois em Configurações."
     }
   },
   "nav": {
@@ -846,11 +849,12 @@
         "listedOn": "Listado",
         "listedOff": "Não listado",
         "created": "Criado em {{date}}",
-        "logo": "Logotipo",
-        "logoSoon": "Envio de logotipo\nem breve",
         "failedLoad": "Não foi possível carregar o perfil da academia",
         "failedSave": "Não foi possível salvar o perfil da academia",
-        "locationNotPlaced": "Não foi possível colocar este endereço no mapa."
+        "locationNotPlaced": "Não foi possível colocar este endereço no mapa.",
+        "boxPhoto": "Foto do box",
+        "boxPhotoA11y": "Alterar foto do box",
+        "boxPhotoFailed": "Não foi possível atualizar a foto do box. Tente novamente."
       }
     }
   },

@@ -11,6 +11,18 @@ jest.mock('@/utils/api-client', () => ({
   createApiClient: () => mockApiClient,
 }));
 
+const mockRefreshUserGyms = jest.fn();
+jest.mock('@/hooks/useUserGyms', () => ({
+  refreshUserGyms: () => mockRefreshUserGyms(),
+}));
+
+const mockPickAndUploadGymLogo = jest.fn();
+const mockRemoveGymLogo = jest.fn();
+jest.mock('@/utils/avatar-upload', () => ({
+  pickAndUploadGymLogo: (...args: unknown[]) => mockPickAndUploadGymLogo(...args),
+  removeGymLogo: (...args: unknown[]) => mockRemoveGymLogo(...args),
+}));
+
 // jsdom's window is 750px — under the 768px breakpoint — so an unpinned suite
 // only ever renders the mobile register. SelectField renders a floating menu on
 // desktop and a bottom sheet on mobile, so pin the register and run both.
@@ -31,6 +43,7 @@ function buildProfile(
     listed: boolean;
     latitude: number | null;
     longitude: number | null;
+    logoUrl: string | null;
   }>,
 ) {
   return {
@@ -42,6 +55,7 @@ function buildProfile(
     listed: overrides?.listed ?? false,
     latitude: overrides && 'latitude' in overrides ? overrides.latitude : null,
     longitude: overrides && 'longitude' in overrides ? overrides.longitude : null,
+    logoUrl: overrides?.logoUrl ?? null,
     status: 'active',
     createdAt: '2026-01-15T10:00:00.000Z',
   };
@@ -83,6 +97,8 @@ describe.each([
       '/api/gyms/gym-abc/profile',
       expect.objectContaining({ timezone: 'America/New_York' }),
     );
+    // A saved name shows in the sidebar, which reads the gym list once.
+    await waitFor(() => expect(mockRefreshUserGyms).toHaveBeenCalledTimes(1));
   });
 
   it('keeps Save Changes disabled until the timezone changes', async () => {
@@ -213,5 +229,82 @@ describe.each([
       await waitFor(() => expect(mockApiClient.patch).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(screen.queryByText(NOTICE)).toBeNull());
     });
+  });
+});
+
+describe('ProfileTab box avatar', () => {
+  const LOGO = 'https://img.example.test/gym-logos/gym-abc/a.jpg';
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockIsMobile = false;
+  });
+
+  it('offers to add a photo and shows initials while the box has none', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    renderTab();
+
+    await waitFor(() => expect(screen.getByTestId('gym-logo-change-btn')).toBeTruthy());
+    expect(screen.getByText('Add photo')).toBeTruthy();
+    expect(screen.getByText('CD')).toBeTruthy();
+    expect(screen.queryByTestId('gym-logo-remove-btn')).toBeNull();
+  });
+
+  it('uploads through the gym endpoint and shows the new avatar', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    mockPickAndUploadGymLogo.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-change-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-logo-change-btn'));
+
+    await waitFor(() => expect(screen.getByTestId('avatar-image')).toBeTruthy());
+    expect(mockRefreshUserGyms).toHaveBeenCalledTimes(1); // the sidebar re-reads the gym list
+    expect(mockPickAndUploadGymLogo).toHaveBeenCalledWith(mockApiClient, 'gym-abc');
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({ uri: LOGO });
+    expect(screen.getByText('Change photo')).toBeTruthy();
+  });
+
+  it('removes the avatar and falls back to initials', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
+    mockRemoveGymLogo.mockResolvedValueOnce(buildProfile());
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-remove-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-logo-remove-btn'));
+
+    await waitFor(() => expect(screen.queryByTestId('gym-logo-remove-btn')).toBeNull());
+    expect(screen.queryByTestId('avatar-image')).toBeNull();
+    expect(mockRemoveGymLogo).toHaveBeenCalledWith(mockApiClient, 'gym-abc');
+    expect(mockRefreshUserGyms).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('CD')).toBeTruthy();
+  });
+
+  it('keeps the old avatar and says so when the upload fails', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
+    mockPickAndUploadGymLogo.mockRejectedValueOnce(new Error('boom'));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-change-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-logo-change-btn'));
+
+    await waitFor(() => expect(screen.getByTestId('gym-logo-error')).toBeTruthy());
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({ uri: LOGO });
+    expect(mockRefreshUserGyms).not.toHaveBeenCalled(); // nothing changed, nothing to re-read
+  });
+
+  it('does not touch the unsaved form while the avatar changes', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    mockPickAndUploadGymLogo.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-change-btn')).toBeTruthy());
+    fireEvent.changeText(screen.getByDisplayValue('CrossFit Downtown'), 'Renamed Box');
+
+    fireEvent.press(screen.getByTestId('gym-logo-change-btn'));
+
+    await waitFor(() => expect(screen.getByTestId('avatar-image')).toBeTruthy());
+    expect(screen.getByDisplayValue('Renamed Box')).toBeTruthy();
+    // The name edit is still unsaved, so the save button is still live.
+    expect(screen.getByTestId('gym-profile-save-btn').props.accessibilityState?.disabled).not.toBe(true);
   });
 });

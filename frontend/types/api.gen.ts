@@ -692,6 +692,50 @@ export interface paths {
         patch: operations["GymProfileController_updateProfile"];
         trace?: never;
     };
+    "/api/gyms/{gymId}/logo/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a URL to upload the box's avatar to
+         * @description Returns a short-lived presigned PUT URL and the object key. Upload the file straight to the URL, then confirm with PUT /api/gyms/:gymId/logo. JPEG or WebP, at most 2 MB; the declared size is enforced by the signature. Gym owners only.
+         */
+        post: operations["GymLogoController_createUploadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gyms/{gymId}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the box's avatar
+         * @description Confirms an uploaded avatar by its key. The key must have been issued for this gym. The previous avatar is deleted. Returns the updated gym profile. Gym owners only.
+         */
+        put: operations["GymLogoController_setLogo"];
+        post?: never;
+        /**
+         * Remove the box's avatar
+         * @description Gym owners only.
+         */
+        delete: operations["GymLogoController_removeLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/bookings": {
         parameters: {
             query?: never;
@@ -2984,6 +3028,11 @@ export interface components {
              */
             longitude: number | null;
             /**
+             * @description Public URL of the box's avatar, or null when it has none
+             * @example https://files.example.com/gym-logos/uuid/uuid.jpg
+             */
+            logoUrl: string | null;
+            /**
              * @description Current lifecycle status of the gym
              * @example active
              * @enum {string}
@@ -3022,6 +3071,28 @@ export interface components {
              * @example true
              */
             listed?: boolean;
+        };
+        RequestAvatarUploadDto: {
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/webp";
+            /**
+             * @description Exact byte length of the file, at most 2097152
+             * @example 120000
+             */
+            sizeBytes: number;
+        };
+        AvatarUploadUrlDto: {
+            /** @description Object key to send back to PUT /api/me/avatar once the upload succeeds */
+            key: string;
+            /** @description Short-lived URL to PUT the file to; send the same Content-Type and body length declared in the request */
+            uploadUrl: string;
+        };
+        SetAvatarDto: {
+            /** @description The key returned by the upload-url endpoint */
+            key: string;
         };
         UserBookingItemDto: {
             /**
@@ -3073,6 +3144,11 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "pending_approval" | "suspended";
+            /**
+             * @description Public URL of the box's avatar, or null when it has none
+             * @example https://files.example.com/gym-logos/uuid/uuid.jpg
+             */
+            logoUrl: string | null;
         };
         GetUserGymsResponseDto: {
             /** @description Every gym the caller is actively attached to, staff first. More than one entry means the gym switcher applies. */
@@ -3130,28 +3206,6 @@ export interface components {
             locale?: "en" | "pt-PT" | "pt-BR" | "de" | "es" | "fr" | "it" | "nl";
             /** @description Notification preferences (partial update) */
             notificationPreferences?: components["schemas"]["UpdateNotificationPreferencesDto"];
-        };
-        RequestAvatarUploadDto: {
-            /**
-             * @example image/jpeg
-             * @enum {string}
-             */
-            contentType: "image/jpeg" | "image/webp";
-            /**
-             * @description Exact byte length of the file, at most 2097152
-             * @example 120000
-             */
-            sizeBytes: number;
-        };
-        AvatarUploadUrlDto: {
-            /** @description Object key to send back to PUT /api/me/avatar once the upload succeeds */
-            key: string;
-            /** @description Short-lived URL to PUT the file to; send the same Content-Type and body length declared in the request */
-            uploadUrl: string;
-        };
-        SetAvatarDto: {
-            /** @description The key returned by the upload-url endpoint */
-            key: string;
         };
         TrainingHistoryResultDto: {
             /**
@@ -6140,6 +6194,153 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Gym not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymLogoController_createUploadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAvatarUploadDto"];
+            };
+        };
+        responses: {
+            /** @description Upload URL issued */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarUploadUrlDto"];
+                };
+            };
+            /** @description Unsupported content type or size out of range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymLogoController_setLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAvatarDto"];
+            };
+        };
+        responses: {
+            /** @description Updated gym profile returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymProfileDto"];
+                };
+            };
+            /** @description The key was not issued for this gym */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Gym not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymLogoController_removeLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated gym profile returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymProfileDto"];
+                };
             };
             /** @description Unauthorized */
             401: {

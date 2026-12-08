@@ -6,7 +6,9 @@ import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-nati
 import { showError } from '@/utils/alert';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
-import { Text, Button, StatusChip, SelectField, SegmentedToggle } from '@/components/cleanink';
+import { Avatar, Text, Button, StatusChip, SelectField, SegmentedToggle } from '@/components/cleanink';
+import { pickAndUploadGymLogo, removeGymLogo } from '@/utils/avatar-upload';
+import { refreshUserGyms } from '@/hooks/useUserGyms';
 import { COMMON_TIME_ZONES } from '@/constants/timezones';
 import { Ink, Status } from '@/constants/design';
 import { styles } from './gym-settings.styles';
@@ -42,6 +44,8 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   const [location, setLocation] = useState('');
   const [timezone, setTimezone] = useState('');
   const [listed, setListed] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   const isDirty =
     profile !== null &&
@@ -103,6 +107,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setLocation(updated.location);
       setTimezone(updated.timezone);
       setListed(updated.listed);
+      refreshUserGyms();
     } catch (err) {
       const msg = err instanceof Error ? err.message : i18n.t('owner.settings.profile.failedSave');
       showError(i18n.t('owner.common.error'), msg);
@@ -110,6 +115,26 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
       setIsSaving(false);
     }
   }, [token, gymId, name, description, location, timezone, listed]);
+
+  // The avatar saves on its own, apart from the form: only the profile baseline
+  // takes the reply, so an unsaved edit above stays in the fields and stays dirty.
+  const changeLogo = async (
+    action: (client: ReturnType<typeof createApiClient>, gymId: string) => Promise<GymProfileDto | null>,
+  ) => {
+    setLogoBusy(true);
+    setLogoError(false);
+    try {
+      const updated = await action(createApiClient({ token }), gymId);
+      if (updated) {
+        setProfile(updated);
+        refreshUserGyms();
+      }
+    } catch {
+      setLogoError(true);
+    } finally {
+      setLogoBusy(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -226,10 +251,51 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
         </View>
 
         <View style={styles.profileLogoSection}>
-          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.profile.logo')}</Text>
-          <View style={styles.profileLogoPlaceholder}>
-            <Text size="meta" tone="faint" style={styles.errorText}>{t('owner.settings.profile.logoSoon')}</Text>
+          <Text size="label" weight="semibold" tone="faint" upper>{t('owner.settings.profile.boxPhoto')}</Text>
+          <View style={styles.profileLogoRow}>
+            <TouchableOpacity
+              testID="gym-logo-avatar-btn"
+              accessibilityLabel={t('owner.settings.profile.boxPhotoA11y')}
+              onPress={() => changeLogo(pickAndUploadGymLogo)}
+              disabled={logoBusy}
+              activeOpacity={0.7}
+            >
+              <Avatar name={profile?.name ?? name} url={profile?.logoUrl} size={64} />
+            </TouchableOpacity>
+            <View style={styles.profileLogoActions}>
+              <TouchableOpacity
+                testID="gym-logo-change-btn"
+                onPress={() => changeLogo(pickAndUploadGymLogo)}
+                disabled={logoBusy}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text size="meta" weight="semibold" tone={logoBusy ? Ink.faint : Ink.strong}>
+                  {logoBusy
+                    ? t('profile.uploading')
+                    : profile?.logoUrl
+                      ? t('profile.changePhoto')
+                      : t('profile.addPhoto')}
+                </Text>
+              </TouchableOpacity>
+              {profile?.logoUrl && !logoBusy ? (
+                <>
+                  <Text size="meta" tone={Ink.faint}>·</Text>
+                  <TouchableOpacity
+                    testID="gym-logo-remove-btn"
+                    onPress={() => changeLogo(removeGymLogo)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text size="meta" weight="semibold" tone={Ink.muted}>{t('common.remove')}</Text>
+                  </TouchableOpacity>
+                </>
+              ) : null}
+            </View>
           </View>
+          {logoError ? (
+            <Text size="meta" tone={Status.danger} testID="gym-logo-error">
+              {t('owner.settings.profile.boxPhotoFailed')}
+            </Text>
+          ) : null}
         </View>
       </View>
     </View>

@@ -356,15 +356,15 @@ export const styles = StyleSheet.create({
   profileLogoSection: {
     gap: Space.sm,
   },
-  profileLogoPlaceholder: {
-    width: 120,
-    height: 80,
-    backgroundColor: Ground.sunken,
-    borderRadius: Radius.control,
-    borderWidth: 1,
-    borderColor: Line.divider,
+  profileLogoRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: Space.base,
+  },
+  profileLogoActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
   },
   profileSaveBtnWrap: {
     minWidth: 140,

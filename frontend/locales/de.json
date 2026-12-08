@@ -228,7 +228,10 @@
       "successSubtitle": "„{{gymName}}“ wurde erfolgreich eingerichtet.",
       "successBody": "Deine Bereiche und Klassentypen sind eingerichtet. Du kannst jetzt deine erste Klasse planen und selbst coachen oder einen Coach einladen, sie zu übernehmen.",
       "createFirstClass": "Erste Klasse erstellen",
-      "goToGym": "Zu meinem Gym"
+      "goToGym": "Zu meinem Gym",
+      "boxPhoto": "Box-Foto (optional)",
+      "boxPhotoHint": "Wird in der Seitenleiste und unter „Eine Box finden“ angezeigt.",
+      "boxPhotoUploadFailed": "Deine Box wurde erstellt, aber das Foto wurde nicht hochgeladen. Füge es später in den Einstellungen hinzu."
     }
   },
   "nav": {
@@ -843,11 +846,12 @@
         "listedOn": "Sichtbar",
         "listedOff": "Nicht sichtbar",
         "created": "Erstellt {{date}}",
-        "logo": "Logo",
-        "logoSoon": "Logo-Upload\ndemnächst",
         "failedLoad": "Gym-Profil konnte nicht geladen werden",
         "failedSave": "Gym-Profil konnte nicht gespeichert werden",
-        "locationNotPlaced": "Wir konnten diese Adresse nicht auf der Karte platzieren."
+        "locationNotPlaced": "Wir konnten diese Adresse nicht auf der Karte platzieren.",
+        "boxPhoto": "Box-Foto",
+        "boxPhotoA11y": "Box-Foto ändern",
+        "boxPhotoFailed": "Das Box-Foto konnte nicht aktualisiert werden. Bitte versuche es erneut."
       }
     }
   },

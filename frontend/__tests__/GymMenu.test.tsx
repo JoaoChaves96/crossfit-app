@@ -52,6 +52,33 @@ describe('GymMenu', () => {
     mockSwitchGym.mockResolvedValue(undefined);
   });
 
+  it('shows no avatar unless the caller asks for one', async () => {
+    mockGet.mockResolvedValue({
+      gyms: [{ ...TWO_GYMS.gyms[0], logoUrl: 'https://img.example.test/gym-logos/gym-a/a.jpg' }],
+    });
+    render(<GymMenu gymName="Box A" />);
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('/api/me/gyms'));
+
+    expect(screen.queryByTestId('avatar')).toBeNull();
+  });
+
+  it('shows the current box avatar to the left of the name when asked, initials without a logo', async () => {
+    mockGet.mockResolvedValue({
+      gyms: [{ ...TWO_GYMS.gyms[0], logoUrl: 'https://img.example.test/gym-logos/gym-a/a.jpg' }],
+    });
+    const { unmount } = render(<GymMenu showAvatar />);
+    await waitFor(() => expect(screen.getByTestId('avatar-image')).toBeTruthy());
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({
+      uri: 'https://img.example.test/gym-logos/gym-a/a.jpg',
+    });
+    unmount();
+
+    mockGet.mockResolvedValue({ gyms: [{ ...TWO_GYMS.gyms[0], logoUrl: null }] });
+    render(<GymMenu showAvatar />);
+    await waitFor(() => expect(screen.getByText('BA')).toBeTruthy());
+    expect(screen.queryByTestId('avatar-image')).toBeNull();
+  });
+
   it('offers nothing to switch to when the session has a single gym', async () => {
     mockGet.mockResolvedValue({ gyms: [TWO_GYMS.gyms[0]] });
 
