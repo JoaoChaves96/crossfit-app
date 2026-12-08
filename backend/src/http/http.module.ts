@@ -13,6 +13,9 @@ import { GymConfigurationController } from '../api/gym-configuration/gym-configu
 import { GymMembersController } from '../api/gym-configuration/gym-members.controller';
 import { AnnouncementsController } from '../api/gym-configuration/announcements.controller';
 import { GymProfileController } from '../api/gym-configuration/gym-profile.controller';
+import { GymModule } from '../domain/gym/gym.module';
+import { GymLogoController } from '../api/gym-configuration/gym-logo.controller';
+import { GymLogoService } from '../commands/gym-configuration/gym-logo.service';
 import { GymFeatureModule } from '../domain/gym/gym-feature.module';
 import { GymController } from '../api/gym/gym.controller';
 import { GymSearchController } from '../api/gym/gym-search.controller';
@@ -67,6 +70,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     ClassModule,
     GymStaffModule,
     GymConfigurationModule,
+    GymModule,
     GymFeatureModule,
     NotificationModule,
     InviteModule,
@@ -92,6 +96,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     GymMembersController,
     AnnouncementsController,
     GymProfileController,
+    GymLogoController,
     UserController,
     AthleteController,
     GymController,
@@ -126,6 +131,7 @@ import { PersonalRecordEntity } from '../domain/personal-record/entities/persona
     GetUserGymsService,
     UpdateUserProfileHandler,
     AvatarService,
+    GymLogoService,
     ListMovementsService,
     ListPersonalRecordsService,
     GetMovementHistoryService,

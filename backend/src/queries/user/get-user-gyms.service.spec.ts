@@ -17,8 +17,8 @@ describe('GetUserGymsService', () => {
     staffFind = jest.fn().mockResolvedValue([]);
     membershipFind = jest.fn().mockResolvedValue([]);
     gymFind = jest.fn().mockResolvedValue([
-      { id: 'gym-a', name: 'Box A', status: 'active' },
-      { id: 'gym-b', name: 'Box B', status: 'suspended' },
+      { id: 'gym-a', name: 'Box A', status: 'active', logoKey: 'gym-logos/gym-a/x.jpg' },
+      { id: 'gym-b', name: 'Box B', status: 'suspended', logoKey: null },
     ]);
 
     const module: TestingModule = await Test.createTestingModule({
@@ -40,8 +40,14 @@ describe('GetUserGymsService', () => {
     const result = await service.getGyms(USER_ID);
 
     expect(result.gyms).toEqual([
-      { gymId: 'gym-a', gymName: 'Box A', role: 'coach', status: 'active' },
-      { gymId: 'gym-b', gymName: 'Box B', role: 'athlete', status: 'suspended' },
+      {
+        gymId: 'gym-a',
+        gymName: 'Box A',
+        role: 'coach',
+        status: 'active',
+        logoUrl: expect.stringMatching(/gym-logos\/gym-a\/x\.jpg$/) as string,
+      },
+      { gymId: 'gym-b', gymName: 'Box B', role: 'athlete', status: 'suspended', logoUrl: null },
     ]);
   });
 
@@ -52,7 +58,13 @@ describe('GetUserGymsService', () => {
     const result = await service.getGyms(USER_ID);
 
     expect(result.gyms).toEqual([
-      { gymId: 'gym-a', gymName: 'Box A', role: 'owner', status: 'active' },
+      {
+        gymId: 'gym-a',
+        gymName: 'Box A',
+        role: 'owner',
+        status: 'active',
+        logoUrl: expect.stringMatching(/gym-logos\/gym-a\/x\.jpg$/) as string,
+      },
     ]);
   });
 

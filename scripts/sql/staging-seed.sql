@@ -51,7 +51,7 @@ VALUES
 ON CONFLICT DO NOTHING;
 
 -- The gym. Every row below is scoped to it: no entity but User is global.
-INSERT INTO gyms (id, name, description, location, "logoUrl", "ownerUserId", status)
+INSERT INTO gyms (id, name, description, location, "logoKey", "ownerUserId", status)
 VALUES (
   :gym,
   'BoxOps Demo Box',

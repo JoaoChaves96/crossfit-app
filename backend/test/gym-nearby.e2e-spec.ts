@@ -171,6 +171,7 @@ describe('Gym nearby (e2e)', () => {
       'name',
     ]);
     expect(here.distanceKm).toBe(0);
+    expect(here.logoUrl).toBeNull();
 
     const cascais = (res.body as Row[]).find(
       (g) => g.name === `${T} Close Cascais`,
@@ -178,6 +179,16 @@ describe('Gym nearby (e2e)', () => {
     expect(cascais.distanceKm).toBeGreaterThan(24);
     expect(cascais.distanceKm).toBeLessThan(27);
     expect(Math.round(cascais.distanceKm * 10)).toBe(cascais.distanceKm * 10);
+  });
+
+  it("returns a box's avatar as a public URL built from its stored key", async () => {
+    await dataSource.query(
+      `UPDATE gyms SET "logoKey" = $1 WHERE name = $2`,
+      ['gym-logos/x/y.jpg', `${T} Here`],
+    );
+    const res = await nearby({ ...LISBON });
+    const here = (res.body as Row[]).find((g) => g.name === `${T} Here`)!;
+    expect(here.logoUrl).toMatch(/gym-logos\/x\/y\.jpg$/);
   });
 
   it('orders boxes at the same distance by name', async () => {

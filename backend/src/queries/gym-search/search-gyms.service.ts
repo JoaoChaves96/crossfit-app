@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GymEntity } from '../../domain/gym/entities/gym.entity';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GymSearchResultDto } from './dto/gym-search-result.dto';
 
 const MAX_RESULTS = 20;
@@ -34,7 +35,7 @@ export class SearchGymsService {
         'gym.name',
         'gym.description',
         'gym.location',
-        'gym.logoUrl',
+        'gym.logoKey',
       ])
       .where('gym.listed = true')
       .andWhere("gym.status = 'active'")
@@ -51,7 +52,7 @@ export class SearchGymsService {
           name: g.name,
           description: g.description,
           location: g.location,
-          logoUrl: g.logoUrl,
+          logoUrl: toAvatarUrl(g.logoKey),
         })),
       );
   }

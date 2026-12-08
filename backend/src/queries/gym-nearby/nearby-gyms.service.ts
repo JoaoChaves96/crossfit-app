@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { GymNearbyResultDto } from './dto/gym-nearby-result.dto';
 
 const MAX_RESULTS = 50;
@@ -16,7 +17,7 @@ type Row = {
   name: string;
   description: string | null;
   location: string;
-  logoUrl: string | null;
+  logoKey: string | null;
   latitude: number;
   longitude: number;
   distance: number;
@@ -58,7 +59,7 @@ export class NearbyGymsService {
 
     const rows: Row[] = await this.dataSource.query(
       `SELECT * FROM (
-         SELECT id, name, description, location, "logoUrl", latitude, longitude,
+         SELECT id, name, description, location, "logoKey", latitude, longitude,
                 ${EARTH_RADIUS_KM} * 2 * ASIN(SQRT(LEAST(1,
                   POWER(SIN(RADIANS(latitude - $1) / 2), 2)
                   + COS(RADIANS($1)) * COS(RADIANS(latitude))
@@ -83,7 +84,7 @@ export class NearbyGymsService {
       name: r.name,
       description: r.description,
       location: r.location,
-      logoUrl: r.logoUrl,
+      logoUrl: toAvatarUrl(r.logoKey),
       latitude: r.latitude,
       longitude: r.longitude,
       distanceKm: Math.round(r.distance * 10) / 10,

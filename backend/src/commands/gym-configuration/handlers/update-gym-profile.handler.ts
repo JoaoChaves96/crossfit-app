@@ -6,6 +6,7 @@ import { GymService } from '../../../domain/gym/gym.service';
 import { GymEntity } from '../../../domain/gym/entities/gym.entity';
 import { ClassEntity } from '../../../domain/class/entities/class.entity';
 import { GymProfileDto } from '../../../queries/gym-configuration/dto/gym-profile.dto';
+import { toGymProfileDto } from '../../../queries/gym-configuration/gym-profile.mapper';
 import { toCalendarDay } from '../../../domain/shared/calendar-day';
 import { resolveZonedStart } from '../../../domain/shared/zoned-time';
 import { countryForTimezone } from '../../../domain/shared/timezone-country';
@@ -72,18 +73,7 @@ export class UpdateGymProfileHandler implements ICommandHandler<UpdateGymProfile
         })
       : await this.gymService.saveGym(gym);
 
-    return {
-      id: saved.id,
-      name: saved.name,
-      description: saved.description,
-      location: saved.location,
-      timezone: saved.timezone,
-      listed: saved.listed,
-      latitude: saved.latitude,
-      longitude: saved.longitude,
-      status: saved.status,
-      createdAt: saved.createdAt,
-    };
+    return toGymProfileDto(saved);
   }
 
   /**

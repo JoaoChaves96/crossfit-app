@@ -72,7 +72,7 @@ VALUES
   ('550e8400-e29b-41d4-a716-446655440003', 'owner@example.com', '$2b$10$2XwoJPhlfulcQ0fJsZ8lgOUhPtLiTRdIVgnZxCvJXc9/e9G3PBEoC', NULL, 'Gym Owner', 'active', NOW(), NOW());
 
 -- Insert Gym
-INSERT INTO gyms (id, name, description, location, "logoUrl", "ownerUserId", status, "createdAt", "lastModifiedAt")
+INSERT INTO gyms (id, name, description, location, "logoKey", "ownerUserId", status, "createdAt", "lastModifiedAt")
 VALUES
   ('550e8400-e29b-41d4-a716-446655440010', 'CrossFit Test Box', 'Test gym for MVP verification', '123 Fitness St', NULL, '550e8400-e29b-41d4-a716-446655440003', 'active', NOW(), NOW());
 

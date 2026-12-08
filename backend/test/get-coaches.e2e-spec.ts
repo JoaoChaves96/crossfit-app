@@ -94,7 +94,7 @@ describe('GET /api/gyms/:gymId/configuration/coaches', () => {
 
     // Seed gyms
     await dataSource.query(`
-      INSERT INTO gyms (id, name, description, location, "logoUrl", "ownerUserId", status, "createdAt", "lastModifiedAt")
+      INSERT INTO gyms (id, name, description, location, "logoKey", "ownerUserId", status, "createdAt", "lastModifiedAt")
       VALUES
         ('${gymId}',      'Primary Gym',  NULL, 'Location 1', NULL, '${ownerUserId}',      'active', NOW(), NOW()),
         ('${otherGymId}', 'Other Gym',    NULL, 'Location 2', NULL, '${otherOwnerUserId}', 'active', NOW(), NOW()),

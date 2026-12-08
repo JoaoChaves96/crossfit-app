@@ -4,7 +4,11 @@ import { In, Repository } from 'typeorm';
 import { GymStaffEntity } from '../../domain/gym-staff/entities/gym-staff.entity';
 import { GymMembershipEntity } from '../../domain/gym-membership/entities/gym-membership.entity';
 import { GymEntity } from '../../domain/gym/entities/gym.entity';
-import { GetUserGymsResponseDto, UserGymDto } from './dto/user-gyms-response.dto';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
+import {
+  GetUserGymsResponseDto,
+  UserGymDto,
+} from './dto/user-gyms-response.dto';
 
 /**
  * Every gym the caller can act in, which is what the gym switcher offers.
@@ -57,6 +61,7 @@ export class GetUserGymsService {
         gymName: gymById.get(gymId)?.name ?? '',
         role: roleByGymId.get(gymId)!,
         status: gymById.get(gymId)?.status ?? 'active',
+        logoUrl: toAvatarUrl(gymById.get(gymId)?.logoKey),
       })),
     };
   }

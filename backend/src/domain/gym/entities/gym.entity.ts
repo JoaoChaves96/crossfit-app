@@ -36,8 +36,13 @@ export class GymEntity {
   @Column('varchar', { default: 'Europe/Lisbon' })
   timezone: string;
 
+  /**
+   * The object key of the box's avatar in public storage (`gym-logos/<gymId>/...`),
+   * or null. A key rather than a URL, like a user's `avatarKey`, so a change of
+   * the storage address never strands a row; the URL is built on read.
+   */
   @Column('varchar', { nullable: true })
-  logoUrl: string | null;
+  logoKey: string | null;
 
   /**
    * Whether the owner has put this gym in find-a-box search. Off by default so

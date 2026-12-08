@@ -26,7 +26,7 @@ describe('UpdateGymProfileHandler', () => {
       listed: false,
       latitude: null,
       longitude: null,
-      logoUrl: null,
+      logoKey: null,
       ownerUserId: 'owner-1',
       status: 'active',
       timezone,

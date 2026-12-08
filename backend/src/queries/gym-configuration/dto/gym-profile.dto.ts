@@ -59,6 +59,14 @@ export class GymProfileDto {
   longitude: number | null;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://files.example.com/gym-logos/uuid/uuid.jpg',
+    description: "Public URL of the box's avatar, or null when it has none",
+  })
+  logoUrl: string | null;
+
+  @ApiProperty({
     example: 'active',
     enum: ['active', 'pending_approval', 'suspended'],
     description: 'Current lifecycle status of the gym',

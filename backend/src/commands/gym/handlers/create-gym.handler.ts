@@ -48,7 +48,7 @@ export class CreateGymHandler implements ICommandHandler<CreateGymCommand> {
     // caller) gets a zone that is plausibly right rather than merely defined.
     gym.timezone = command.timezone ?? 'Europe/Lisbon';
     gym.description = command.description ?? null;
-    gym.logoUrl = null;
+    gym.logoKey = null;
     gym.ownerUserId = command.userId;
     // Auto-approved for MVP, as COMMAND_MODEL.md → RegisterGym permits. Every
     // configuration command requires an active gym, and no platform-admin

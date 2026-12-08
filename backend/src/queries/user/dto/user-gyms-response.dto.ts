@@ -21,6 +21,14 @@ export class UserGymDto {
     example: 'active',
   })
   status: 'active' | 'pending_approval' | 'suspended';
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "Public URL of the box's avatar, or null when it has none",
+    example: 'https://files.example.com/gym-logos/uuid/uuid.jpg',
+  })
+  logoUrl: string | null;
 }
 
 export class GetUserGymsResponseDto {
