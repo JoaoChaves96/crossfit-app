@@ -20,6 +20,7 @@ import { AuthService } from '../auth/auth.service';
 import { resolveLocale } from '../../infrastructure/i18n/locales';
 import type { Locale } from '../../infrastructure/i18n/locales';
 import { InviteMailer } from '../../infrastructure/mail/invite-mailer';
+import { toAvatarUrl } from '../../infrastructure/storage/avatar-url';
 import { InviteDeliveryStatus } from './invite-delivery.types';
 import {
   AthleteAlreadyMemberError,
@@ -226,6 +227,7 @@ export class InviteService {
       gymId: invite.gymId,
       gymName: gym?.name || '',
       gymLocation: gym?.location || '',
+      gymLogoUrl: toAvatarUrl(gym?.logoKey),
       inviteeEmail: invite.inviteeEmail,
       inviterName: inviter?.name || 'A gym staff member',
       inviterRole: inviterStaff?.role || 'owner',

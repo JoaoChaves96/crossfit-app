@@ -21,6 +21,14 @@ export class ValidateInviteResponseDto {
   gymLocation: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "Public URL of the gym's avatar, or null when it has none",
+    example: 'https://files.example.com/gym-logos/uuid/uuid.jpg',
+  })
+  gymLogoUrl: string | null;
+
+  @ApiProperty({
     description: 'Email address the invite was sent to',
     example: 'athlete@example.com',
   })

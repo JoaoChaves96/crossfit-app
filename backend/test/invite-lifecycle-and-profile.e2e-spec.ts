@@ -295,6 +295,31 @@ describe('Invite Lifecycle and Profile Endpoints (e2e)', () => {
       expect(body).toHaveProperty('status', 'pending');
     });
 
+    it("carries the box's avatar URL, null until the owner sets one", async () => {
+      if (!dataSource) throw new Error('DataSource not initialized');
+      const before = await request(app.getHttpServer())
+        .get(`/api/invites/${pendingInviteToken}`)
+        .expect(200);
+      expect(before.body).toHaveProperty('gymLogoUrl', null);
+
+      await dataSource.query(`UPDATE gyms SET "logoKey" = $1 WHERE id = $2`, [
+        `gym-logos/${gymId}/avatar.jpg`,
+        gymId,
+      ]);
+      try {
+        const after = await request(app.getHttpServer())
+          .get(`/api/invites/${pendingInviteToken}`)
+          .expect(200);
+        expect((after.body as { gymLogoUrl: string }).gymLogoUrl).toMatch(
+          new RegExp(`gym-logos/${gymId}/avatar\\.jpg$`),
+        );
+      } finally {
+        await dataSource.query(`UPDATE gyms SET "logoKey" = NULL WHERE id = $1`, [
+          gymId,
+        ]);
+      }
+    });
+
     it('unknown token → 404', async () => {
       await request(app.getHttpServer())
         .get('/api/invites/totally-nonexistent-token-xyz')
