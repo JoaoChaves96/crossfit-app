@@ -54,6 +54,7 @@ appended to the end of their area and added to the index.
 | A Plan Chosen At Invite Time Starts On Acceptance, Owner Only | Product and domain | 2026-12-06 | active |
 | A Box Is Findable Only When Its Owner Lists It | Product and domain | 2026-12-07 | active |
 | A Listed Box's Pin Comes From Mapbox Permanent Geocoding And Exists Only While It Is Listed | Product and domain | 2026-12-07 | active |
+| A Box's Avatar Belongs To The Box, Is Set By Its Owner, And Lives In Public R2 | Product and domain | 2026-12-08 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -911,6 +912,30 @@ map, as Mapbox's terms require.
 so it follows the listing switch. Permanent geocoding costs $5 per 1,000 requests with no free allowance, but it
 only runs on an owner's save, so it is cents. Design: `docs/log/specs/2026-12-06-find-a-box-design.md`; plan:
 `docs/log/plans/2026-12-07-find-a-box-slice-2.md`.
+
+## A Box's Avatar Belongs To The Box, Is Set By Its Owner, And Lives In Public R2 (2026-12-08)
+
+**Decision:** A box has one avatar, a field of the **Gym** (`gyms.logoKey`, an object key, replacing the
+never-written `logoUrl` column), so it is the same for every member, coach and visitor. Only the box's **owner**
+sets, replaces or removes it (`POST /api/gyms/:gymId/logo/upload-url`, `PUT` to confirm, `DELETE`), through the
+same storage seam as profile photos: R2, a short-lived presigned PUT that fixes the content type and exact size
+(JPEG or WebP, at most 2 MB), the client shrinks to a 512px JPEG, and the server builds every key itself as
+`gym-logos/{gymId}/{uuid}.{jpg|webp}` and accepts a key back only under the route's own gym id. The URL is built
+from the key on read and returned as `logoUrl` in the owner's profile, in the user's gym list, and in find-a-box
+search and nearby. The avatar is public the way a profile photo is, even for a box that is not listed. The
+sidebar shows it to the left of the box name (the owner's desktop rail now shows the box instead of the BoxOps
+mark); with no avatar it shows the box's initials. The setup wizard offers it as an optional first step, picked
+before the box exists and uploaded right after it is created: a failed upload never fails the box and is
+reported on the success screen. Saving the profile or the avatar makes every mounted gym list re-read, so the
+sidebar updates without a reload.
+
+**Rationale:** `COMMAND_MODEL`, `DATA_MODEL` and `MVP_SCREENS` already list a logo and "add/remove logo"; this
+delivers it. A key rather than a URL means a change of the storage address never strands rows, and reusing the
+profile-photo seam adds no new storage, content-type or size rules to maintain. Owner-only follows every other
+box setting.
+
+**Revisit when** an avatar must be hidden from non-members (signed read URLs), when uploads need moderation, or
+when a box wants a wider logo than a circle shows.
 
 # Area: Auth and security
 

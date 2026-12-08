@@ -79,9 +79,11 @@ environment for a production-ready one.
       and `backend/.env` locally. If the bucket was created with the EU jurisdiction (not just the
       location hint), also set `R2_JURISDICTION=eu`: without it every upload is a 403 that looks like
       a bad token. Both environments were verified by a real upload, replace and remove.
-- [ ] **R2 bucket for profile photos, production.** Production has no name, domain or Fly app yet,
-      so its bucket, public domain (a custom domain, not the rate-limited `r2.dev` URL), token, CORS
-      rule and secrets are created when it does, with its own token (never the staging one).
+- [ ] **R2 bucket for profile photos and box avatars, production.** Production has no name, domain or
+      Fly app yet, so its bucket, public domain (a custom domain, not the rate-limited `r2.dev` URL),
+      token, CORS rule and secrets are created when it does, with its own token (never the staging
+      one). Box avatars (`gym-logos/` keys, added 2026-12-08) share this bucket, so the CORS rule and
+      the public domain must cover them too, and a box avatar is public the way a profile photo is.
 - [x] **The class lifecycle state machine was enforced by the application alone.** ✅ 2026-11-28 —
       `classes.state` is a plain `varchar` (TypeORM's `enum:` is metadata only), so any direct SQL
       write could put a class into a state the state machine forbids. `CK_classes_state` now makes

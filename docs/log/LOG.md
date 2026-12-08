@@ -6,6 +6,7 @@ history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`
 
 ## 2026-12-08
 
+- **A box has an avatar.** The owner sets, replaces or removes it (Settings > Profile, or an optional step in the setup wizard, uploaded after the box exists); the sidebar shows it left of the box name, the owner's desktop rail shows the box instead of the BoxOps mark, and initials stand in when there is none. `gyms.logoKey` replaces the dead `logoUrl` (migration `1789034400000`), `/api/gyms/:gymId/logo`, tenant check mutation-proved; saving the profile or avatar refreshes the sidebar. Verified with a real upload to dev R2.
 - **The scheduled staging smoke check does run on its own, but about every 10 hours.** 21 scheduled runs since 2026-11-29, none failed; GitHub throttles the 30-minute cron. STATUS, the pre-prod checklist and the workflow comment now say so.
 
 ## 2026-12-07
