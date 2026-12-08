@@ -280,6 +280,36 @@ describe('ProfileTab box avatar', () => {
     expect(screen.getByText('CD')).toBeTruthy();
   });
 
+  it('does not say "Uploading" while the avatar is being removed', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
+    let finish!: (p: unknown) => void;
+    mockRemoveGymLogo.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-remove-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-logo-remove-btn'));
+
+    await waitFor(() => expect(screen.queryByTestId('gym-logo-remove-btn')).toBeNull());
+    expect(screen.queryByText('Uploading…')).toBeNull();
+    expect(screen.getByText('Change photo')).toBeTruthy();
+    finish(buildProfile());
+    await waitFor(() => expect(screen.getByText('Add photo')).toBeTruthy());
+  });
+
+  it('says "Uploading" while a new avatar is being sent', async () => {
+    mockApiClient.get.mockResolvedValueOnce(buildProfile());
+    let finish!: (p: unknown) => void;
+    mockPickAndUploadGymLogo.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    renderTab();
+    await waitFor(() => expect(screen.getByTestId('gym-logo-change-btn')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('gym-logo-change-btn'));
+
+    await waitFor(() => expect(screen.getByText('Uploading…')).toBeTruthy());
+    finish(buildProfile({ logoUrl: LOGO }));
+    await waitFor(() => expect(screen.getByText('Change photo')).toBeTruthy());
+  });
+
   it('keeps the old avatar and says so when the upload fails', async () => {
     mockApiClient.get.mockResolvedValueOnce(buildProfile({ logoUrl: LOGO }));
     mockPickAndUploadGymLogo.mockRejectedValueOnce(new Error('boom'));

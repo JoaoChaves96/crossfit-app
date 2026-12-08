@@ -44,7 +44,8 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   const [location, setLocation] = useState('');
   const [timezone, setTimezone] = useState('');
   const [listed, setListed] = useState(false);
-  const [logoBusy, setLogoBusy] = useState(false);
+  // Which logo call is in flight; only an upload says "Uploading…".
+  const [logoBusy, setLogoBusy] = useState<'upload' | 'remove' | null>(null);
   const [logoError, setLogoError] = useState(false);
 
   const isDirty =
@@ -119,9 +120,10 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
   // The avatar saves on its own, apart from the form: only the profile baseline
   // takes the reply, so an unsaved edit above stays in the fields and stays dirty.
   const changeLogo = async (
+    kind: 'upload' | 'remove',
     action: (client: ReturnType<typeof createApiClient>, gymId: string) => Promise<GymProfileDto | null>,
   ) => {
-    setLogoBusy(true);
+    setLogoBusy(kind);
     setLogoError(false);
     try {
       const updated = await action(createApiClient({ token }), gymId);
@@ -132,7 +134,7 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
     } catch {
       setLogoError(true);
     } finally {
-      setLogoBusy(false);
+      setLogoBusy(null);
     }
   };
 
@@ -256,8 +258,8 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
             <TouchableOpacity
               testID="gym-logo-avatar-btn"
               accessibilityLabel={t('owner.settings.profile.boxPhotoA11y')}
-              onPress={() => changeLogo(pickAndUploadGymLogo)}
-              disabled={logoBusy}
+              onPress={() => changeLogo('upload', pickAndUploadGymLogo)}
+              disabled={logoBusy !== null}
               activeOpacity={0.7}
             >
               <Avatar name={profile?.name ?? name} url={profile?.logoUrl} size={64} />
@@ -265,24 +267,24 @@ export function ProfileTab({ gymId, token }: ProfileTabProps) {
             <View style={styles.profileLogoActions}>
               <TouchableOpacity
                 testID="gym-logo-change-btn"
-                onPress={() => changeLogo(pickAndUploadGymLogo)}
-                disabled={logoBusy}
+                onPress={() => changeLogo('upload', pickAndUploadGymLogo)}
+                disabled={logoBusy !== null}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Text size="meta" weight="semibold" tone={logoBusy ? Ink.faint : Ink.strong}>
-                  {logoBusy
+                  {logoBusy === 'upload'
                     ? t('profile.uploading')
                     : profile?.logoUrl
                       ? t('profile.changePhoto')
                       : t('profile.addPhoto')}
                 </Text>
               </TouchableOpacity>
-              {profile?.logoUrl && !logoBusy ? (
+              {profile?.logoUrl && logoBusy === null ? (
                 <>
                   <Text size="meta" tone={Ink.faint}>·</Text>
                   <TouchableOpacity
                     testID="gym-logo-remove-btn"
-                    onPress={() => changeLogo(removeGymLogo)}
+                    onPress={() => changeLogo('remove', removeGymLogo)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Text size="meta" weight="semibold" tone={Ink.muted}>{t('common.remove')}</Text>
