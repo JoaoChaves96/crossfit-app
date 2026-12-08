@@ -34,7 +34,8 @@ environment for a production-ready one.
 - [ ] **A *tested* restore.** Untested backups are not backups. Nobody has restored
       `boxops_staging` to a new branch and pointed an app at it.
 - [ ] **Monitoring.** 🟡 Partly addressed 2026-11-28: `staging-smoke-scheduled.yml` re-runs the
-      read-only smoke check every 30 minutes. Still no dashboard and no log retention beyond what
+      read-only smoke check, scheduled every 30 minutes but run by GitHub only about every 10 hours
+      (21 runs in 9 days, 2026-12-08). Still no dashboard and no log retention beyond what
       Fly and Cloudflare keep by default, and the smoke test proves the app loads and the API
       answers, not that bookings work.
 - [ ] **Alerting.** 🟡 Partly addressed 2026-11-28: a failed scheduled run emails the GitHub

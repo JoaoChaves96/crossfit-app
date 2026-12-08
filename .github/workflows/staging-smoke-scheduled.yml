@@ -8,8 +8,9 @@
 #
 # Alerting is GitHub's own: a failed scheduled run emails the account that last
 # edited this schedule (check Actions notifications are on in your GitHub
-# settings). That is an email, not a page. Limits worth knowing: the cron can
-# start several minutes late, and GitHub pauses scheduled workflows after 60 days
+# settings). That is an email, not a page. Limits worth knowing: GitHub throttles
+# scheduled runs, so this fires about every 10 hours, not every 30 minutes (21 runs
+# in 9 days when checked), and GitHub pauses scheduled workflows after 60 days
 # without repository activity. Scheduled workflows only run from the default
 # branch, which is `dev` here.
 #

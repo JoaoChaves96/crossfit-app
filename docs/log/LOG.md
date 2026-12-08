@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-08
+
+- **The scheduled staging smoke check does run on its own, but about every 10 hours.** 21 scheduled runs since 2026-11-29, none failed; GitHub throttles the 30-minute cron. STATUS, the pre-prod checklist and the workflow comment now say so.
+
 ## 2026-12-07
 
 - **Geocoding is narrowed to the box's country.** Verifying staging found "Rua da Alegria 12, Porto" pinned in Brazil (no country hint); the geocoder now sends the country derived from the gym's time zone (`countryForTimezone`, PT/ES/FR/DE/IT/NL/BR and neighbours; an unknown zone gives no hint). Mapbox's `confidence` was not used as a guard: it reads `low` even for the correct Porto match. Commit `0b03f27`.
