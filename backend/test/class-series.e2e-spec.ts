@@ -446,8 +446,12 @@ describe('Class Series Cancel-Following (e2e)', () => {
     });
 
     it('should skip a non-published class with reason not_published', async () => {
-      // Test fixture: mix published + non-published
-      const startDate = futureDateString();
+      // Test fixture: mix published + non-published. Exactly two Wednesdays, whatever
+      // weekday the suite runs on: the start is itself a Wednesday and the end is a week on.
+      const startDateObj = computeStartDate(3); // Wednesday
+      const startDate = dateToString(startDateObj);
+      const endDateObj = new Date(startDateObj);
+      endDateObj.setUTCDate(endDateObj.getUTCDate() + 7);
 
       // Create a series
       const seriesRes = await request(app.getHttpServer())
@@ -459,7 +463,7 @@ describe('Class Series Cancel-Following (e2e)', () => {
           spaceId: gymASpaceId,
           weekdays: [3],
           startDate,
-          endDate: futureDateString(2),
+          endDate: dateToString(endDateObj),
           scheduledTime: '11:00',
           capacity: 20,
           duration: 60,
