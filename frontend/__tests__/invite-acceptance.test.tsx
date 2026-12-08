@@ -53,6 +53,7 @@ const coachInvite = {
   gymId: 'gym-1',
   gymName: 'Box One',
   gymLocation: 'Lisbon',
+  gymLogoUrl: null,
   inviteeEmail: 'dana@example.com',
   inviterName: 'Olivia Owner',
   inviterRole: 'owner',
@@ -88,6 +89,24 @@ describe('invite acceptance — coach invites', () => {
       expect(screen.getByText(`Coach at ${coachInvite.gymName} on BoxOps`)).toBeTruthy();
     });
     expect(screen.getByText('Accept & Join as Coach')).toBeTruthy();
+  });
+
+  it("shows the box's avatar on the invite card, initials when it has none", async () => {
+    mockGet.mockResolvedValue({
+      ...coachInvite,
+      gymLogoUrl: 'https://img.example.test/gym-logos/gym-1/a.jpg',
+    });
+    const { unmount } = renderScreen();
+    await waitFor(() => expect(screen.getByTestId('avatar-image')).toBeTruthy());
+    expect(screen.getByTestId('avatar-image').props.source).toEqual({
+      uri: 'https://img.example.test/gym-logos/gym-1/a.jpg',
+    });
+    unmount();
+
+    mockGet.mockResolvedValue(coachInvite);
+    renderScreen();
+    await waitFor(() => expect(screen.getByText('BO')).toBeTruthy());
+    expect(screen.queryByTestId('avatar-image')).toBeNull();
   });
 
   it('stores the re-signed token and lands the new coach on their classes', async () => {

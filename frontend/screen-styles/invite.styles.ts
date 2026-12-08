@@ -76,16 +76,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.md,
   },
-  gymAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: Radius.control,
-    backgroundColor: Ground.base,
-    borderWidth: 1,
-    borderColor: Line.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   gymTextGroup: {
     flex: 1,
     gap: Space.hair,

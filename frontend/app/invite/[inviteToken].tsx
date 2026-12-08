@@ -16,7 +16,7 @@ import { useGym } from '@/hooks/useGym';
 import { createApiClient, ApiError } from '@/utils/api-client';
 import { routeForRole } from '@/utils/routeForRole';
 import { Ink, Status } from '@/constants/design';
-import { Text, Icon, Button } from '@/components/cleanink';
+import { Avatar, Text, Icon, Button } from '@/components/cleanink';
 import type { components } from '@/types/api.gen';
 
 // ─── Generated API types ──────────────────────────────────────────────────────
@@ -375,19 +375,11 @@ function HeroSection({
 
 function GymCard({ invite }: { invite: ValidateInviteResponse }) {
   const { t } = useTranslation();
-  const initials = invite.gymName
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
 
   return (
     <View style={styles.gymCard}>
       <View style={styles.gymCardHeader}>
-        <View style={styles.gymAvatar}>
-          <Text size="body" weight="bold">{initials}</Text>
-        </View>
+        <Avatar name={invite.gymName} url={invite.gymLogoUrl} size={48} />
         <View style={styles.gymTextGroup}>
           <Text size="title" weight="semibold" tracking="snug">{invite.gymName}</Text>
           <Text size="meta" tone={Ink.muted}>
