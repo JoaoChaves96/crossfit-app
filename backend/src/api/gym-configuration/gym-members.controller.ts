@@ -39,6 +39,8 @@ import { SetGymMembershipStatusRequestDto } from './dto/set-gym-membership-statu
 import { MarkMembershipPaidCommand } from '../../commands/gym-configuration/mark-membership-paid.command';
 import { MembershipPaymentResponseDto } from '../../commands/gym-configuration/dto/membership-payment-response.dto';
 import { MarkPaidRequestDto } from './dto/mark-paid-request.dto';
+import { MembershipPaymentsQueryService } from '../../queries/gym-configuration/membership-payments.service';
+import { MembershipPaymentItemDto } from '../../queries/gym-configuration/dto/membership-payment-item.dto';
 import { SetMembershipAutoRollRequestDto } from './dto/set-membership-auto-roll-request.dto';
 
 @Controller('/api/gyms/:gymId/members')
@@ -48,6 +50,7 @@ import { SetMembershipAutoRollRequestDto } from './dto/set-membership-auto-roll-
 export class GymMembersController {
   constructor(
     private readonly gymMembersQueryService: GymMembersQueryService,
+    private readonly membershipPaymentsQueryService: MembershipPaymentsQueryService,
     @Inject(CommandBus) private readonly commandBus: CommandBus,
   ) {}
 
@@ -266,6 +269,32 @@ export class GymMembersController {
         body.autoRoll,
       ),
     );
+  }
+
+  /**
+   * A member's payment history (Gym Owner only)
+   *
+   * **Postconditions:**
+   * - Returns every payment of the member, newest first, voided ones included
+   */
+  @Get('/:membershipId/payments')
+  @Role('owner')
+  @ApiOperation({
+    summary: 'List a member’s payments',
+    description:
+      'Payment history of one member, newest first, voided payments included (with voidedAt set). Gym owners only.',
+  })
+  @ApiParam({ name: 'gymId', description: 'Gym ID' })
+  @ApiParam({ name: 'membershipId', description: 'Gym membership ID' })
+  @ApiResponse({ status: 200, description: 'Payment history', type: [MembershipPaymentItemDto] })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Owner role required or wrong gym' })
+  @ApiResponse({ status: 404, description: 'Membership not found in this gym' })
+  async getMemberPayments(
+    @Param('gymId') gymId: string,
+    @Param('membershipId') membershipId: string,
+  ): Promise<MembershipPaymentItemDto[]> {
+    return this.membershipPaymentsQueryService.getMemberPayments(gymId, membershipId);
   }
 
   /**

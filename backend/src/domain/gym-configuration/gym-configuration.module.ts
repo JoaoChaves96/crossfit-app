@@ -47,6 +47,7 @@ import { CoachesQueryService } from '../../queries/gym-configuration/coaches.ser
 import { ClassTypesQueryService } from '../../queries/gym-configuration/class-types.service';
 import { SpacesQueryService } from '../../queries/gym-configuration/spaces.service';
 import { GymMembersQueryService } from '../../queries/gym-configuration/gym-members.service';
+import { MembershipPaymentsQueryService } from '../../queries/gym-configuration/membership-payments.service';
 import { MembershipPlansQueryService } from '../../queries/gym-configuration/membership-plans.service';
 
 /**
@@ -114,6 +115,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     ClassTypesQueryService,
     SpacesQueryService,
     GymMembersQueryService,
+    MembershipPaymentsQueryService,
     MembershipPlansQueryService,
   ],
   exports: [
@@ -126,6 +128,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     ClassTypesQueryService,
     SpacesQueryService,
     GymMembersQueryService,
+    MembershipPaymentsQueryService,
     MembershipPlansQueryService,
   ],
 })

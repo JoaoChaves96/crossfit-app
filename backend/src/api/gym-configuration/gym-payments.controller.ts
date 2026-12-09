@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   Inject,
   Param,
   Post,
+  Query,
   UseGuards,
   ValidationPipe,
 } from '@nestjs/common';
@@ -13,6 +15,7 @@ import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -25,6 +28,8 @@ import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { MarkMembershipsPaidCommand } from '../../commands/gym-configuration/mark-memberships-paid.command';
 import { MembershipPaymentResponseDto } from '../../commands/gym-configuration/dto/membership-payment-response.dto';
 import { VoidPaymentCommand } from '../../commands/gym-configuration/void-payment.command';
+import { MembershipPaymentsQueryService } from '../../queries/gym-configuration/membership-payments.service';
+import { GymPaymentsMonthResponseDto } from '../../queries/gym-configuration/dto/gym-payments-month-response.dto';
 import { VoidPaymentRequestDto } from './dto/void-payment-request.dto';
 import { MarkMembershipsPaidRequestDto } from './dto/mark-memberships-paid-request.dto';
 
@@ -33,7 +38,37 @@ import { MarkMembershipsPaidRequestDto } from './dto/mark-memberships-paid-reque
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, GymOwnershipGuard, RolesGuard, GymStatusGuard)
 export class GymPaymentsController {
-  constructor(@Inject(CommandBus) private readonly commandBus: CommandBus) {}
+  constructor(
+    @Inject(CommandBus) private readonly commandBus: CommandBus,
+    private readonly membershipPaymentsQueryService: MembershipPaymentsQueryService,
+  ) {}
+
+  /**
+   * Payments of one calendar month (Gym Owner only)
+   *
+   * **Postconditions:**
+   * - The month is the gym's own calendar month; payments newest first,
+   *   voided ones listed but left out of totalCents
+   */
+  @Get()
+  @Role('owner')
+  @ApiOperation({
+    summary: 'List the gym payments of a month',
+    description:
+      'Payments whose paidAt falls in the given month of the gym timezone, newest first, with the total of non-voided payments in euro cents. Gym owners only.',
+  })
+  @ApiParam({ name: 'gymId', description: 'Gym ID' })
+  @ApiQuery({ name: 'month', description: 'Calendar month, YYYY-MM', example: '2026-12' })
+  @ApiResponse({ status: 200, description: 'Month payments and total', type: GymPaymentsMonthResponseDto })
+  @ApiResponse({ status: 400, description: 'month is missing or not YYYY-MM' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Owner role required or wrong gym' })
+  async getMonth(
+    @Param('gymId') gymId: string,
+    @Query('month') month: string,
+  ): Promise<GymPaymentsMonthResponseDto> {
+    return this.membershipPaymentsQueryService.getMonth(gymId, month ?? '');
+  }
 
   /**
    * Mark several members paid (Gym Owner only)
