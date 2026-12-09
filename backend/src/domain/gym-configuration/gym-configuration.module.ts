@@ -40,6 +40,7 @@ import { SetGymMembershipStatusHandler } from '../../commands/gym-configuration/
 import { PostAnnouncementHandler } from '../../commands/gym-configuration/handlers/post-announcement.handler';
 import { SetMembershipAutoRollHandler } from '../../commands/gym-configuration/handlers/set-membership-auto-roll.handler';
 import { MarkMembershipPaidHandler } from '../../commands/gym-configuration/handlers/mark-membership-paid.handler';
+import { MarkMembershipsPaidHandler } from '../../commands/gym-configuration/handlers/mark-memberships-paid.handler';
 import { GetGymProfileService } from '../../queries/gym-configuration/get-gym-profile.service';
 import { CoachesQueryService } from '../../queries/gym-configuration/coaches.service';
 import { ClassTypesQueryService } from '../../queries/gym-configuration/class-types.service';
@@ -103,6 +104,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     SetMembershipAutoRollHandler,
     PostAnnouncementHandler,
     MarkMembershipPaidHandler,
+    MarkMembershipsPaidHandler,
 
     // Query services
     GetGymProfileService,
