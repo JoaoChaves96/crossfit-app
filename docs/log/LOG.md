@@ -4,6 +4,10 @@ Append-only, newest first: one dated entry per piece of work, at most three line
 references. Entries are never edited later. For what is true now read `docs/STATUS.md`; for the older
 history (up to 2026-11) read `docs/log/archive/PROJECT_STATE-through-2026-11.md`.
 
+## 2026-12-09
+
+- **Payment tracking.** The owner marks members paid (one or a batch, method and date), voids a mistake, reads a member's history and a monthly total, and filters Members by Overdue and Due soon; manual, owner-only, append-only, no invoices (`membership_payments`, migration `1789207200000`; expiry arithmetic `6e6af30`, record and mark paid `6b9e153`, batch `aad03b6`, void `f592ee9`, reads `987d802`, e2e `9ded773`, screens `adc94fb` `9a4295e` `f2373c3`). New plan assignments now default to auto-renew off (`9357590` `2eb0f43` `224c81f`, migration `1789120800000`). Four decisions recorded; live-walked on a throwaway database.
+
 ## 2026-12-08
 
 - **Invite card shows the box avatar; a date-dependent test fixed.** The invite validation response carries `gymLogoUrl` and the card uses the shared `Avatar`; the box-avatar remove button no longer says "Uploading…"; `class-series` "not_published" no longer fails on days whose year-ahead date is a Wednesday (its window held three Wednesdays, not two). Found while doing it: CI never runs the backend e2e specs (STATUS, Open).

@@ -55,6 +55,10 @@ appended to the end of their area and added to the index.
 | A Box Is Findable Only When Its Owner Lists It | Product and domain | 2026-12-07 | active |
 | A Listed Box's Pin Comes From Mapbox Permanent Geocoding And Exists Only While It Is Listed | Product and domain | 2026-12-07 | active |
 | A Box's Avatar Belongs To The Box, Is Set By Its Owner, And Lives In Public R2 | Product and domain | 2026-12-08 | active |
+| Payment Tracking Is Manual, Owner-Only And Append-Only, With Void | Product and domain | 2026-12-09 | active |
+| Marking A Member Paid Turns Their Auto-Renew Off | Product and domain | 2026-12-09 | active |
+| New Plan Assignments Default To Auto-Renew Off | Product and domain | 2026-12-09 | active |
+| BoxOps Is Paid By The Box, Not By The Box's Members | Product and domain | 2026-12-09 | active |
 | Auth Model | Auth and security | - | active |
 | Security Audit Results | Auth and security | 2026-04-21 | active |
 | Reset Tokens Are Stored Hashed, Unlike Invite Tokens | Auth and security | 2026-08-22 | active |
@@ -936,6 +940,70 @@ box setting.
 
 **Revisit when** an avatar must be hidden from non-members (signed read URLs), when uploads need moderation, or
 when a box wants a wider logo than a circle shows.
+
+## Payment Tracking Is Manual, Owner-Only And Append-Only, With Void (2026-12-09)
+
+**Decision:** BoxOps records that a member paid; it does not move money. Only the box's **owner** records a
+payment (Mark paid, from the Members screen or in a batch), reads a member's history, and reads the monthly
+list; coaches and athletes have no payment routes. A payment is a row in `membership_payments` and is
+**append-only**: it is never edited or deleted. A mistake is corrected with **void**, which stamps `voidedAt`,
+who and an optional reason on the row, restores the member's previous expiry, and drops the payment from the
+monthly total (the voided row stays visible, struck through). Recording is idempotent per gym and client key, so
+a double tap or a retry changes nothing. Marking paid moves the expiry one billing cycle: from the stored expiry
+when the member is still covered (an early payer keeps their due day), from the payment date when it has lapsed
+(a payment too old to buy any future cover is refused).
+BoxOps issues **no tax documents**: a payment record is a bookkeeping aid, not an invoice or a receipt, and the
+box issues its own invoices.
+
+**Rationale:** the owners collect cash, MB Way and transfers today; the pain is knowing who is overdue, not how to
+collect. Append-only with void keeps an audit trail that a future online payment or accounting export can rely
+on, and refusing to issue invoices keeps BoxOps out of fiscal certification in every country it will operate in.
+
+**Revisit when** online member payments are built (separate project, see "BoxOps Is Paid By The Box, Not By The
+Box's Members"), or when a country requires a fiscal receipt from the tool.
+
+## Marking A Member Paid Turns Their Auto-Renew Off (2026-12-09)
+
+**Decision:** Recording a payment sets the member's plan assignment to `autoRoll = false`, in the same
+transaction, in both the single and the batch path. After a manual payment the plan runs to its new expiry and
+then lapses until the owner records the next payment.
+
+**Rationale:** auto-renew rolls a plan forward with no money having arrived, which makes an overdue list
+meaningless: a member who never pays would never be overdue. Once the owner is tracking payments by hand, the
+payment is the renewal, so the automatic one must stop for that member.
+
+**Revisit when** online payments exist and a successful charge, not the owner, can be the renewal.
+
+## New Plan Assignments Default To Auto-Renew Off (2026-12-09)
+
+**Decision:** A plan assignment is created with `autoRoll = false`, including a plan attached to an invite and
+activated on acceptance. This **supersedes** the `auto_roll` default in `docs/product/DATA_MODEL.md` and the opt-out
+default in "Membership Renewal Is Per-Member Auto-Roll (Opt-Out)" for new assignments (migration
+`1789120800000` changes the column default; existing rows are unchanged). The owner can still switch auto-renew
+on per member. Tier 1 `DATA_MODEL.md` is not edited; this entry is the override.
+
+**Rationale:** with payment tracking, a plan that renews itself is a plan that never shows as overdue (see
+"Marking A Member Paid Turns Their Auto-Renew Off"). Defaulting off makes an unpaid member visible from the
+first cycle instead of after the owner remembers to switch the flag.
+
+**Revisit when** online payments make automatic renewal meaningful again.
+
+## BoxOps Is Paid By The Box, Not By The Box's Members (2026-12-09)
+
+**Decision:** These bind future work; none is built yet. BoxOps will charge **each box a subscription priced by
+member count**, with a **free trial of about 30 days that needs no card**. The preferred way to collect it is
+**SEPA direct debit**. BoxOps will **never take a cut of the box's money at launch**. **Owner billing** (BoxOps
+charging the box) and **online member payments** (a member paying the box) are two separate, later projects. When
+online member payments are built they use **Stripe Connect with direct charges**, so the **box is the merchant of
+record** and the money goes to the box, not through BoxOps.
+
+**Rationale:** a flat share of the box's takings makes BoxOps look like a payment middleman and puts it in the
+money flow before the product has earned trust; a per-member subscription grows with the box and is easy to
+explain. A trial without a card removes the first objection for a small independent box. SEPA debit suits the
+European boxes the product serves and costs less than cards. Direct charges keep refunds, disputes and tax with
+the box, which is the party that issues the invoice.
+
+**Revisit when** pricing is set for launch, or when a market BoxOps enters does not use SEPA.
 
 # Area: Auth and security
 

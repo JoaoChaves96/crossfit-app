@@ -1,4 +1,4 @@
-Last verified: 2026-11-29, against the code at commit `2f351f6` (the last commit that touched code; later ones are docs and CI only)
+Last verified: 2026-12-09, against the code at commit `f2373c3` (the last commit that touched code; later ones are docs and CI only). Only the Members and plans, Translations and Payments rows were re-checked on this date
 
 # BoxOps status
 
@@ -18,7 +18,7 @@ they disagree, and history lives in `docs/log/`.**
 | Booking | Book, cancel, waitlist with promotion, class visibility gated by the athlete's plan and its expiry (active owners and coaches are implicit athletes of their gym, no plan needed); every role gets the athlete's five tabs and one sidebar, owners and coaches keep a desktop rail | `ClassBookingController`; `(tabs)/schedule`, `(tabs)/my-bookings`, `class-details` |
 | Attendance and results | Mark attendance, log and edit results, personal training history | `ClassResultsController`, `AthleteController` (`athletes/me/history`); `coach-mark-attendance`, `log-results`, `(tabs)/training-history` |
 | Coach | Assigned classes, programming, attendance and results; owners can disable a coach | `CoachClassesController`; `coach-classes`, `coach-class-details`, `coaches` |
-| Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly | `GymMembersController`, `membership-renewal.scheduler.ts`; `members` |
+| Members and plans (owner) | Member list, add manually, assign a plan, extend, auto-roll on or off, suspend or resume a member; plans roll or expire hourly. **Payment tracking** (manual, owner only): Mark paid per member or in a batch with a method and date (moves the expiry one cycle and turns auto-renew off; new assignments default to auto-renew off), void with undo of the expiry, payment history in the member panel, Overdue and Due soon filters, a monthly payments view with a total | `GymMembersController`, `GymPaymentsController` (`/api/gyms/:gymId/payments`, `members/:membershipId/payments`), `MembershipPaymentService`, `membership_payments`; `members`, `components/members/*` |
 | Box avatar | The owner sets, replaces or removes the box's avatar (Settings > Profile, or an optional first step of the setup wizard); the sidebar shows it left of the box name (owner and coach desktop rail, every role's mobile drawer), initials when there is none; find-a-box rows and the invite card use it too | `GymLogoController` (`/api/gyms/:gymId/logo`), `GymLogoService`, `gyms.logoKey`; `components/AppSidebar`, `components/GymMenu`, `components/gym-settings/ProfileTab`, `app/gym-setup` |
 | Profile photos | Set, replace or remove a photo (JPEG or WebP, resized to 512px, uploaded straight to Cloudflare R2); it belongs to the user, shows in every gym, and falls back to initials. Shown on the profile and on the member, coach, class-roster, attendance and results lists | `UserController` (`/api/me/avatar`), `infrastructure/storage/`; `(tabs)/profile`, `components/cleanink/Avatar` |
 | Announcements | An owner sends a plain-text message (up to 1000 characters) to every active member and coach of the gym, as a notification each. Nothing is stored, so it can't be edited or taken back | `AnnouncementsController` (`/api/gyms/:gymId/announcements`); `announcements` |
@@ -26,7 +26,7 @@ they disagree, and history lives in `docs/log/`.**
 | Owner schedule | One Schedule tab for every role: week stepper, day strip, booked counts; a tap opens class management for staff; `+` creates a class; `/schedule-dashboard` redirects | `GymScheduleController`; `(tabs)/schedule` |
 | Personal records | Athletes log lift rep-maxes (1RM to 10RM, estimated 1RM) and Girls / Heroes benchmark results (time or rounds+reps, RX or scaled, note), as a logbook feed with PRs marked, a whiteboard page per benchmark and a ladder per lift, each with a trend chart over time; per athlete, not per gym; athlete-only | `PersonalRecordController` (`/api/athletes/me/records`); `(tabs)/records`, `movements`, `record-detail` |
 | Notifications | In-app list for booking created, waitlist promoted, class cancelled, class modified, and opt-in class reminders | `NotificationController`, `notification-reminder.scheduler.ts`; `notifications` |
-| Translations | Eight languages (English, `pt-PT`, `pt-BR`, German, Spanish, French, Italian, Dutch), per person (`users.locale`, picker on the profile). Screens, in-app notifications (rendered at read time in the reader's language), the invite, reset and password-changed emails, dates (numbers and currency are not yet locale-formatted). Gym- and user-authored text and announcements are never translated | `frontend/i18n/`, `frontend/locales/`, `backend/src/infrastructure/i18n/`, `notification-copy.ts`, `infrastructure/mail/templates/`; `docs/dev/TRANSLATIONS.md` |
+| Translations | Eight languages (English, `pt-PT`, `pt-BR`, German, Spanish, French, Italian, Dutch), per person (`users.locale`, picker on the profile). Screens, in-app notifications (rendered at read time in the reader's language), the invite, reset and password-changed emails, dates, payment amounts (euro, formatted per language; other numbers are not yet locale-formatted). Gym- and user-authored text and announcements are never translated | `frontend/i18n/`, `frontend/locales/`, `backend/src/infrastructure/i18n/`, `notification-copy.ts`, `infrastructure/mail/templates/`; `docs/dev/TRANSLATIONS.md` |
 
 Class and gym changes are tenant-scoped everywhere: every query and mutation is bound to a `gymId`.
 
@@ -34,7 +34,7 @@ Class and gym changes are tenant-scoped everywhere: every query and mutation is 
 
 Present in `docs/product/PRODUCT.md` scope but absent from the code (each checked by search on 2026-11-29):
 
-- **Payments:** paying membership fees, invoices, payment history, overdue tracking, revenue summaries. Plans are assigned by the owner; no money moves.
+- **Payments, beyond manual tracking:** online member payments, owner billing (BoxOps charging the box), invoices (BoxOps issues no tax documents), drop-ins and class packs. Tracking exists (see Members and plans); no money moves through BoxOps.
 - **Announcements, beyond v1:** a sent history, retracting or editing one, targeting by role or plan, scheduling.
 - **QR-code join.** Joining is by invite link only.
 - **Opening hours and amenities** on the gym profile (a logo URL exists).
