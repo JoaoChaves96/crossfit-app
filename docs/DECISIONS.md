@@ -957,7 +957,8 @@ box issues its own invoices.
 
 **Rationale:** the owners collect cash, MB Way and transfers today; the pain is knowing who is overdue, not how to
 collect. Append-only with void keeps an audit trail that a future online payment or accounting export can rely
-on, and refusing to issue invoices keeps BoxOps out of fiscal certification in every country it will operate in.
+on. BoxOps issues no tax documents so it does not take on certified-invoicing obligations; the owner will confirm
+this reading with an accountant before the first real charge (owner billing).
 
 **Revisit when** online member payments are built (separate project, see "BoxOps Is Paid By The Box, Not By The
 Box's Members"), or when a country requires a fiscal receipt from the tool.
@@ -990,20 +991,22 @@ first cycle instead of after the owner remembers to switch the flag.
 
 ## BoxOps Is Paid By The Box, Not By The Box's Members (2026-12-09)
 
-**Decision:** These bind future work; none is built yet. BoxOps will charge **each box a subscription priced by
-member count**, with a **free trial of about 30 days that needs no card**. The preferred way to collect it is
-**SEPA direct debit**. BoxOps will **never take a cut of the box's money at launch**. **Owner billing** (BoxOps
-charging the box) and **online member payments** (a member paying the box) are two separate, later projects. When
-online member payments are built they use **Stripe Connect with direct charges**, so the **box is the merchant of
-record** and the money goes to the box, not through BoxOps.
+**Decision:** BoxOps will charge each box a subscription priced by the number of **active members**, not a fee on
+transactions. The count is every distinct person with an active place at the box, athletes **and** coaches (a
+person who is both counts once; disabled coaches and suspended members do not count; the owner is the one free
+seat), taken at the start of each billing cycle. A new box gets a free trial of about 30 days with no card; after
+it the box must add a payment method or it goes read-only (the existing suspended state, data kept). The owner's
+own box is exempt through a flag the owner sets. **Owner billing** (BoxOps charges the box) and **online member
+payments** (a member pays the box) are separate later projects, built after payment tracking, owner billing
+first. None of this is built.
 
-**Rationale:** a flat share of the box's takings makes BoxOps look like a payment middleman and puts it in the
-money flow before the product has earned trust; a per-member subscription grows with the box and is easy to
-explain. A trial without a card removes the first objection for a small independent box. SEPA debit suits the
-European boxes the product serves and costs less than cards. Direct charges keep refunds, disputes and tax with
-the box, which is the party that issues the invoice.
+**Rationale:** the revenue must not depend on whether a box uses in-app payments, since boxes may keep collecting
+outside the app.
 
-**Revisit when** pricing is set for launch, or when a market BoxOps enters does not use SEPA.
+**Not decided yet (do not build on these):** price tiers and amounts; how the box pays BoxOps (SEPA debit was
+proposed, not decided); whether BoxOps ever takes a fee on members' payments (proposed: none at launch, not
+decided); the Stripe account model for online member payments; a grace period before suspension (14 days was
+proposed); and how BoxOps invoices the boxes (needs the accountant).
 
 # Area: Auth and security
 
