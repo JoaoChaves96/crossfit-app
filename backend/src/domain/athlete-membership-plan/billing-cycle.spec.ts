@@ -280,6 +280,17 @@ describe('expiryAfterPayment', () => {
     });
   });
 
+  it('counts from the stored expiry when an early payment is recorded late', () => {
+    expect(
+      expiryAfterPayment(
+        d('2026-12-05T10:00:00.000Z'),
+        d('2026-12-01T10:00:00.000Z'),
+        now,
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2027-01-05T10:00:00.000Z') });
+  });
+
   it('reports too_old when a lapsed member paid 3 months ago', () => {
     expect(
       expiryAfterPayment(

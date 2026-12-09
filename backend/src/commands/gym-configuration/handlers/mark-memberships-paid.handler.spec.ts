@@ -65,6 +65,22 @@ describe('MarkMembershipsPaidHandler', () => {
     expect(inputs.every((i) => i.gymId === 'gym-1' && i.recordedByUserId === 'user-1')).toBe(true);
   });
 
+  it('locks members in sorted id order whatever order the request used', async () => {
+    const { handler, markPaid } = build(true);
+    await handler.execute(
+      new MarkMembershipsPaidCommand(
+        'user-1',
+        'gym-1',
+        ['gm-3', 'gm-1', 'gm-2'],
+        'cash',
+        'batch-key',
+      ),
+    );
+    expect(
+      markPaid.mock.calls.map(([, i]) => (i as { gymMembershipId: string }).gymMembershipId),
+    ).toEqual(['gm-1', 'gm-2', 'gm-3']);
+  });
+
   it('propagates a failure for any member unchanged, so the transaction rolls back', async () => {
     const { handler, markPaid } = build(true);
     const err = new NotFoundException('Membership plan not found');

@@ -317,6 +317,33 @@ describe('Membership payments (e2e)', () => {
       expect((await schedule()).status).toBe(200);
     });
 
+    it('a lapsed member the scheduler already expired still lists with plan and expiry, and can be paid', async () => {
+      const expiredAt = new Date(Date.now() - 10 * DAY);
+      const m = await seedMember(gymA, planA, {
+        expiresAt: expiredAt,
+        status: 'expired',
+        autoRoll: false,
+      });
+      const list = async () =>
+        (
+          await api()
+            .get(`/api/gyms/${gymA}/members`)
+            .set('Authorization', `Bearer ${ownerAToken}`)
+        ).body.members.find((x: { id: string }) => x.id === m.membershipId);
+
+      const before = await list();
+      expect(before.planName).toBeTruthy();
+      expect(before.planId).toBe(planA);
+      expect(time(before.expiresAt)).toBe(expiredAt.getTime());
+      expect(before.membershipStatus).toBe('expired');
+
+      expect((await pay(gymA, m.membershipId, ownerAToken)).status).toBe(201);
+
+      const after = await list();
+      expect(after.membershipStatus).not.toBe('expired');
+      expect((await latestPlan(m.membershipId)).status).toBe('active');
+    });
+
     it('an early payer keeps the due day', async () => {
       const m = await covered(10);
       const before = time((await latestPlan(m.membershipId)).expiresAt)!;
@@ -366,18 +393,15 @@ describe('Membership payments (e2e)', () => {
       );
     });
 
-    it('a key reused for another member of the same gym (current behaviour, parked finding)', async () => {
+    it('a key reused for another member of the same gym is 409 and writes nothing for them', async () => {
       const first = await lapsed();
       const other = await lapsed();
       const otherBefore = time((await latestPlan(other.membershipId)).expiresAt);
       const key = uuidv4();
       const a = await pay(gymA, first.membershipId, ownerAToken, { idempotencyKey: key });
       const b = await pay(gymA, other.membershipId, ownerAToken, { idempotencyKey: key });
-      // The key is looked up by gym only, so the second member gets the FIRST
-      // member's record back with a 201 and nothing is written for them.
-      expect(b.status).toBe(201);
-      expect(b.body.id).toBe(a.body.id);
-      expect(b.body.gymMembershipId).toBe(first.membershipId);
+      expect(a.status).toBe(201);
+      expect(b.status).toBe(409);
       expect(await paymentRows([other.membershipId])).toHaveLength(0);
       expect(time((await latestPlan(other.membershipId)).expiresAt)).toBe(otherBefore);
     });

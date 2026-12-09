@@ -148,6 +148,21 @@ describe('MembershipPaymentService.markPaid', () => {
     expect(plan?.expiresAt).toEqual(new Date('2027-01-20T00:00:00.000Z'));
   });
 
+  it('is 409 and writes nothing when the key was used for another member', async () => {
+    const { manager, payments, plan } = fakeManager({
+      membership: member,
+      plan: { expiresAt: new Date('2026-12-20T00:00:00.000Z') },
+    });
+    await service.markPaid(manager, input);
+    const expiry = plan?.expiresAt;
+
+    await expect(
+      service.markPaid(manager, { ...input, gymMembershipId: 'gm-2' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(payments).toHaveLength(1);
+    expect(plan?.expiresAt).toEqual(expiry);
+  });
+
   it('rejects a paidAt in the future', async () => {
     const { manager } = fakeManager({ membership: member, plan: {} });
     await expect(

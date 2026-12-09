@@ -76,6 +76,43 @@ describe('GymMembersQueryService', () => {
     });
   });
 
+  it('falls back to the latest expired row, so a lapsed member still shows plan and expiry', async () => {
+    membershipFind.mockResolvedValue([buildMembership()]);
+    planFind.mockImplementation((q: { where: { status: string } }) =>
+      Promise.resolve(
+        q.where.status === 'active'
+          ? []
+          : [
+              buildActivePlan({
+                id: 'amp-new',
+                status: 'expired',
+                expiresAt: new Date('2026-08-01T10:00:00.000Z'),
+                autoRoll: false,
+                autoRollCount: 2,
+                membershipPlan: { id: 'plan-1', name: 'Unlimited', billingCycle: 'monthly' },
+              }),
+              buildActivePlan({
+                id: 'amp-old',
+                status: 'expired',
+                membershipPlanId: 'plan-0',
+                expiresAt: new Date('2026-05-01T10:00:00.000Z'),
+                membershipPlan: { id: 'plan-0', name: 'Old', billingCycle: 'monthly' },
+              }),
+            ],
+      ),
+    );
+
+    const [member] = (await service.getMembersByGym('gym-1')).members;
+
+    expect(member).toMatchObject({
+      planId: 'plan-1',
+      planName: 'Unlimited',
+      membershipStatus: 'expired',
+      autoRollCount: 2,
+    });
+    expect(member.expiresAt).toEqual(new Date('2026-08-01T10:00:00.000Z'));
+  });
+
   it('loads only active plan rows, never the unfiltered relation', async () => {
     membershipFind.mockResolvedValue([
       buildMembership(),

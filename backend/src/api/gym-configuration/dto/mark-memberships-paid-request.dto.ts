@@ -45,6 +45,6 @@ export class MarkMembershipsPaidRequestDto {
     description: 'When the members paid. Defaults to now; not in the future.',
   })
   @IsOptional()
-  @IsDateString()
+  @IsDateString({ strict: true })
   paidAt?: string;
 }

@@ -38,12 +38,21 @@ export class GymMembersQueryService {
     const activePlans = await this.loadActivePlans(
       memberships.map((membership) => membership.id),
     );
+    const lapsedPlans = await this.loadLatestLapsedPlans(
+      memberships.map((m) => m.id).filter((id) => !activePlans.has(id)),
+    );
 
     const now = new Date();
 
     const members: GymMemberItemDto[] = memberships.map((membership) => {
-      const plan = activePlans.get(membership.id) ?? null;
-      const expiresAt = plan === null ? null : this.effectiveExpiry(plan, now);
+      const active = activePlans.get(membership.id) ?? null;
+      // The renewal scheduler flips lapsed auto-renew-off rows to 'expired'; show the
+      // latest one as-is (never rolled forward) so the owner can still see and pay it.
+      const plan = active ?? lapsedPlans.get(membership.id) ?? null;
+      const expiresAt =
+        active !== null
+          ? this.effectiveExpiry(active, now)
+          : (plan?.expiresAt ?? null);
 
       return {
         id: membership.id,
@@ -58,7 +67,7 @@ export class GymMembersQueryService {
         expiresAt,
         membershipStatus: this.deriveMembershipStatus(
           membership,
-          plan,
+          active,
           expiresAt,
           now,
         ),
@@ -83,6 +92,22 @@ export class GymMembersQueryService {
     });
 
     return new Map(rows.map((row) => [row.gymMembershipId, row]));
+  }
+
+  private async loadLatestLapsedPlans(
+    gymMembershipIds: string[],
+  ): Promise<Map<string, AthleteMembershipPlanEntity>> {
+    if (gymMembershipIds.length === 0) return new Map();
+    const rows = await this.athleteMembershipPlanRepository.find({
+      where: { status: 'expired', gymMembershipId: In(gymMembershipIds) },
+      relations: ['membershipPlan'],
+      order: { startedAt: 'DESC' },
+    });
+    const latest = new Map<string, AthleteMembershipPlanEntity>();
+    for (const row of rows) {
+      if (!latest.has(row.gymMembershipId)) latest.set(row.gymMembershipId, row);
+    }
+    return latest;
   }
 
   /**

@@ -49,7 +49,7 @@ export class MembershipPaymentService {
     }
 
     const existing = await this.findByKey(manager, input);
-    if (existing) return existing;
+    if (existing) return this.sameMemberOrThrow(existing, input);
 
     const membership = await manager.findOne(GymMembershipEntity, {
       where: { id: input.gymMembershipId },
@@ -109,7 +109,10 @@ export class MembershipPaymentService {
       .returning('id')
       .execute();
     if (insert.raw.length === 0) {
-      return (await this.findByKey(manager, input))!;
+      return this.sameMemberOrThrow(
+        (await this.findByKey(manager, input))!,
+        input,
+      );
     }
 
     if (result.outcome === 'moved') plan.expiresAt = result.next;
@@ -160,6 +163,17 @@ export class MembershipPaymentService {
     payment.voidedByUserId = input.voidedByUserId;
     payment.voidReason = input.reason ?? null;
     return manager.save(MembershipPaymentEntity, payment);
+  }
+
+  // A key is per gym; replaying it for another member would silently record nothing.
+  private sameMemberOrThrow(
+    existing: MembershipPaymentEntity,
+    input: MarkPaidInput,
+  ) {
+    if (existing.gymMembershipId !== input.gymMembershipId) {
+      throw new ConflictException('idempotencyKey already used for another member');
+    }
+    return existing;
   }
 
   private findByKey(manager: EntityManager, input: MarkPaidInput) {

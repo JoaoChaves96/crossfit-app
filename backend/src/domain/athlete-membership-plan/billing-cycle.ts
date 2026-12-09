@@ -153,7 +153,7 @@ export type PaymentExpiry =
  *
  * - Still covered (expiry after `now`): one cycle from the stored expiry, so an
  *   early payer keeps their due day.
- * - Lapsed: one cycle from `paidAt`, the day the member actually paid. If even
+ * - Lapsed: one cycle from the later of the stored expiry and `paidAt`. If even
  *   that is not in the future, the payment is too old to buy any cover.
  * - Unlimited (null expiry) has nothing to move.
  */
@@ -168,7 +168,11 @@ export function expiryAfterPayment(
     return { outcome: 'moved', next: addCycle(currentExpiry, billingCycle) };
   }
 
-  const next = addCycle(paidAt, billingCycle);
+  // An early payment recorded late must not shorten cover below the stored expiry.
+  const next = addCycle(
+    paidAt.getTime() < currentExpiry.getTime() ? currentExpiry : paidAt,
+    billingCycle,
+  );
   return next.getTime() > now.getTime()
     ? { outcome: 'moved', next }
     : { outcome: 'too_old' };

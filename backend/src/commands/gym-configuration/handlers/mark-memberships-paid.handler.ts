@@ -36,8 +36,8 @@ export class MarkMembershipsPaidHandler
     const paidAt = command.paidAt ?? new Date();
     const payments = await this.dataSource.transaction(async (manager) => {
       const rows: MembershipPaymentEntity[] = [];
-      // Sequential on purpose: one connection, and a stable order for row locks.
-      for (const gymMembershipId of command.membershipIds) {
+      // Sequential on purpose: one connection, and sorted ids so overlapping batches lock rows in one order.
+      for (const gymMembershipId of [...command.membershipIds].sort()) {
         rows.push(
           await this.paymentService.markPaid(manager, {
             gymId: command.gymId,
