@@ -167,4 +167,16 @@ describe('MembersScreen payments', () => {
     expect(await screen.findByText('The date cannot be in the future.')).toBeTruthy();
     expect(mockApiClient.post).not.toHaveBeenCalled();
   });
+
+  it('clears the selection when the search changes, so nothing hidden can be posted', async () => {
+    await renderScreen();
+    fireEvent.press(screen.getByTestId('members-filter-overdue'));
+    fireEvent.press(screen.getByTestId('member-select-late-1'));
+    expect(screen.getByTestId('mark-paid-submit')).toBeTruthy();
+
+    fireEvent.changeText(screen.getByTestId('members-search-input'), 'Liv');
+
+    expect(screen.queryByTestId('mark-paid-submit')).toBeNull();
+    expect(screen.getByText('0 selected')).toBeTruthy();
+  });
 });

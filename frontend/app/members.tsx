@@ -342,7 +342,7 @@ export default function MembersScreen() {
       style={styles.inviteBtnMobile}
       onPress={() => setInviteOpen(true)}
       activeOpacity={0.7}>
-      <Icon name="add" size={26} tone={Accent.base} />
+      <Icon name="add" size={26} tone={selectedIds.length > 0 ? Ink.strong : Accent.base} />
     </TouchableOpacity>
   );
 
@@ -398,7 +398,10 @@ export default function MembersScreen() {
                 placeholder={t('owner.members.searchPlaceholder')}
                 placeholderTextColor={Ink.faint}
                 value={search}
-                onChangeText={setSearch}
+                onChangeText={(text) => {
+                  setSearch(text);
+                  setSelectedIds([]);
+                }}
                 autoCorrect={false}
               />
             </View>
