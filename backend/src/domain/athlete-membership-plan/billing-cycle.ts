@@ -142,3 +142,34 @@ export function effectiveExpiresAt(
 
   return advance.outcome === 'advanced' ? advance.next : plan.expiresAt;
 }
+
+export type PaymentExpiry =
+  | { outcome: 'moved'; next: Date }
+  | { outcome: 'unlimited' }
+  | { outcome: 'too_old' };
+
+/**
+ * Where the expiry lands after a recorded payment.
+ *
+ * - Still covered (expiry after `now`): one cycle from the stored expiry, so an
+ *   early payer keeps their due day.
+ * - Lapsed: one cycle from `paidAt`, the day the member actually paid. If even
+ *   that is not in the future, the payment is too old to buy any cover.
+ * - Unlimited (null expiry) has nothing to move.
+ */
+export function expiryAfterPayment(
+  currentExpiry: Date | null,
+  paidAt: Date,
+  now: Date,
+  billingCycle: BillingCycle,
+): PaymentExpiry {
+  if (currentExpiry === null) return { outcome: 'unlimited' };
+  if (currentExpiry.getTime() > now.getTime()) {
+    return { outcome: 'moved', next: addCycle(currentExpiry, billingCycle) };
+  }
+
+  const next = addCycle(paidAt, billingCycle);
+  return next.getTime() > now.getTime()
+    ? { outcome: 'moved', next }
+    : { outcome: 'too_old' };
+}

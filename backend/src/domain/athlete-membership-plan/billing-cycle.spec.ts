@@ -3,6 +3,7 @@ import {
   addCycle,
   advanceToFutureCycle,
   effectiveExpiresAt,
+  expiryAfterPayment,
 } from './billing-cycle';
 
 /**
@@ -213,5 +214,80 @@ describe('effectiveExpiresAt', () => {
         new Date('2027-01-31T10:00:00.000Z'),
       ),
     ).toEqual(new Date('2027-02-28T09:00:00.000Z'));
+  });
+});
+
+describe('expiryAfterPayment', () => {
+  const now = new Date('2026-12-10T12:00:00.000Z');
+  const d = (s: string) => new Date(s);
+
+  it('keeps the due day for an early payer (3 Dec expiry, paid 1 Dec)', () => {
+    const early = d('2026-12-03T10:00:00.000Z');
+    expect(
+      expiryAfterPayment(
+        early,
+        d('2026-12-01T10:00:00.000Z'),
+        d('2026-12-02T12:00:00.000Z'),
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2027-01-03T10:00:00.000Z') });
+  });
+
+  it('restarts from paidAt for a lapsed member', () => {
+    expect(
+      expiryAfterPayment(
+        d('2026-11-03T10:00:00.000Z'),
+        d('2026-12-10T10:00:00.000Z'),
+        now,
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2027-01-10T10:00:00.000Z') });
+  });
+
+  it('clamps Jan 31 to Feb 28, and Feb 29 in a leap year', () => {
+    expect(
+      expiryAfterPayment(
+        d('2027-01-31T10:00:00.000Z'),
+        d('2027-01-20T10:00:00.000Z'),
+        d('2027-01-20T12:00:00.000Z'),
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2027-02-28T10:00:00.000Z') });
+    expect(
+      expiryAfterPayment(
+        d('2028-01-31T10:00:00.000Z'),
+        d('2028-01-20T10:00:00.000Z'),
+        d('2028-01-20T12:00:00.000Z'),
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2028-02-29T10:00:00.000Z') });
+  });
+
+  it('moves an annual plan one year', () => {
+    expect(
+      expiryAfterPayment(
+        d('2026-12-20T10:00:00.000Z'),
+        d('2026-12-01T10:00:00.000Z'),
+        now,
+        'annual',
+      ),
+    ).toEqual({ outcome: 'moved', next: d('2027-12-20T10:00:00.000Z') });
+  });
+
+  it('reports unlimited for a null expiry', () => {
+    expect(expiryAfterPayment(null, now, now, 'monthly')).toEqual({
+      outcome: 'unlimited',
+    });
+  });
+
+  it('reports too_old when a lapsed member paid 3 months ago', () => {
+    expect(
+      expiryAfterPayment(
+        d('2026-08-03T10:00:00.000Z'),
+        d('2026-09-10T10:00:00.000Z'),
+        now,
+        'monthly',
+      ),
+    ).toEqual({ outcome: 'too_old' });
   });
 });
