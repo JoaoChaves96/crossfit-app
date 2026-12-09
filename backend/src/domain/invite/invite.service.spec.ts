@@ -455,7 +455,7 @@ describe('InviteService — accepting by role', () => {
         gymMembershipId: membershipRow.id,
         membershipPlanId: PLAN.id,
         status: 'active',
-        autoRoll: true,
+        autoRoll: false,
         autoRollCount: 0,
       });
       expect((planRow.expiresAt as Date).getTime()).toBeGreaterThan((planRow.startedAt as Date).getTime());

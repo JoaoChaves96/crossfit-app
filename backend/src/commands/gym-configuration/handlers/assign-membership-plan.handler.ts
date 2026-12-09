@@ -87,7 +87,7 @@ export class AssignMembershipPlanHandler
       athletePlan.status = 'active';
       athletePlan.startedAt = startedAt;
       athletePlan.expiresAt = addCycle(startedAt, plan.billingCycle);
-      athletePlan.autoRoll = true;
+      athletePlan.autoRoll = false;
       athletePlan.autoRollCount = 0;
 
       return manager.save(AthleteMembershipPlanEntity, athletePlan);

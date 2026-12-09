@@ -29,10 +29,17 @@ describe('Invite with a membership plan (e2e)', () => {
     generateTestToken({ id, email: `${id}@test.local`, gymId: gym, role });
   const ownerToken = token(ownerId, 'owner');
   const coachToken = token(coachId, 'coach');
-  const athleteToken = generateTestToken({ id: athleteId, email: athleteEmail, gymId, role: 'athlete' });
+  const athleteToken = generateTestToken({
+    id: athleteId,
+    email: athleteEmail,
+    gymId,
+    role: 'athlete',
+  });
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
     await listenOnEphemeralPort(app);
@@ -49,7 +56,10 @@ describe('Invite with a membership plan (e2e)', () => {
         [id, email],
       );
     }
-    for (const [g, o] of [[gymId, ownerId], [otherGymId, otherOwnerId]]) {
+    for (const [g, o] of [
+      [gymId, ownerId],
+      [otherGymId, otherOwnerId],
+    ]) {
       await dataSource.query(
         `INSERT INTO gyms (id, name, description, location, "ownerUserId", status, "createdAt", "lastModifiedAt")
          VALUES ($1, 'Invite Plan Gym', 'd', 'Lisbon', $2, 'active', NOW(), NOW())`,
@@ -64,7 +74,10 @@ describe('Invite with a membership plan (e2e)', () => {
       `INSERT INTO gym_staff (id, "gymId", "userId", role, status, "assignedAt") VALUES ($1, $2, $3, 'coach', 'active', NOW())`,
       [uuidv4(), gymId, coachId],
     );
-    for (const [p, g] of [[planId, gymId], [otherGymPlanId, otherGymId]]) {
+    for (const [p, g] of [
+      [planId, gymId],
+      [otherGymPlanId, otherGymId],
+    ]) {
       await dataSource.query(
         `INSERT INTO membership_plans (id, "gymId", name, pricing, "billingCycle", "classTypes", status)
          VALUES ($1, $2, 'Unlimited', 99, 'monthly', '{}', 'active')`,
@@ -80,10 +93,20 @@ describe('Invite with a membership plan (e2e)', () => {
         'DELETE FROM athlete_membership_plans WHERE "membershipPlanId" IN (SELECT id FROM membership_plans WHERE "gymId" = ANY($1))',
         [gyms],
       );
-      await dataSource.query('DELETE FROM invites WHERE "gymId" = ANY($1)', [gyms]);
-      await dataSource.query('DELETE FROM gym_memberships WHERE "gymId" = ANY($1)', [gyms]);
-      await dataSource.query('DELETE FROM membership_plans WHERE "gymId" = ANY($1)', [gyms]);
-      await dataSource.query('DELETE FROM gym_staff WHERE "gymId" = ANY($1)', [gyms]);
+      await dataSource.query('DELETE FROM invites WHERE "gymId" = ANY($1)', [
+        gyms,
+      ]);
+      await dataSource.query(
+        'DELETE FROM gym_memberships WHERE "gymId" = ANY($1)',
+        [gyms],
+      );
+      await dataSource.query(
+        'DELETE FROM membership_plans WHERE "gymId" = ANY($1)',
+        [gyms],
+      );
+      await dataSource.query('DELETE FROM gym_staff WHERE "gymId" = ANY($1)', [
+        gyms,
+      ]);
       await dataSource.query('DELETE FROM gyms WHERE id = ANY($1)', [gyms]);
       await dataSource.query('DELETE FROM users WHERE id = ANY($1)', [
         [ownerId, otherOwnerId, coachId, athleteId],
@@ -99,23 +122,38 @@ describe('Invite with a membership plan (e2e)', () => {
       .send(body);
 
   it('403s a coach who sends membershipPlanId, and writes no invite', async () => {
-    await invite(coachToken, { inviteeEmail: athleteEmail, membershipPlanId: planId }).expect(403);
-    const rows = await dataSource.query('SELECT 1 FROM invites WHERE "gymId" = $1', [gymId]);
+    await invite(coachToken, {
+      inviteeEmail: athleteEmail,
+      membershipPlanId: planId,
+    }).expect(403);
+    const rows = await dataSource.query(
+      'SELECT 1 FROM invites WHERE "gymId" = $1',
+      [gymId],
+    );
     expect(rows).toHaveLength(0);
   });
 
   it('404s a plan that belongs to another gym', async () => {
-    await invite(ownerToken, { inviteeEmail: athleteEmail, membershipPlanId: otherGymPlanId }).expect(404);
+    await invite(ownerToken, {
+      inviteeEmail: athleteEmail,
+      membershipPlanId: otherGymPlanId,
+    }).expect(404);
   });
 
   it('owner invites with a plan; accepting activates it', async () => {
-    const created = await invite(ownerToken, { inviteeEmail: athleteEmail, membershipPlanId: planId }).expect(201);
+    const created = await invite(ownerToken, {
+      inviteeEmail: athleteEmail,
+      membershipPlanId: planId,
+    }).expect(201);
 
     const listed = await request(app.getHttpServer())
       .get(`/api/gyms/${gymId}/invites`)
       .set('Authorization', `Bearer ${ownerToken}`)
       .expect(200);
-    expect(listed.body[0]).toMatchObject({ inviteToken: created.body.inviteToken, membershipPlanName: 'Unlimited' });
+    expect(listed.body[0]).toMatchObject({
+      inviteToken: created.body.inviteToken,
+      membershipPlanName: 'Unlimited',
+    });
 
     await request(app.getHttpServer())
       .post(`/api/invites/${created.body.inviteToken}/accept`)
@@ -123,11 +161,13 @@ describe('Invite with a membership plan (e2e)', () => {
       .expect(200);
 
     const plans = await dataSource.query(
-      `SELECT amp."membershipPlanId", amp.status FROM athlete_membership_plans amp
+      `SELECT amp."membershipPlanId", amp.status, amp."autoRoll" FROM athlete_membership_plans amp
        JOIN gym_memberships gm ON gm.id = amp."gymMembershipId"
        WHERE gm."userId" = $1 AND gm."gymId" = $2`,
       [athleteId, gymId],
     );
-    expect(plans).toEqual([{ membershipPlanId: planId, status: 'active' }]);
+    expect(plans).toEqual([
+      { membershipPlanId: planId, status: 'active', autoRoll: false },
+    ]);
   });
 });

@@ -39,7 +39,7 @@ export class AthleteMembershipPlanEntity {
   @Column('timestamp', { nullable: true })
   expiresAt: Date | null;
 
-  @Column('boolean', { default: true })
+  @Column('boolean', { default: false })
   autoRoll: boolean;
 
   @Column('integer', { default: 0 })

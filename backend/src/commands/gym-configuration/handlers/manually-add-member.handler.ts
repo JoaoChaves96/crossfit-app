@@ -124,6 +124,7 @@ export class ManuallyAddMemberHandler implements ICommandHandler<ManuallyAddMemb
         athletePlan.gymMembershipId = savedGymMembership.id;
         athletePlan.membershipPlanId = command.membershipPlanId!;
         athletePlan.status = 'active';
+        athletePlan.autoRoll = false;
         athletePlan.startedAt = new Date();
 
         // One billing cycle out, via the shared clamped UTC arithmetic (a local

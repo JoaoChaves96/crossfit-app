@@ -95,7 +95,7 @@ describe('AssignMembershipPlanHandler', () => {
     );
   });
 
-  it('creates a monthly plan expiring one month out, auto-roll on', async () => {
+  it('creates a monthly plan expiring one month out, auto-roll off', async () => {
     const result = await handler.execute(command);
 
     expect(result).toMatchObject({
@@ -105,7 +105,7 @@ describe('AssignMembershipPlanHandler', () => {
       status: 'active',
       startedAt: NOW,
       expiresAt: new Date('2026-09-11T10:00:00.000Z'),
-      autoRoll: true,
+      autoRoll: false,
       autoRollCount: 0,
     });
     expect(result.id).toEqual(expect.any(String));
