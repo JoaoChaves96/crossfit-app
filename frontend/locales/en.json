@@ -681,6 +681,29 @@
         "saveChanges": "Save changes",
         "resume": "Resume membership",
         "suspend": "Suspend membership"
+      },
+      "filter": {
+        "all": "All",
+        "overdue": "Overdue {{n}}",
+        "dueSoon": "Due soon {{n}}"
+      },
+      "pay": {
+        "markPaid": "Mark paid",
+        "markN": "Mark {{n}} paid",
+        "selected": "{{n}} selected",
+        "select": "Select {{name}}",
+        "method": "Method",
+        "date": "Paid on",
+        "dateFuture": "The date cannot be in the future.",
+        "saved": "Saved",
+        "failed": "Could not record the payment. Try again.",
+        "methods": {
+          "cash": "Cash",
+          "mbway": "MB WAY",
+          "revolut": "Revolut",
+          "transfer": "Bank transfer",
+          "other": "Other"
+        }
       }
     },
     "invites": {

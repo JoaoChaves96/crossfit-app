@@ -684,6 +684,29 @@
         "saveChanges": "Enregistrer les modifications",
         "resume": "Réactiver l'abonnement",
         "suspend": "Suspendre l'abonnement"
+      },
+      "filter": {
+        "all": "Tous",
+        "overdue": "En retard {{n}}",
+        "dueSoon": "Bientôt dus {{n}}"
+      },
+      "pay": {
+        "markPaid": "Marquer comme payé",
+        "markN": "Marquer {{n}} comme payés",
+        "selected": "{{n}} sélectionnés",
+        "select": "Sélectionner {{name}}",
+        "method": "Mode de paiement",
+        "date": "Payé le",
+        "dateFuture": "La date ne peut pas être dans le futur.",
+        "saved": "Enregistré",
+        "failed": "Impossible d'enregistrer le paiement. Réessaie.",
+        "methods": {
+          "cash": "Espèces",
+          "mbway": "MB WAY",
+          "revolut": "Revolut",
+          "transfer": "Virement",
+          "other": "Autre"
+        }
       }
     },
     "invites": {

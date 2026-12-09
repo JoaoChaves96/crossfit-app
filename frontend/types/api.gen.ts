@@ -648,6 +648,90 @@ export interface paths {
         patch: operations["GymMembersController_setMembershipAutoRoll"];
         trace?: never;
     };
+    "/api/gyms/{gymId}/members/{membershipId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a member’s payments
+         * @description Payment history of one member, newest first, voided payments included (with voidedAt set). Gym owners only.
+         */
+        get: operations["GymMembersController_getMemberPayments"];
+        put?: never;
+        /**
+         * Record a member payment
+         * @description Logs a payment and moves the member’s plan expiry by one billing cycle. Idempotent on idempotencyKey. Gym owners only.
+         */
+        post: operations["GymMembersController_markPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gyms/{gymId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the gym payments of a month
+         * @description Payments whose paidAt falls in the given month of the gym timezone, newest first, with the total of non-voided payments in euro cents. Gym owners only.
+         */
+        get: operations["GymPaymentsController_getMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gyms/{gymId}/payments/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark several members paid
+         * @description Records one payment per member (1 to 200) with a shared method and date, each at the plan price. All-or-nothing; idempotent on idempotencyKey. Gym owners only.
+         */
+        post: operations["GymPaymentsController_markPaidBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gyms/{gymId}/payments/{paymentId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Void a recorded payment
+         * @description Marks the payment voided and rewinds the plan expiry to the period start. Refused (409) if already voided, if a later payment or edit moved the expiry, or if the plan row was superseded. Gym owners only.
+         */
+        post: operations["GymPaymentsController_voidPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gyms/{gymId}/announcements": {
         parameters: {
             query?: never;
@@ -2971,6 +3055,148 @@ export interface components {
              * @example false
              */
             autoRoll: boolean;
+        };
+        MembershipPaymentItemDto: {
+            /** @example uuid-payment-id */
+            id: string;
+            /**
+             * @description Gym membership the payment belongs to
+             * @example uuid-membership-id
+             */
+            gymMembershipId: string;
+            /** @example Jane Doe */
+            memberName: string;
+            /**
+             * @description Plan name, null if the plan no longer resolves
+             * @example Unlimited
+             */
+            planName: string | null;
+            /**
+             * @description Amount in euro cents
+             * @example 4500
+             */
+            amountCents: number;
+            /**
+             * @example mbway
+             * @enum {string}
+             */
+            method: "cash" | "mbway" | "revolut" | "transfer" | "other";
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            paidAt: string;
+            /**
+             * Format: date-time
+             * @description Plan expiry before the payment; null for an unlimited plan
+             */
+            periodStart: string | null;
+            /**
+             * Format: date-time
+             * @description Plan expiry after the payment; null for an unlimited plan
+             */
+            periodEnd: string | null;
+            /**
+             * Format: date-time
+             * @description Set when the payment was voided
+             */
+            voidedAt: string | null;
+            /** @example Owner Name */
+            recordedByName: string;
+        };
+        MarkPaidRequestDto: {
+            /**
+             * @example mbway
+             * @enum {string}
+             */
+            method: "cash" | "mbway" | "revolut" | "transfer" | "other";
+            /**
+             * Format: uuid
+             * @description Client-generated key. Repeating it for the same gym returns the first record and changes nothing.
+             */
+            idempotencyKey: string;
+            /**
+             * @description Amount in euro cents. Defaults to the plan price.
+             * @example 4500
+             */
+            amountCents?: number;
+            /**
+             * @description When the member paid. Defaults to now; not in the future.
+             * @example 2026-12-01T00:00:00.000Z
+             */
+            paidAt?: string;
+        };
+        MembershipPaymentResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gymMembershipId: string;
+            /** Format: uuid */
+            membershipPlanId: string;
+            /**
+             * @description Euro cents
+             * @example 4500
+             */
+            amountCents: number;
+            /** @enum {string} */
+            method: "cash" | "mbway" | "revolut" | "transfer" | "other";
+            /**
+             * Format: date-time
+             * @example 2026-12-01T00:00:00.000Z
+             */
+            paidAt: string;
+            /**
+             * Format: date-time
+             * @description Plan expiry before this payment; null for an unlimited plan
+             */
+            periodStart: string | null;
+            /**
+             * Format: date-time
+             * @description Plan expiry after this payment; null for an unlimited plan
+             */
+            periodEnd: string | null;
+            /**
+             * Format: date-time
+             * @description Set when the payment was voided
+             */
+            voidedAt: string | null;
+        };
+        GymPaymentsMonthResponseDto: {
+            /**
+             * @description Calendar month in the gym timezone
+             * @example 2026-12
+             */
+            month: string;
+            /**
+             * @description Sum of non-voided payments, euro cents
+             * @example 13500
+             */
+            totalCents: number;
+            /** @description Payments in the month, newest first, voided included */
+            payments: components["schemas"]["MembershipPaymentItemDto"][];
+        };
+        MarkMembershipsPaidRequestDto: {
+            /** @description Gym membership ids to mark paid. No duplicates. */
+            membershipIds: string[];
+            /**
+             * @example mbway
+             * @enum {string}
+             */
+            method: "cash" | "mbway" | "revolut" | "transfer" | "other";
+            /**
+             * Format: uuid
+             * @description Client-generated key for the whole batch. Repeating it returns the earlier records and changes nothing.
+             */
+            idempotencyKey: string;
+            /**
+             * @description When the members paid. Defaults to now; not in the future.
+             * @example 2026-12-01T00:00:00.000Z
+             */
+            paidAt?: string;
+        };
+        VoidPaymentRequestDto: {
+            /** @example Recorded for the wrong member */
+            reason?: string;
         };
         PostAnnouncementRequestDto: {
             /**
@@ -6069,6 +6295,275 @@ export interface operations {
             };
             /** @description Membership or active plan not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymMembersController_getMemberPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+                /** @description Gym membership ID */
+                membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payment history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipPaymentItemDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required or wrong gym */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Membership not found in this gym */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymMembersController_markPaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+                /** @description Gym membership ID */
+                membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkPaidRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Payment recorded (or the earlier record for a repeated key) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipPaymentResponseDto"];
+                };
+            };
+            /** @description Invalid body, paidAt in the future or too old */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required or wrong gym */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Membership or membership plan not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymPaymentsController_getMonth: {
+        parameters: {
+            query: {
+                /** @description Calendar month, YYYY-MM */
+                month: string;
+            };
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Month payments and total */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymPaymentsMonthResponseDto"];
+                };
+            };
+            /** @description month is missing or not YYYY-MM */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required or wrong gym */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymPaymentsController_markPaidBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkMembershipsPaidRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Payments recorded (or the earlier records for a repeated key) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipPaymentResponseDto"][];
+                };
+            };
+            /** @description Invalid body, duplicate ids, paidAt in the future or too old */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required or wrong gym */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Membership or membership plan not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GymPaymentsController_voidPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Gym ID */
+                gymId: string;
+                /** @description Payment ID */
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidPaymentRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Payment voided */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipPaymentResponseDto"];
+                };
+            };
+            /** @description Reason longer than 200 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - Owner role required or wrong gym */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Payment not found in this gym */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already voided, expiry moved on, or plan superseded */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

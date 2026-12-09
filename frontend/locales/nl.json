@@ -681,6 +681,29 @@
         "saveChanges": "Wijzigingen opslaan",
         "resume": "Lidmaatschap hervatten",
         "suspend": "Lidmaatschap opschorten"
+      },
+      "filter": {
+        "all": "Alle",
+        "overdue": "Achterstallig {{n}}",
+        "dueSoon": "Bijna verlopen {{n}}"
+      },
+      "pay": {
+        "markPaid": "Markeer als betaald",
+        "markN": "Markeer {{n}} als betaald",
+        "selected": "{{n}} geselecteerd",
+        "select": "Selecteer {{name}}",
+        "method": "Methode",
+        "date": "Betaald op",
+        "dateFuture": "De datum mag niet in de toekomst liggen.",
+        "saved": "Opgeslagen",
+        "failed": "De betaling kon niet worden vastgelegd. Probeer het opnieuw.",
+        "methods": {
+          "cash": "Contant",
+          "mbway": "MB WAY",
+          "revolut": "Revolut",
+          "transfer": "Overschrijving",
+          "other": "Overig"
+        }
       }
     },
     "invites": {

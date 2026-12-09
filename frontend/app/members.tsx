@@ -15,8 +15,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { SafeScreen } from '@/components/SafeScreen';
-import { Text, Icon, Button, StatusChip, Avatar } from '@/components/cleanink';
-import { Accent, Ink, Status, Space } from '@/constants/design';
+import { Text, Icon, Button, StatusChip, Avatar, FilterChips } from '@/components/cleanink';
+import { Accent, Ground, Ink, Status, Space } from '@/constants/design';
 import { createApiClient } from '@/utils/api-client';
 import { components } from '@/types/api.gen';
 import { DesktopNav } from '@/components/AppSidebar';
@@ -24,11 +24,16 @@ import { MobileHeader } from '@/components/MobileHeader';
 import { MobileTabBar } from '@/components/MobileTabBar';
 import { MemberDetailsPanel } from '@/components/MemberDetailsPanel';
 import { membershipChipProps } from '@/utils/membership-chip';
+import { MarkPaidBar } from '@/components/members/MarkPaidBar';
+import { useMarkPaid } from '@/hooks/useMarkPaid';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type GymMember = components['schemas']['GymMemberItemDto'];
 type GetGymMembersResponse = components['schemas']['GetGymMembersResponseDto'];
+
+type MemberFilter = 'all' | 'overdue' | 'dueSoon';
+const FILTERS: MemberFilter[] = ['all', 'overdue', 'dueSoon'];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -62,10 +67,11 @@ function formatExpiry(isoDate: string | null): string {
 
 // ─── Table Header Row ─────────────────────────────────────────────────────────
 
-function TableHeaderRow() {
+function TableHeaderRow({ payMode }: { payMode: boolean }) {
   const { t } = useTranslation();
   return (
     <View style={styles.hrow}>
+      {payMode && <View style={styles.colSelect} />}
       <View style={styles.colName}>
         <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colName')}</Text>
       </View>
@@ -84,7 +90,48 @@ function TableHeaderRow() {
       <View style={styles.colStatus}>
         <Text size="label" weight="semibold" tone="muted" upper>{t('owner.members.colStatus')}</Text>
       </View>
+      {payMode && <View style={styles.colAction} />}
     </View>
+  );
+}
+
+// ─── Payment controls ────────────────────────────────────────────────────────
+
+interface PayControls {
+  /** Overdue / Due soon: rows with a plan can be selected and marked paid. */
+  payMode: boolean;
+  selected: boolean;
+  busy: boolean;
+  onToggle: () => void;
+  onMarkPaid: () => void;
+}
+
+function SelectBox({ member, pay }: { member: GymMember; pay: PayControls }) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity
+      testID={`member-select-${member.id}`}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: pay.selected }}
+      accessibilityLabel={t('owner.members.pay.select', { name: member.name })}
+      style={[styles.checkbox, pay.selected && styles.checkboxOn]}
+      onPress={pay.onToggle}
+      activeOpacity={0.7}>
+      {pay.selected && <Icon name="check" size={16} tone={Ground.surface} />}
+    </TouchableOpacity>
+  );
+}
+
+function MarkPaidButton({ member, pay }: { member: GymMember; pay: PayControls }) {
+  const { t } = useTranslation();
+  return (
+    <Button
+      testID={`member-markpaid-${member.id}`}
+      label={t('owner.members.pay.markPaid')}
+      variant="quiet"
+      disabled={pay.busy}
+      onPress={pay.onMarkPaid}
+    />
   );
 }
 
@@ -94,15 +141,20 @@ interface MemberRowProps {
   member: GymMember;
   isAlternate: boolean;
   onPress: () => void;
+  pay: PayControls;
 }
 
-function MemberRow({ member, isAlternate, onPress }: MemberRowProps) {
+function MemberRow({ member, isAlternate, onPress, pay }: MemberRowProps) {
+  const hasPlan = member.planName !== null;
   return (
     <TouchableOpacity
       testID={`member-row-${member.id}`}
       style={[styles.drow, isAlternate && styles.drowAlt]}
       onPress={onPress}
       activeOpacity={0.7}>
+      {pay.payMode && (
+        <View style={styles.colSelect}>{hasPlan && <SelectBox member={member} pay={pay} />}</View>
+      )}
       <View style={[styles.colName, styles.colNameRow]}>
         <Avatar name={member.name} url={member.avatarUrl} size={32} />
         <Text size="body" weight="semibold" tone="strong" style={styles.nameText} numberOfLines={1}>
@@ -138,6 +190,9 @@ function MemberRow({ member, isAlternate, onPress }: MemberRowProps) {
       <View style={styles.colStatus}>
         <StatusChip {...membershipChipProps(member.membershipStatus)} />
       </View>
+      {pay.payMode && (
+        <View style={styles.colAction}>{hasPlan && <MarkPaidButton member={member} pay={pay} />}</View>
+      )}
     </TouchableOpacity>
   );
 }
@@ -147,9 +202,10 @@ function MemberRow({ member, isAlternate, onPress }: MemberRowProps) {
 interface MemberCardProps {
   member: GymMember;
   onPress: () => void;
+  pay: PayControls;
 }
 
-function MemberCard({ member, onPress }: MemberCardProps) {
+function MemberCard({ member, onPress, pay }: MemberCardProps) {
   const { t } = useTranslation();
   return (
     <TouchableOpacity
@@ -175,6 +231,12 @@ function MemberCard({ member, onPress }: MemberCardProps) {
             : t('owner.members.planNoExpiry', { plan: member.planName })
           : t('owner.members.noPlan')}
       </Text>
+      {pay.payMode && member.planName !== null && (
+        <View style={styles.cardActions}>
+          <SelectBox member={member} pay={pay} />
+          <MarkPaidButton member={member} pay={pay} />
+        </View>
+      )}
     </TouchableOpacity>
   );
 }
@@ -211,6 +273,8 @@ export default function MembersScreen() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [filter, setFilter] = useState<MemberFilter>('all');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const fetchMembers = useCallback(async () => {
     if (!token || !currentGymId) return;
@@ -236,14 +300,39 @@ export default function MembersScreen() {
     fetchMembers();
   }, [fetchMembers]);
 
+  const afterPaid = useCallback(() => {
+    setSelectedIds([]);
+    fetchMembers();
+  }, [fetchMembers]);
+  const pay = useMarkPaid({ token, gymId: currentGymId, onDone: afterPaid });
+
+  const statusOf = { overdue: 'expired', dueSoon: 'expiring' } as const;
+  const countOf = (f: 'overdue' | 'dueSoon') =>
+    members.filter((m) => m.membershipStatus === statusOf[f]).length;
+  const payMode = filter !== 'all';
+
   const query = search.trim().toLowerCase();
-  const visibleMembers = query
-    ? members.filter(
-        (member) =>
-          member.name.toLowerCase().includes(query) ||
-          member.email.toLowerCase().includes(query),
-      )
-    : members;
+  const visibleMembers = members.filter(
+    (member) =>
+      (filter === 'all' || member.membershipStatus === statusOf[filter]) &&
+      (!query ||
+        member.name.toLowerCase().includes(query) ||
+        member.email.toLowerCase().includes(query)),
+  );
+  const payFor = (member: GymMember): PayControls => ({
+    payMode,
+    selected: selectedIds.includes(member.id),
+    busy: pay.submitting,
+    onToggle: () =>
+      setSelectedIds((ids) =>
+        ids.includes(member.id) ? ids.filter((id) => id !== member.id) : [...ids, member.id],
+      ),
+    onMarkPaid: () => pay.markOne(member.id),
+  });
+  const changeFilter = (next: string) => {
+    setFilter(next as MemberFilter);
+    setSelectedIds([]);
+  };
   const selectedMember = visibleMembers.find((m) => m.id === selectedId) ?? null;
 
   const inviteBtn = (
@@ -281,6 +370,7 @@ export default function MembersScreen() {
                     testID="members-invite-btn"
                     label={t('owner.members.invite')}
                     icon="add"
+                    variant={selectedIds.length > 0 ? 'quiet' : 'primary'}
                     onPress={() => setInviteOpen(true)}
                   />
                 </View>
@@ -313,6 +403,33 @@ export default function MembersScreen() {
               />
             </View>
   
+            <FilterChips
+              wrap
+              testIDPrefix="members-filter"
+              options={FILTERS}
+              active={filter}
+              onChange={changeFilter}
+              labels={{
+                all: t('owner.members.filter.all'),
+                overdue: t('owner.members.filter.overdue', { n: countOf('overdue') }),
+                dueSoon: t('owner.members.filter.dueSoon', { n: countOf('dueSoon') }),
+              }}
+            />
+
+            {payMode && (
+              <MarkPaidBar
+                selectedCount={selectedIds.length}
+                method={pay.method}
+                onMethod={pay.setMethod}
+                date={pay.date}
+                onDate={pay.setDate}
+                submitting={pay.submitting}
+                error={pay.error}
+                saved={pay.saved}
+                onSubmit={() => pay.markMany(selectedIds)}
+              />
+            )}
+
             {/* Content */}
             {isLoading ? (
                 <View style={styles.loadingContainer}>
@@ -331,12 +448,12 @@ export default function MembersScreen() {
                 /* Mobile: card-based list */
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.memberCardList}>
                   {visibleMembers.map((member) => (
-                    <MemberCard key={member.id} member={member} onPress={() => setSelectedId(member.id)} />
+                    <MemberCard key={member.id} member={member} onPress={() => setSelectedId(member.id)} pay={payFor(member)} />
                   ))}
                 </ScrollView>
               ) : (
                 <View style={styles.tableCard}>
-                  <TableHeaderRow />
+                  <TableHeaderRow payMode={payMode} />
                   <ScrollView showsVerticalScrollIndicator={false}>
                     {visibleMembers.map((member, idx) => (
                       <MemberRow
@@ -344,6 +461,7 @@ export default function MembersScreen() {
                         member={member}
                         isAlternate={idx === 0}
                         onPress={() => setSelectedId(member.id)}
+                        pay={payFor(member)}
                       />
                     ))}
                   </ScrollView>

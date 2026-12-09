@@ -684,6 +684,29 @@
         "saveChanges": "Guardar alterações",
         "resume": "Retomar inscrição",
         "suspend": "Suspender inscrição"
+      },
+      "filter": {
+        "all": "Todos",
+        "overdue": "Em atraso {{n}}",
+        "dueSoon": "A vencer {{n}}"
+      },
+      "pay": {
+        "markPaid": "Marcar como pago",
+        "markN": "Marcar {{n}} como pagos",
+        "selected": "{{n}} selecionados",
+        "select": "Selecionar {{name}}",
+        "method": "Método",
+        "date": "Pago em",
+        "dateFuture": "A data não pode estar no futuro.",
+        "saved": "Guardado",
+        "failed": "Não foi possível registar o pagamento. Tenta novamente.",
+        "methods": {
+          "cash": "Numerário",
+          "mbway": "MB WAY",
+          "revolut": "Revolut",
+          "transfer": "Transferência",
+          "other": "Outro"
+        }
       }
     },
     "invites": {

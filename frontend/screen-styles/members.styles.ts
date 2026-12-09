@@ -113,7 +113,7 @@ export const styles = StyleSheet.create({
     gap: Space.sm,
   },
   colEmail: {
-    width: 200,
+    width: 170,
     height: '100%',
     justifyContent: 'center',
   },
@@ -141,6 +141,37 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     justifyContent: 'center',
+  },
+
+  colSelect: {
+    width: 36,
+    height: '100%',
+    justifyContent: 'center',
+  },
+  colAction: {
+    width: 118,
+    height: '100%',
+    justifyContent: 'center',
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: Space.xs,
+    borderWidth: 1,
+    borderColor: Line.divider,
+    backgroundColor: Ground.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxOn: {
+    backgroundColor: Ink.strong,
+    borderColor: Ink.strong,
+  },
+  cardActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Space.sm,
   },
 
   // Header row

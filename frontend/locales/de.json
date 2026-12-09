@@ -681,6 +681,29 @@
         "saveChanges": "Änderungen speichern",
         "resume": "Mitgliedschaft fortsetzen",
         "suspend": "Mitgliedschaft pausieren"
+      },
+      "filter": {
+        "all": "Alle",
+        "overdue": "Überfällig {{n}}",
+        "dueSoon": "Bald fällig {{n}}"
+      },
+      "pay": {
+        "markPaid": "Als bezahlt markieren",
+        "markN": "{{n}} als bezahlt markieren",
+        "selected": "{{n}} ausgewählt",
+        "select": "{{name}} auswählen",
+        "method": "Zahlungsart",
+        "date": "Bezahlt am",
+        "dateFuture": "Das Datum darf nicht in der Zukunft liegen.",
+        "saved": "Gespeichert",
+        "failed": "Die Zahlung konnte nicht erfasst werden. Versuche es erneut.",
+        "methods": {
+          "cash": "Bar",
+          "mbway": "MB WAY",
+          "revolut": "Revolut",
+          "transfer": "Überweisung",
+          "other": "Andere"
+        }
       }
     },
     "invites": {
