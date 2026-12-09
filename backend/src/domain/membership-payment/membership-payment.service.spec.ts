@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
@@ -195,5 +196,121 @@ describe('MembershipPaymentService.markPaid', () => {
     );
     expect(payments).toHaveLength(0);
     expect(plan?.status).toBe('expired');
+  });
+});
+
+/** Fake manager whose finds honor `where`, for voidPayment. */
+function voidManager(
+  payment: Partial<MembershipPaymentEntity>,
+  plans: Partial<AthleteMembershipPlanEntity>[],
+) {
+  const pay = {
+    id: 'pay-1',
+    gymId: 'gym-1',
+    gymMembershipId: 'gm-1',
+    athleteMembershipPlanId: 'amp-1',
+    periodStart: new Date('2026-12-01T00:00:00.000Z'),
+    periodEnd: new Date('2027-01-01T00:00:00.000Z'),
+    voidedAt: null,
+    voidedByUserId: null,
+    voidReason: null,
+    ...payment,
+  } as MembershipPaymentEntity;
+  const rows = plans.map(
+    (p) =>
+      ({ gymMembershipId: 'gm-1', autoRoll: true, status: 'active', ...p }) as AthleteMembershipPlanEntity,
+  );
+  const manager = {
+    findOne: jest.fn((entity: unknown, q: { where: Record<string, string> }) => {
+      if (entity === MembershipPaymentEntity) {
+        return Promise.resolve(
+          q.where.id === pay.id && q.where.gymId === pay.gymId ? pay : null,
+        );
+      }
+      const mine = rows
+        .filter((r) => r.gymMembershipId === q.where.gymMembershipId)
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+      return Promise.resolve(mine[0] ?? null);
+    }),
+    save: jest.fn((_e: unknown, v: unknown) => Promise.resolve(v)),
+  };
+  return { manager: manager as unknown as EntityManager, pay, rows };
+}
+
+describe('MembershipPaymentService.voidPayment', () => {
+  const service = new MembershipPaymentService();
+  const call = { gymId: 'gym-1', paymentId: 'pay-1', voidedByUserId: 'owner-1', reason: 'typo' };
+  const current = {
+    id: 'amp-1',
+    startedAt: new Date('2026-06-01T00:00:00.000Z'),
+    expiresAt: new Date('2027-01-01T00:00:00.000Z'),
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(NOW);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('restores an expired expiry and flips the plan to expired', async () => {
+    const { manager, pay, rows } = voidManager({}, [{ ...current }]);
+    await service.voidPayment(manager, call);
+    expect(rows[0].expiresAt).toEqual(new Date('2026-12-01T00:00:00.000Z'));
+    expect(rows[0].status).toBe('expired');
+    expect(rows[0].autoRoll).toBe(true);
+    expect(pay.voidedAt).toEqual(NOW);
+    expect(pay.voidedByUserId).toBe('owner-1');
+    expect(pay.voidReason).toBe('typo');
+  });
+
+  it('keeps the plan active when the restored expiry is still in the future', async () => {
+    const { manager, rows } = voidManager(
+      { periodStart: new Date('2026-12-20T00:00:00.000Z') },
+      [{ ...current }],
+    );
+    await service.voidPayment(manager, call);
+    expect(rows[0].expiresAt).toEqual(new Date('2026-12-20T00:00:00.000Z'));
+    expect(rows[0].status).toBe('active');
+  });
+
+  it('is 409 and changes nothing when the expiry has moved on', async () => {
+    const later = new Date('2027-02-01T00:00:00.000Z');
+    const { manager, pay, rows } = voidManager({}, [{ ...current, expiresAt: later }]);
+    await expect(service.voidPayment(manager, call)).rejects.toBeInstanceOf(ConflictException);
+    expect(rows[0].expiresAt).toEqual(later);
+    expect(pay.voidedAt).toBeNull();
+  });
+
+  it('is 409 and changes nothing when the record belongs to a superseded plan row', async () => {
+    const { manager, pay, rows } = voidManager({}, [
+      { id: 'amp-old', startedAt: new Date('2026-01-01T00:00:00.000Z'), status: 'expired', expiresAt: new Date('2027-01-01T00:00:00.000Z') },
+      { id: 'amp-new', startedAt: new Date('2026-11-01T00:00:00.000Z'), status: 'active', expiresAt: new Date('2027-01-01T00:00:00.000Z') },
+    ]);
+    pay.athleteMembershipPlanId = 'amp-old';
+    await expect(service.voidPayment(manager, call)).rejects.toBeInstanceOf(ConflictException);
+    expect(rows.map((r) => r.status)).toEqual(['expired', 'active']);
+    expect(pay.voidedAt).toBeNull();
+  });
+
+  it('only marks the record voided for an unlimited-plan payment', async () => {
+    const { manager, pay, rows } = voidManager({ periodStart: null, periodEnd: null }, [
+      { ...current, expiresAt: null },
+    ]);
+    await service.voidPayment(manager, call);
+    expect(rows[0].expiresAt).toBeNull();
+    expect(rows[0].status).toBe('active');
+    expect(pay.voidedAt).toEqual(NOW);
+    expect(manager.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('is 409 when the record is already voided', async () => {
+    const { manager, rows } = voidManager({ voidedAt: new Date('2026-12-08T00:00:00.000Z') }, [{ ...current }]);
+    await expect(service.voidPayment(manager, call)).rejects.toBeInstanceOf(ConflictException);
+    expect(rows[0].expiresAt).toEqual(current.expiresAt);
+  });
+
+  it('is 404 for a record of another gym', async () => {
+    const { manager } = voidManager({ gymId: 'gym-2' }, [{ ...current }]);
+    await expect(service.voidPayment(manager, call)).rejects.toBeInstanceOf(NotFoundException);
   });
 });

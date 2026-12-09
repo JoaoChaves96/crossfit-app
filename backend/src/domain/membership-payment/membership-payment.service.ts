@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -23,6 +24,13 @@ export interface MarkPaidInput {
   method: PaymentMethod;
   paidAt: Date;
   idempotencyKey: string;
+}
+
+export interface VoidPaymentInput {
+  gymId: string;
+  paymentId: string;
+  voidedByUserId: string;
+  reason?: string;
 }
 
 /**
@@ -113,6 +121,45 @@ export class MembershipPaymentService {
     return (await manager.findOneOrFail(MembershipPaymentEntity, {
       where: { id: payment.id },
     }));
+  }
+
+  async voidPayment(
+    manager: EntityManager,
+    input: VoidPaymentInput,
+  ): Promise<MembershipPaymentEntity> {
+    // The gym is in the filter, so another gym's record is a 404, not a 403.
+    // Locked so two concurrent voids serialize and the second sees voidedAt.
+    const payment = await manager.findOne(MembershipPaymentEntity, {
+      where: { id: input.paymentId, gymId: input.gymId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!payment) throw new NotFoundException('Payment not found');
+    if (payment.voidedAt) throw new ConflictException('Payment already voided');
+
+    // An unlimited-plan payment never moved an expiry, so there is nothing to undo.
+    if (payment.periodEnd && payment.periodStart) {
+      const plan = await manager.findOne(AthleteMembershipPlanEntity, {
+        where: { gymMembershipId: payment.gymMembershipId },
+        order: { startedAt: 'DESC' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      // Re-activating a superseded row would break the one-active-row index.
+      if (!plan || plan.id !== payment.athleteMembershipPlanId) {
+        throw new ConflictException('Payment belongs to a superseded plan');
+      }
+      if (plan.expiresAt?.getTime() !== payment.periodEnd.getTime()) {
+        throw new ConflictException('Plan expiry has moved on since this payment');
+      }
+      plan.expiresAt = payment.periodStart;
+      plan.status =
+        payment.periodStart.getTime() > Date.now() ? 'active' : 'expired';
+      await manager.save(AthleteMembershipPlanEntity, plan);
+    }
+
+    payment.voidedAt = new Date();
+    payment.voidedByUserId = input.voidedByUserId;
+    payment.voidReason = input.reason ?? null;
+    return manager.save(MembershipPaymentEntity, payment);
   }
 
   private findByKey(manager: EntityManager, input: MarkPaidInput) {
