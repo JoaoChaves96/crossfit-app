@@ -5,6 +5,7 @@ import {
   Inject,
   Param,
   Patch,
+  Post,
   Put,
   UseGuards,
   ValidationPipe,
@@ -35,6 +36,9 @@ import { SetGymMembershipStatusCommand } from '../../commands/gym-configuration/
 import { SetMembershipAutoRollCommand } from '../../commands/gym-configuration/set-membership-auto-roll.command';
 import { GymMembershipStatusResponseDto } from '../../commands/gym-configuration/dto/gym-membership-status-response.dto';
 import { SetGymMembershipStatusRequestDto } from './dto/set-gym-membership-status-request.dto';
+import { MarkMembershipPaidCommand } from '../../commands/gym-configuration/mark-membership-paid.command';
+import { MembershipPaymentResponseDto } from '../../commands/gym-configuration/dto/membership-payment-response.dto';
+import { MarkPaidRequestDto } from './dto/mark-paid-request.dto';
 import { SetMembershipAutoRollRequestDto } from './dto/set-membership-auto-roll-request.dto';
 
 @Controller('/api/gyms/:gymId/members')
@@ -260,6 +264,57 @@ export class GymMembersController {
         gymId,
         membershipId,
         body.autoRoll,
+      ),
+    );
+  }
+
+  /**
+   * Record that a member paid (Gym Owner only)
+   *
+   * **Preconditions:**
+   * - Caller is an owner of this gym
+   * - Membership belongs to this gym and has a plan row
+   * - paidAt is not in the future and still buys cover
+   *
+   * **Postconditions:**
+   * - A payment record exists and the plan expiry moved one billing cycle
+   *   (unlimited plans keep a null expiry); auto-renew is off
+   * - Repeating the idempotencyKey returns the first record and changes nothing
+   */
+  @Post('/:membershipId/payments')
+  @Role('owner')
+  @ApiOperation({
+    summary: 'Record a member payment',
+    description:
+      'Logs a payment and moves the member’s plan expiry by one billing cycle. Idempotent on idempotencyKey. Gym owners only.',
+  })
+  @ApiParam({ name: 'gymId', description: 'Gym ID' })
+  @ApiParam({ name: 'membershipId', description: 'Gym membership ID' })
+  @ApiBody({ type: MarkPaidRequestDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Payment recorded (or the earlier record for a repeated key)',
+    type: MembershipPaymentResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid body, paidAt in the future or too old' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Owner role required or wrong gym' })
+  @ApiResponse({ status: 404, description: 'Membership or membership plan not found' })
+  async markPaid(
+    @Param('gymId') gymId: string,
+    @Param('membershipId') membershipId: string,
+    @Body(ValidationPipe) body: MarkPaidRequestDto,
+    @CurrentUser() userId: string,
+  ): Promise<MembershipPaymentResponseDto> {
+    return this.commandBus.execute(
+      new MarkMembershipPaidCommand(
+        userId,
+        gymId,
+        membershipId,
+        body.method,
+        body.idempotencyKey,
+        body.amountCents,
+        body.paidAt ? new Date(body.paidAt) : undefined,
       ),
     );
   }

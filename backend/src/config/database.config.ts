@@ -20,6 +20,7 @@ import { PasswordResetTokenEntity } from '../domain/auth/entities/password-reset
 import { EmailVerificationTokenEntity } from '../domain/auth/entities/email-verification-token.entity';
 import { MovementEntity } from '../domain/personal-record/entities/movement.entity';
 import { PersonalRecordEntity } from '../domain/personal-record/entities/personal-record.entity';
+import { MembershipPaymentEntity } from '../domain/membership-payment/entities/membership-payment.entity';
 
 /** The entity list, exported so `data-source.ts` cannot drift from the app. */
 export const entities = [
@@ -44,6 +45,7 @@ export const entities = [
   EmailVerificationTokenEntity,
   MovementEntity,
   PersonalRecordEntity,
+  MembershipPaymentEntity,
 ];
 
 /**

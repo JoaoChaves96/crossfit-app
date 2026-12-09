@@ -15,6 +15,8 @@ import { GymModule } from '../gym/gym.module';
 import { GeocodingModule } from '../../infrastructure/geocoding/geocoding.module';
 import { NotificationModule } from '../notification/notification.module';
 import { InviteModule } from '../../api/invite/invite.module';
+import { MembershipPaymentEntity } from '../membership-payment/entities/membership-payment.entity';
+import { MembershipPaymentService } from '../membership-payment/membership-payment.service';
 import { GymStaffService } from '../gym-staff/gym-staff.service';
 import { SpaceService } from '../space/space.service';
 import { ClassTypeService } from '../class-type/class-type.service';
@@ -37,6 +39,7 @@ import { AssignMembershipPlanHandler } from '../../commands/gym-configuration/ha
 import { SetGymMembershipStatusHandler } from '../../commands/gym-configuration/handlers/set-gym-membership-status.handler';
 import { PostAnnouncementHandler } from '../../commands/gym-configuration/handlers/post-announcement.handler';
 import { SetMembershipAutoRollHandler } from '../../commands/gym-configuration/handlers/set-membership-auto-roll.handler';
+import { MarkMembershipPaidHandler } from '../../commands/gym-configuration/handlers/mark-membership-paid.handler';
 import { GetGymProfileService } from '../../queries/gym-configuration/get-gym-profile.service';
 import { CoachesQueryService } from '../../queries/gym-configuration/coaches.service';
 import { ClassTypesQueryService } from '../../queries/gym-configuration/class-types.service';
@@ -71,6 +74,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
       UserEntity,
       ClassEntity,
       BookingEntity,
+      MembershipPaymentEntity,
     ]),
   ],
   providers: [
@@ -78,6 +82,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     GymStaffService,
     SpaceService,
     ClassTypeService,
+    MembershipPaymentService,
 
     // Command handlers
     CreateSpaceHandler,
@@ -97,6 +102,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     SetGymMembershipStatusHandler,
     SetMembershipAutoRollHandler,
     PostAnnouncementHandler,
+    MarkMembershipPaidHandler,
 
     // Query services
     GetGymProfileService,
@@ -110,6 +116,7 @@ import { MembershipPlansQueryService } from '../../queries/gym-configuration/mem
     GymStaffService,
     SpaceService,
     ClassTypeService,
+    MembershipPaymentService,
     GetGymProfileService,
     CoachesQueryService,
     ClassTypesQueryService,
