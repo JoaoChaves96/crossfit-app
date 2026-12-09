@@ -950,7 +950,7 @@ list; coaches and athletes have no payment routes. A payment is a row in `member
 who and an optional reason on the row, restores the member's previous expiry, and drops the payment from the
 monthly total (the voided row stays visible, struck through). Recording is idempotent per gym and client key, so
 a double tap or a retry changes nothing. Marking paid moves the expiry one billing cycle: from the stored expiry
-when the member is still covered (an early payer keeps their due day), from the payment date when it has lapsed
+when the member is still covered (an early payer keeps their due day), from the later of the stored expiry and the payment date when it has lapsed
 (a payment too old to buy any future cover is refused).
 BoxOps issues **no tax documents**: a payment record is a bookkeeping aid, not an invoice or a receipt, and the
 box issues its own invoices.
@@ -991,19 +991,19 @@ first cycle instead of after the owner remembers to switch the flag.
 
 ## BoxOps Is Paid By The Box, Not By The Box's Members (2026-12-09)
 
-**Decision:** BoxOps will charge each box a subscription priced by the number of **active members**, not a fee on
-transactions. The count is every distinct person with an active place at the box, athletes **and** coaches (a
-person who is both counts once; disabled coaches and suspended members do not count; the owner is the one free
-seat), taken at the start of each billing cycle. A new box gets a free trial of about 30 days with no card; after
-it the box must add a payment method or it goes read-only (the existing suspended state, data kept). The owner's
-own box is exempt through a flag the owner sets. **Owner billing** (BoxOps charges the box) and **online member
-payments** (a member pays the box) are separate later projects, built after payment tracking, owner billing
-first. None of this is built.
+**Decision:** BoxOps will charge each box a subscription priced by the number of members. The count includes
+athletes **and** coaches, and a person is counted once. A new box gets a free trial with no card; after it the box
+must add a payment method or it becomes read-only (the existing suspended state, data kept). The owner's own box
+is exempt from billing. **Owner billing** (BoxOps charges the box) and **online member payments** (a member pays
+the box) are separate later projects, owner billing first. None of this is built.
 
 **Rationale:** the revenue must not depend on whether a box uses in-app payments, since boxes may keep collecting
 outside the app.
 
-**Not decided yet (do not build on these):** price tiers and amounts; how the box pays BoxOps (SEPA debit was
+**Not decided yet (do not build on these):** the trial length (about 30 days was proposed); when the count is
+taken (the start of each billing cycle was proposed); whether the owner is a free seat and whether disabled
+coaches and suspended members count (proposed: no, and no); how the exemption is set (a flag was proposed);
+price tiers and amounts; how the box pays BoxOps (SEPA debit was
 proposed, not decided); whether BoxOps ever takes a fee on members' payments (proposed: none at launch, not
 decided); the Stripe account model for online member payments; a grace period before suspension (14 days was
 proposed); and how BoxOps invoices the boxes (needs the accountant).
