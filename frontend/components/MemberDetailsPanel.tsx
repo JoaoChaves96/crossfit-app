@@ -25,6 +25,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { useGym } from '@/hooks/useGym';
 import { createApiClient } from '@/utils/api-client';
+import { PaymentHistory } from '@/components/members/PaymentHistory';
 import { membershipChipProps } from '@/utils/membership-chip';
 import type { components } from '@/types/api.gen';
 import { styles } from './MemberDetailsPanel.styles';
@@ -381,11 +382,19 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
           />
         )}
       </View>
+
+      <View style={styles.divider} />
+
+      <PaymentHistory membershipId={member.id} onChanged={onChanged} />
     </>
   );
 
   if (!isMobile) {
-    return <View style={styles.panel}>{body}</View>;
+    return (
+      <ScrollView style={styles.panel} contentContainerStyle={styles.panelContent}>
+        {body}
+      </ScrollView>
+    );
   }
 
   return <MemberDetailsSheet onClose={onClose}>{body}</MemberDetailsSheet>;

@@ -8,6 +8,8 @@ export const styles = StyleSheet.create({
     backgroundColor: Ground.surface,
     borderLeftWidth: 1,
     borderLeftColor: Line.divider,
+  },
+  panelContent: {
     paddingHorizontal: Space.lg,
     paddingVertical: Space.lg,
     gap: Space.lg,

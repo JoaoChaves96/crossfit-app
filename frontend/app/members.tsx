@@ -25,6 +25,7 @@ import { MobileTabBar } from '@/components/MobileTabBar';
 import { MemberDetailsPanel } from '@/components/MemberDetailsPanel';
 import { membershipChipProps } from '@/utils/membership-chip';
 import { MarkPaidBar } from '@/components/members/MarkPaidBar';
+import { PaymentsMonth } from '@/components/members/PaymentsMonth';
 import { useMarkPaid } from '@/hooks/useMarkPaid';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -32,8 +33,8 @@ import { useMarkPaid } from '@/hooks/useMarkPaid';
 type GymMember = components['schemas']['GymMemberItemDto'];
 type GetGymMembersResponse = components['schemas']['GetGymMembersResponseDto'];
 
-type MemberFilter = 'all' | 'overdue' | 'dueSoon';
-const FILTERS: MemberFilter[] = ['all', 'overdue', 'dueSoon'];
+type MemberFilter = 'all' | 'overdue' | 'dueSoon' | 'payments';
+const FILTERS: MemberFilter[] = ['all', 'overdue', 'dueSoon', 'payments'];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -309,12 +310,13 @@ export default function MembersScreen() {
   const statusOf = { overdue: 'expired', dueSoon: 'expiring' } as const;
   const countOf = (f: 'overdue' | 'dueSoon') =>
     members.filter((m) => m.membershipStatus === statusOf[f]).length;
-  const payMode = filter !== 'all';
+  const paymentsView = filter === 'payments';
+  const payMode = filter === 'overdue' || filter === 'dueSoon';
 
   const query = search.trim().toLowerCase();
   const visibleMembers = members.filter(
     (member) =>
-      (filter === 'all' || member.membershipStatus === statusOf[filter]) &&
+      (filter === 'all' || (!paymentsView && member.membershipStatus === statusOf[filter])) &&
       (!query ||
         member.name.toLowerCase().includes(query) ||
         member.email.toLowerCase().includes(query)),
@@ -342,7 +344,7 @@ export default function MembersScreen() {
       style={styles.inviteBtnMobile}
       onPress={() => setInviteOpen(true)}
       activeOpacity={0.7}>
-      <Icon name="add" size={26} tone={selectedIds.length > 0 ? Ink.strong : Accent.base} />
+      <Icon name="add" size={26} tone={selectedIds.length > 0 || paymentsView ? Ink.strong : Accent.base} />
     </TouchableOpacity>
   );
 
@@ -356,21 +358,23 @@ export default function MembersScreen() {
             {!isMobile && (
               <View style={styles.pageHeader}>
                 <Text size="screen" weight="bold" tone="strong">{t('nav.members')}</Text>
-                <View style={styles.countBadge}>
-                  <Text size="meta" weight="medium" tone="muted">
-                    {isLoading
-                      ? '…'
-                      : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
-                          n: visibleMembers.length,
-                        })}
-                  </Text>
-                </View>
+                {!paymentsView && (
+                  <View style={styles.countBadge}>
+                    <Text size="meta" weight="medium" tone="muted">
+                      {isLoading
+                        ? '…'
+                        : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
+                            n: visibleMembers.length,
+                          })}
+                    </Text>
+                  </View>
+                )}
                 <View style={styles.inviteBtn}>
                   <Button
                     testID="members-invite-btn"
                     label={t('owner.members.invite')}
                     icon="add"
-                    variant={selectedIds.length > 0 ? 'quiet' : 'primary'}
+                    variant={selectedIds.length > 0 || paymentsView ? 'quiet' : 'primary'}
                     onPress={() => setInviteOpen(true)}
                   />
                 </View>
@@ -379,18 +383,21 @@ export default function MembersScreen() {
 
             {isMobile && (
               <View style={styles.pageHeaderMobile}>
-                <View style={styles.countBadge}>
-                  <Text size="meta" weight="medium" tone="muted">
-                    {isLoading
-                      ? '…'
-                      : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
-                          n: visibleMembers.length,
-                        })}
-                  </Text>
-                </View>
+                {!paymentsView && (
+                  <View style={styles.countBadge}>
+                    <Text size="meta" weight="medium" tone="muted">
+                      {isLoading
+                        ? '…'
+                        : t(visibleMembers.length === 1 ? 'owner.members.countOne' : 'owner.members.countMany', {
+                            n: visibleMembers.length,
+                          })}
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
   
+            {!paymentsView && (
             <View style={styles.searchRow}>
               <TextInput
                 testID="members-search-input"
@@ -405,7 +412,8 @@ export default function MembersScreen() {
                 autoCorrect={false}
               />
             </View>
-  
+            )}
+
             <FilterChips
               wrap
               testIDPrefix="members-filter"
@@ -416,6 +424,7 @@ export default function MembersScreen() {
                 all: t('owner.members.filter.all'),
                 overdue: t('owner.members.filter.overdue', { n: countOf('overdue') }),
                 dueSoon: t('owner.members.filter.dueSoon', { n: countOf('dueSoon') }),
+                payments: t('owner.members.filter.payments'),
               }}
             />
 
@@ -434,7 +443,9 @@ export default function MembersScreen() {
             )}
 
             {/* Content */}
-            {isLoading ? (
+            {paymentsView ? (
+              <PaymentsMonth />
+            ) : isLoading ? (
                 <View style={styles.loadingContainer}>
                   <ActivityIndicator size="large" color={Ink.strong} />
                 </View>

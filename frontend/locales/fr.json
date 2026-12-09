@@ -688,7 +688,8 @@
       "filter": {
         "all": "Tous",
         "overdue": "En retard {{n}}",
-        "dueSoon": "Bientôt dus {{n}}"
+        "dueSoon": "Bientôt dus {{n}}",
+        "payments": "Paiements"
       },
       "pay": {
         "markPaid": "Marquer comme payé",
@@ -707,6 +708,22 @@
           "transfer": "Virement",
           "other": "Autre"
         }
+      },
+      "payments": {
+        "title": "Paiements",
+        "empty": "Aucun paiement enregistré pour le moment.",
+        "void": "Annuler",
+        "voided": "Annulé",
+        "confirmTitle": "Annuler ce paiement ?",
+        "confirmBody": "Le paiement est annulé et l'échéance du forfait revient à ce qu'elle était avant.",
+        "conflict": "L'échéance a déjà avancé depuis ce paiement. Utilisez Prolonger.",
+        "voidFailed": "Impossible d'annuler le paiement. Réessayez.",
+        "loadFailed": "Impossible de charger les paiements. Réessayez.",
+        "coversUntil": "couvre jusqu'au {{date}}",
+        "previousMonth": "Mois précédent",
+        "nextMonth": "Mois suivant",
+        "total": "Total",
+        "monthEmpty": "Aucun paiement ce mois-ci."
       }
     },
     "invites": {

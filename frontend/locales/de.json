@@ -685,7 +685,8 @@
       "filter": {
         "all": "Alle",
         "overdue": "Überfällig {{n}}",
-        "dueSoon": "Bald fällig {{n}}"
+        "dueSoon": "Bald fällig {{n}}",
+        "payments": "Zahlungen"
       },
       "pay": {
         "markPaid": "Als bezahlt markieren",
@@ -704,6 +705,22 @@
           "transfer": "Überweisung",
           "other": "Andere"
         }
+      },
+      "payments": {
+        "title": "Zahlungen",
+        "empty": "Noch keine Zahlungen erfasst.",
+        "void": "Stornieren",
+        "voided": "Storniert",
+        "confirmTitle": "Diese Zahlung stornieren?",
+        "confirmBody": "Die Zahlung wird storniert und das Ablaufdatum des Tarifs springt auf den früheren Stand zurück.",
+        "conflict": "Das Ablaufdatum wurde seit dieser Zahlung weitergesetzt. Nutze stattdessen Verlängern.",
+        "voidFailed": "Die Zahlung konnte nicht storniert werden. Versuche es erneut.",
+        "loadFailed": "Zahlungen konnten nicht geladen werden. Versuche es erneut.",
+        "coversUntil": "gültig bis {{date}}",
+        "previousMonth": "Vorheriger Monat",
+        "nextMonth": "Nächster Monat",
+        "total": "Gesamt",
+        "monthEmpty": "Keine Zahlungen in diesem Monat."
       }
     },
     "invites": {

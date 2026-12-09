@@ -688,7 +688,8 @@
       "filter": {
         "all": "Todos",
         "overdue": "Em atraso {{n}}",
-        "dueSoon": "A vencer {{n}}"
+        "dueSoon": "A vencer {{n}}",
+        "payments": "Pagamentos"
       },
       "pay": {
         "markPaid": "Marcar como pago",
@@ -707,6 +708,22 @@
           "transfer": "Transferência",
           "other": "Outro"
         }
+      },
+      "payments": {
+        "title": "Pagamentos",
+        "empty": "Ainda não há pagamentos registados.",
+        "void": "Anular",
+        "voided": "Anulado",
+        "confirmTitle": "Anular este pagamento?",
+        "confirmBody": "O pagamento é cancelado e a validade do plano volta ao que era antes.",
+        "conflict": "A validade já avançou desde este pagamento. Usa Prolongar.",
+        "voidFailed": "Não foi possível anular o pagamento. Tenta novamente.",
+        "loadFailed": "Não foi possível carregar os pagamentos. Tenta novamente.",
+        "coversUntil": "cobre até {{date}}",
+        "previousMonth": "Mês anterior",
+        "nextMonth": "Mês seguinte",
+        "total": "Total",
+        "monthEmpty": "Sem pagamentos este mês."
       }
     },
     "invites": {

@@ -688,7 +688,8 @@
       "filter": {
         "all": "Tutti",
         "overdue": "Scaduti {{n}}",
-        "dueSoon": "In scadenza {{n}}"
+        "dueSoon": "In scadenza {{n}}",
+        "payments": "Pagamenti"
       },
       "pay": {
         "markPaid": "Segna come pagato",
@@ -707,6 +708,22 @@
           "transfer": "Bonifico",
           "other": "Altro"
         }
+      },
+      "payments": {
+        "title": "Pagamenti",
+        "empty": "Nessun pagamento registrato finora.",
+        "void": "Annulla",
+        "voided": "Annullato",
+        "confirmTitle": "Annullare questo pagamento?",
+        "confirmBody": "Il pagamento viene annullato e la scadenza del piano torna a quella di prima.",
+        "conflict": "La scadenza è già avanzata dopo questo pagamento. Usa Estendi.",
+        "voidFailed": "Impossibile annullare il pagamento. Riprova.",
+        "loadFailed": "Impossibile caricare i pagamenti. Riprova.",
+        "coversUntil": "copre fino al {{date}}",
+        "previousMonth": "Mese precedente",
+        "nextMonth": "Mese successivo",
+        "total": "Totale",
+        "monthEmpty": "Nessun pagamento questo mese."
       }
     },
     "invites": {

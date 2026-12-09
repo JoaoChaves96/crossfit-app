@@ -25,6 +25,7 @@ jest.mock('@/hooks/useNotifications', () => ({
 }));
 
 import MembersScreen from '@/app/members';
+import { Accent } from '@/constants/design';
 
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -178,5 +179,31 @@ describe('MembersScreen payments', () => {
 
     expect(screen.queryByTestId('mark-paid-submit')).toBeNull();
     expect(screen.getByText('0 selected')).toBeTruthy();
+  });
+
+  it('shows the monthly payments view under the Payments chip, hiding the member list and the mark-paid bar', async () => {
+    mockApiClient.get.mockImplementation(async (url: string) =>
+      url.includes('/payments') ? { month: '2026-12', totalCents: 0, payments: [] } : { members: MEMBERS },
+    );
+    await renderScreen();
+
+    fireEvent.press(screen.getByTestId('members-filter-payments'));
+
+    expect(await screen.findByTestId('payments-month-empty')).toBeTruthy();
+    expect(screen.queryByText('Active Amy')).toBeNull();
+    expect(screen.queryByTestId('mark-paid-bar')).toBeNull();
+  });
+
+  it('keeps Invite quiet in the Payments view so the active chip is the only accent', async () => {
+    mockApiClient.get.mockImplementation(async (url: string) =>
+      url.includes('/payments') ? { month: '2026-12', totalCents: 0, payments: [] } : { members: MEMBERS },
+    );
+    await renderScreen();
+
+    fireEvent.press(screen.getByTestId('members-filter-payments'));
+
+    await screen.findByTestId('payments-month-empty');
+    const style = screen.getByTestId('members-invite-btn').props.style;
+    expect(JSON.stringify(style)).not.toContain(Accent.base);
   });
 });

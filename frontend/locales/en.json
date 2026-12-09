@@ -685,7 +685,8 @@
       "filter": {
         "all": "All",
         "overdue": "Overdue {{n}}",
-        "dueSoon": "Due soon {{n}}"
+        "dueSoon": "Due soon {{n}}",
+        "payments": "Payments"
       },
       "pay": {
         "markPaid": "Mark paid",
@@ -704,6 +705,22 @@
           "transfer": "Bank transfer",
           "other": "Other"
         }
+      },
+      "payments": {
+        "title": "Payments",
+        "empty": "No payments recorded yet.",
+        "void": "Void",
+        "voided": "Voided",
+        "confirmTitle": "Void this payment?",
+        "confirmBody": "The payment is cancelled and the plan expiry goes back to what it was before.",
+        "conflict": "Coverage has moved on since this payment. Use Extend instead.",
+        "voidFailed": "Could not void the payment. Try again.",
+        "loadFailed": "Could not load payments. Try again.",
+        "coversUntil": "covers until {{date}}",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "total": "Total",
+        "monthEmpty": "No payments this month."
       }
     },
     "invites": {

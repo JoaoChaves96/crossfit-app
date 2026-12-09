@@ -688,7 +688,8 @@
       "filter": {
         "all": "Todos",
         "overdue": "Vencidos {{n}}",
-        "dueSoon": "Por vencer {{n}}"
+        "dueSoon": "Por vencer {{n}}",
+        "payments": "Pagos"
       },
       "pay": {
         "markPaid": "Marcar como pagado",
@@ -707,6 +708,22 @@
           "transfer": "Transferencia",
           "other": "Otro"
         }
+      },
+      "payments": {
+        "title": "Pagos",
+        "empty": "Aún no hay pagos registrados.",
+        "void": "Anular",
+        "voided": "Anulado",
+        "confirmTitle": "¿Anular este pago?",
+        "confirmBody": "El pago se cancela y el vencimiento del plan vuelve a lo que era antes.",
+        "conflict": "El vencimiento ya avanzó desde este pago. Usa Ampliar.",
+        "voidFailed": "No se pudo anular el pago. Inténtalo de nuevo.",
+        "loadFailed": "No se pudieron cargar los pagos. Inténtalo de nuevo.",
+        "coversUntil": "cubre hasta {{date}}",
+        "previousMonth": "Mes anterior",
+        "nextMonth": "Mes siguiente",
+        "total": "Total",
+        "monthEmpty": "No hay pagos este mes."
       }
     },
     "invites": {

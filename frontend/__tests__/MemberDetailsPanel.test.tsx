@@ -154,11 +154,16 @@ function renderPanel(overrides = {}) {
   return { onClose, onChanged };
 }
 
+// The panel also reads the member's payment history; plans are everything else.
+function mockPanelReads() {
+  mockApiClient.get.mockImplementation(async (url: string) => (url.endsWith('/payments') ? [] : plansResponse));
+}
+
 describe('MemberDetailsPanel', () => {
   beforeEach(() => {
     mockIsMobile = false;
     Object.values(mockApiClient).forEach((fn) => fn.mockReset());
-    mockApiClient.get.mockResolvedValue(plansResponse);
+    mockPanelReads();
   });
 
   it('shows the member name, current plan and auto-renew count', async () => {
@@ -379,7 +384,7 @@ describe('MemberDetailsPanel — mobile register', () => {
   beforeEach(() => {
     mockIsMobile = true;
     Object.values(mockApiClient).forEach((fn) => fn.mockReset());
-    mockApiClient.get.mockResolvedValue(plansResponse);
+    mockPanelReads();
   });
 
   it('renders as a Modal bottom sheet', async () => {

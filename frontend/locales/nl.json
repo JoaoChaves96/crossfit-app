@@ -685,7 +685,8 @@
       "filter": {
         "all": "Alle",
         "overdue": "Achterstallig {{n}}",
-        "dueSoon": "Bijna verlopen {{n}}"
+        "dueSoon": "Bijna verlopen {{n}}",
+        "payments": "Betalingen"
       },
       "pay": {
         "markPaid": "Markeer als betaald",
@@ -704,6 +705,22 @@
           "transfer": "Overschrijving",
           "other": "Overig"
         }
+      },
+      "payments": {
+        "title": "Betalingen",
+        "empty": "Nog geen betalingen geregistreerd.",
+        "void": "Annuleren",
+        "voided": "Geannuleerd",
+        "confirmTitle": "Deze betaling annuleren?",
+        "confirmBody": "De betaling wordt geannuleerd en de einddatum van het abonnement gaat terug naar wat die was.",
+        "conflict": "De einddatum is sinds deze betaling al verschoven. Gebruik Verlengen.",
+        "voidFailed": "De betaling kon niet worden geannuleerd. Probeer het opnieuw.",
+        "loadFailed": "Betalingen konden niet worden geladen. Probeer het opnieuw.",
+        "coversUntil": "geldig tot {{date}}",
+        "previousMonth": "Vorige maand",
+        "nextMonth": "Volgende maand",
+        "total": "Totaal",
+        "monthEmpty": "Geen betalingen deze maand."
       }
     },
     "invites": {

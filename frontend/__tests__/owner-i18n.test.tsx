@@ -88,11 +88,12 @@ describe('owner area in pt-PT', () => {
   });
 
   it('member panel: translated renewal note', async () => {
-    mockApiClient.get.mockResolvedValue({ plans: [] });
+    mockApiClient.get.mockImplementation((url: string) => Promise.resolve(url.endsWith('/payments') ? [] : { plans: [] }));
     renderWithLocale(<MemberDetailsPanel member={MEMBER as never} onClose={jest.fn()} onChanged={jest.fn()} />, 'pt-PT');
     await act(async () => {});
     expect(screen.getByText('Renovado 2× desde a tua última confirmação')).toBeTruthy();
     expect(screen.getByText('Guardar alterações')).toBeTruthy();
+    expect(screen.getByText('Ainda não há pagamentos registados.')).toBeTruthy();
   });
 });
 
