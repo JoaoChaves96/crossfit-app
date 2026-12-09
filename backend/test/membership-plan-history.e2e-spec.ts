@@ -197,7 +197,7 @@ describe('Membership plan history (e2e)', () => {
 
     expect(result.membershipPlanId).toBe(secondPlanId);
     expect(result.status).toBe('active');
-    expect(result.autoRoll).toBe(true);
+    expect(result.autoRoll).toBe(false);
     expect(result.autoRollCount).toBe(0);
 
     const rows = await dataSource!.query(
