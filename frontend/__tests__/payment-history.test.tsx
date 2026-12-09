@@ -83,7 +83,7 @@ describe('PaymentHistory', () => {
     expect(mockApiClient.post).not.toHaveBeenCalled();
   });
 
-  it('points the owner to Extend on a 409 and does not notify the panel', async () => {
+  it('points the owner to the expiry date field on a 409 and does not notify the panel', async () => {
     const onChanged = jest.fn();
     mockApiClient.get.mockResolvedValue(history);
     mockApiClient.post.mockRejectedValue(Object.assign(new Error('Conflict'), { status: 409 }));
@@ -92,7 +92,7 @@ describe('PaymentHistory', () => {
 
     fireEvent.press(screen.getByTestId('payment-void-p1'));
 
-    expect(await screen.findByText('Coverage has moved on since this payment. Use Extend instead.')).toBeTruthy();
+    expect(await screen.findByText('Coverage has moved on since this payment. Change the expiry date in the member panel instead.')).toBeTruthy();
     expect(onChanged).not.toHaveBeenCalled();
   });
 
