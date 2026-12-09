@@ -291,6 +291,14 @@ describe('MemberDetailsPanel', () => {
     expect(onChanged).toHaveBeenCalled();
   });
 
+  it('hides the auto-renew toggle for an expired plan, which the backend cannot toggle', async () => {
+    renderPanel({ membershipStatus: 'expired', autoRoll: false });
+
+    await screen.findByText('Jane Doe');
+    expect(screen.getByTestId('member-expiry-input')).toBeTruthy();
+    expect(screen.queryByTestId('member-auto-roll-toggle')).toBeNull();
+  });
+
   it('suspends an active member', async () => {
     mockApiClient.patch.mockResolvedValue({ id: 'gm-1', status: 'inactive' });
     const { onChanged } = renderPanel();

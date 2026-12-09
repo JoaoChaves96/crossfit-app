@@ -326,23 +326,26 @@ export function MemberDetailsPanel({ member, onClose, onChanged }: MemberDetails
             </View>
           </View>
 
-          <View style={styles.toggleRow}>
-            <View>
-              <Text size="label" weight="semibold" tone="faint" upper>{t('owner.members.panel.autoRenew')}</Text>
-              <Text size="meta" tone="muted">
-                {member.autoRollCount > 0
-                  ? t('owner.members.panel.renewed', { n: member.autoRollCount })
-                  : t('owner.members.panel.noRenewals')}
-              </Text>
+          {/* An expired row is not 'active', so the auto-renew endpoint would 404 on it. */}
+          {member.membershipStatus !== 'expired' && (
+            <View style={styles.toggleRow}>
+              <View>
+                <Text size="label" weight="semibold" tone="faint" upper>{t('owner.members.panel.autoRenew')}</Text>
+                <Text size="meta" tone="muted">
+                  {member.autoRollCount > 0
+                    ? t('owner.members.panel.renewed', { n: member.autoRollCount })
+                    : t('owner.members.panel.noRenewals')}
+                </Text>
+              </View>
+              <TouchableOpacity
+                testID="member-auto-roll-toggle"
+                style={[styles.toggleTrack, autoRoll && styles.toggleTrackActive]}
+                onPress={() => !isSaving && setAutoRoll((prev) => !prev)}
+                activeOpacity={0.8}>
+                <View style={[styles.toggleThumb, autoRoll && styles.toggleThumbRight]} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              testID="member-auto-roll-toggle"
-              style={[styles.toggleTrack, autoRoll && styles.toggleTrackActive]}
-              onPress={() => !isSaving && setAutoRoll((prev) => !prev)}
-              activeOpacity={0.8}>
-              <View style={[styles.toggleThumb, autoRoll && styles.toggleThumbRight]} />
-            </TouchableOpacity>
-          </View>
+          )}
         </>
       ) : (
         <Text size="meta" tone="muted">{t('owner.members.panel.noPlanAssigned')}</Text>

@@ -716,7 +716,7 @@
         "voided": "Anulado",
         "confirmTitle": "Anular este pagamento?",
         "confirmBody": "O pagamento é cancelado e a validade do plano volta ao que era antes.",
-        "conflict": "A validade já avançou desde este pagamento. Use Estender.",
+        "conflict": "A validade já avançou desde este pagamento. Altere a data de validade no painel do membro.",
         "voidFailed": "Não foi possível anular o pagamento. Tente novamente.",
         "loadFailed": "Não foi possível carregar os pagamentos. Tente novamente.",
         "coversUntil": "cobre até {{date}}",

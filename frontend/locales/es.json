@@ -716,7 +716,7 @@
         "voided": "Anulado",
         "confirmTitle": "¿Anular este pago?",
         "confirmBody": "El pago se cancela y el vencimiento del plan vuelve a lo que era antes.",
-        "conflict": "El vencimiento ya avanzó desde este pago. Usa Ampliar.",
+        "conflict": "El vencimiento ya avanzó desde este pago. Cambia la fecha de vencimiento en el panel del miembro.",
         "voidFailed": "No se pudo anular el pago. Inténtalo de nuevo.",
         "loadFailed": "No se pudieron cargar los pagos. Inténtalo de nuevo.",
         "coversUntil": "cubre hasta {{date}}",

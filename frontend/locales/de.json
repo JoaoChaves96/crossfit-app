@@ -713,7 +713,7 @@
         "voided": "Storniert",
         "confirmTitle": "Diese Zahlung stornieren?",
         "confirmBody": "Die Zahlung wird storniert und das Ablaufdatum des Tarifs springt auf den früheren Stand zurück.",
-        "conflict": "Das Ablaufdatum wurde seit dieser Zahlung weitergesetzt. Nutze stattdessen Verlängern.",
+        "conflict": "Das Ablaufdatum wurde seit dieser Zahlung weitergesetzt. Ändere stattdessen das Ablaufdatum im Mitgliederbereich.",
         "voidFailed": "Die Zahlung konnte nicht storniert werden. Versuche es erneut.",
         "loadFailed": "Zahlungen konnten nicht geladen werden. Versuche es erneut.",
         "coversUntil": "gültig bis {{date}}",

@@ -713,7 +713,7 @@
         "voided": "Voided",
         "confirmTitle": "Void this payment?",
         "confirmBody": "The payment is cancelled and the plan expiry goes back to what it was before.",
-        "conflict": "Coverage has moved on since this payment. Use Extend instead.",
+        "conflict": "Coverage has moved on since this payment. Change the expiry date in the member panel instead.",
         "voidFailed": "Could not void the payment. Try again.",
         "loadFailed": "Could not load payments. Try again.",
         "coversUntil": "covers until {{date}}",
